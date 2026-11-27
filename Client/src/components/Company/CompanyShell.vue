@@ -20,6 +20,9 @@
 // 样式只有一套（company.css）→ 只随公司路由加载，博客页面不再携带这一层。
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
+// 顺序不能换：grid.css 只定栅格与尺度 token，company.css 消费它们。
+// Vite 下 CSS 注入顺序按模块解析顺序，所以必须在同一文件里先 import grid.css。
+import './grid.css'
 import './company.css'
 import SiteNav from '../common/SiteNav.vue'
 import CompanyFooter from './CompanyFooter.vue'

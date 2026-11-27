@@ -1,0 +1,101 @@
+/* ============================================================
+   公司站 · 栅格纪律（GRID DISCIPLINE）
+   ------------------------------------------------------------
+   借 Google Material layout grid 的「度量」，不借它的「外观」：
+   配色 / 字体 / 1px 线 / 切角 / 动效一概由 company.css 继续管，
+   这个文件只定四件事 —— 版心、断点、间距阶梯、排版尺度。
+
+   为什么要有这一层（2026-11-27）：
+   company.css 3722 行里有 570 个 px 间距值，其中 305 个不是 8 的倍数；
+   字号 32 档、字重 10 档、行高 17 档、断点 8 个各管一段。
+   每次微调都是现编一个数，改一处要跟着改三处。
+   现在把它们收敛成可检查的刻度，规则里不再出现裸数字。
+
+   设计文档：docs/superpowers/specs/2026-11-27-公司页栅格纪律-design.md
+   加载顺序：必须在 company.css 之前（见 CompanyShell.vue 的 import）。
+   ============================================================ */
+
+.co-page {
+  /* ---------- 栅格：Material 窗口等级 ----------
+       compact   < 600        margin 16  gutter 16
+       medium    600–840      margin 24  gutter 24
+       expanded  840–1280     margin 24  gutter 24
+       wide      ≥ 1280       margin 32  gutter 24，版心封顶 1152
+     版心用公式而非硬 1152：1152 + 2×32 = 1216 会顶破 1200 边界。 */
+  --co-margin: 24px;
+  --co-gutter: 24px;
+  --co-content-cap: 1152px;
+  /* 版心写的是「外框宽」：.co-main / .dk-in 用 box-sizing: border-box，
+     max-width 含 padding，所以外框 = 内容上限 + 2×margin，
+     这样宽屏时内容正好 1152，窄屏时随视口流体收缩。 */
+  --co-shell: calc(var(--co-content-cap) + 2 * var(--co-margin));
+  --co-content: min(var(--co-shell), 100%);
+  /* 向后兼容：company.css 里大量规则引用 --co-wrap / --co-pad，
+     让它们指向新的栅格变量，不必逐条改写 */
+  --co-wrap: var(--co-content);
+  --co-pad: var(--co-margin);
+  --co-navh: 56px;
+
+  /* ---------- 间距阶梯（8pt 基准，2 与 4 是微差档） ----------
+       2  4  8  12  16  24  32  48  64  96
+       └微┘ └组件内┘ └卡片内距 / 槽┘  └节间 / 屏间┘
+     新代码一律用 token，不要再写裸 px。 */
+  --co-sp-2: 2px;
+  --co-sp-4: 4px;
+  --co-sp-8: 8px;
+  --co-sp-12: 12px;
+  --co-sp-16: 16px;
+  --co-sp-24: 24px;
+  --co-sp-32: 32px;
+  --co-sp-48: 48px;
+  --co-sp-64: 64px;
+  --co-sp-96: 96px;
+  /* 语义别名：施工时按角色取，比按数值取更难用错 */
+  --co-tap: 48px;            /* 独立控件的可见高度（Material 48dp 目标） */
+  --co-gap-inline: 8px;      /* 一行内的小排（chip、图标+文字） */
+  --co-gap-stack: 16px;      /* 卡片内的纵向堆叠 */
+  --co-pad-card: 24px;       /* 卡片内边距 */
+  --co-gap-sec: 96px;        /* 子页分节间距 */
+
+  /* ---------- 排版尺度（只收数值，字体族不变） ----------
+     根字号恒 16px（style.css 未给 html 设 font-size）——
+     今后也不许给 html 设响应式字号，否则下列换算集体错位。 */
+  --co-fs-meta: 12px;        /* 等宽注记：label / 单位 / 编号 */
+  --co-fs-sm: 13px;          /* 小字 supporting */
+  --co-fs-body: 14px;        /* 正文、表格、说明 */
+  --co-fs-label: 16px;       /* 表单与按钮文本 */
+  --co-fs-title: 17px;       /* 卡片标题 */
+  --co-fs-h2: clamp(24px, 2.1vw, 30px);   /* 节标题 */
+  --co-fs-h1: clamp(28px, 4vw, 48px);     /* 页标题 */
+  --co-fs-metric: 32px;      /* 大号读数（次档 24px） */
+  --co-fs-metric-sm: 24px;
+
+  /* 字重只此四档。自托管 JetBrains Mono 只有 400/700 两个字重文件，
+     等宽层里写 500/600 都会落到最近档 —— 所以等宽的"粗"一律显式 700，
+     小号注记写 500（实际渲染 400）。见 KB css-2026-11-13-376237。 */
+  --co-fw-regular: 400;
+  --co-fw-medium: 500;
+  --co-fw-semibold: 600;
+  --co-fw-bold: 700;
+
+  /* 行高只此六档 */
+  --co-lh-tight: 1;          /* 读数 */
+  --co-lh-head: 1.2;         /* 大标题 */
+  --co-lh-title: 1.4;        /* 小标题 / 注记 */
+  --co-lh-form: 1.5;         /* 表单、按钮 */
+  --co-lh-body: 1.6;         /* 正文、卡片说明 */
+  --co-lh-read: 1.8;         /* 长段落 */
+
+  /* letter-spacing 是「图纸」签名的一部分，保留，但收三档 */
+  --co-ls-meta: 0.08em;
+  --co-ls-label: 0.12em;
+  --co-ls-caps: 0.16em;
+}
+
+/* ---------- 等级切换：只改变量，规则本身不写死宽度 ---------- */
+@media (min-width: 1280px) {
+  .co-page { --co-margin: 32px; }
+}
+@media (max-width: 599px) {
+  .co-page { --co-margin: 16px; --co-gutter: 16px; }
+}

@@ -58,6 +58,9 @@ let mqHandler = null
 let rmq = null
 let rmqHandler = null
 
+// 940 / 700 是「一屏铭牌装不装得下」的实测门槛，必须与 company.css 里
+// @media (max-width: 939px), (max-height: 699px) 的长页兜底成对；
+// 刻意留在栅格族（600/840/1200）之外 —— 降到 840 会让平板宽度吃到吸附而内容溢出。
 const QUERY = '(min-width: 940px) and (min-height: 700px)'
 const ROOT = document.documentElement
 
