@@ -1813,6 +1813,8 @@
   .mkt-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .co-cards, .co-cards--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .co-lib--3, .co-lib--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 页脚四列在 1199 以下会把「初创版官网」这类标签挤到 150px 以内，收为两列 */
+  .co-foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 }
 
 /* 中窄屏（<840）：分栏叠成单列，顶栏与 HUD 收拢，独立控件一律撑到 48。
@@ -1849,9 +1851,15 @@
 }
 @media (max-width: 599px) {
   .co-page-title { font-size: clamp(1.75rem, 8vw, 2.5rem); }
-  .co-cards, .co-cards--3 { grid-template-columns: minmax(0, 1fr); }
+  .co-cards, .co-cards--3,
+  /* 业务页那套卡片由 .co-page--business 强制两列（0,2,0，且行序在后），
+     只写类名的单列规则压不过它 —— 手机上会剩 167px 的窄柱。
+     那个类挂在 .co-main 上（见 CompanyBusiness.vue），所以这里带 .co-main
+     把特异性抬到 0,3,0，与行序无关。 */
+  .co-main.co-page--business .co-cards { grid-template-columns: minmax(0, 1fr); }
   .co-lib--3, .co-lib--4 { grid-template-columns: minmax(0, 1fr); }
-  .co-gauge { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 读数格在手机宽度上单列：2 列时每格不足 180px，说明文字要折四行 */
+  .co-gauge { grid-template-columns: minmax(0, 1fr); }
   .co-gauge-v { font-size: 1.5rem; }
   .mkt-steps::after {
     top: 0;
@@ -2401,7 +2409,10 @@ html.is-deck .co-plate .dk-in { translate: 0 -16px; }
 .co-flow-steps h3 { font-size: 1.0625rem; }
 .co-flow-steps p { font-size: 0.875rem; }
 /* 为什么这么做：两栏对照，通栏 */
-.co-flow-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; }
+/* 列数交给 .mkt-compare 与响应式档位管，这里只补槽宽。
+   原来这里重复声明了一次两列，因为它在文件里排在响应式块之后，
+   会把 <840 的单列档位顶掉（手机上两栏各 167px）。 */
+.co-flow-compare { gap: 1px; }
 .co-flow-compare > .paper-field { padding: 16px 24px 24px; }
 .co-flow-compare h3 { font-size: 1rem; }
 .co-flow-compare li { font-size: 0.875rem; line-height: 1.6; }
