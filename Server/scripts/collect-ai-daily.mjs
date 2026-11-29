@@ -17,10 +17,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { zhSummary, tightenZh, LLM_ENDPOINT } from './lib/zh.mjs';
 
 const GH_TOKEN = process.env.GITHUB_TOKEN || '';
-const LLM_ENDPOINT = process.env.LLM_ENDPOINT || 'http://127.0.0.1:8092/v1/chat/completions';
-const LLM_MODEL = process.env.LLM_MODEL || 'qwen3-4b';
 const UA = 'woodwhite-blog-ai-daily/1.0';
 
 const args = process.argv.slice(2);
@@ -92,81 +91,6 @@ async function ghSearch(q, attempt = 0) {
   if (!res.ok) throw new Error(`GitHub API ${res.status}: ${q}`);
   const json = await res.json();
   return json.items || [];
-}
-
-// 本地模型生成中文一句话（术语与格式在 prompt 里锁定）
-const SYSTEM_PROMPT = `你是技术编辑，为「每日 AI 项目榜」写中文介绍。
-
-规则：
-- 一句话，不超过 30 个汉字
-- 说清「它是什么 + 能做什么」，客观陈述，不评价、不渲染
-- 术语统一：agent=智能体，harness=框架，skill=技能，inference=推理，serving=部署
-- 不写项目名开头，不用引号，不用"它是一个……"的句式
-- 只输出这句话
-
-示例：
-英文：A fast inference engine for large language models with OpenAI-compatible API.
-中文：为大模型提供兼容 OpenAI 接口的高速推理引擎。
-英文：Browser automation framework that lets vision models click through web apps.
-中文：浏览器自动化框架，让视觉模型像人一样操作网页应用。`;
-
-async function zhSummary(repo, desc) {
-  const body = {
-    model: LLM_MODEL,
-    messages: [
-      { role: 'system', content: SYSTEM_PROMPT },
-      { role: 'user', content: `项目：${repo}\n英文：${desc}` },
-    ],
-    temperature: 0.2,
-    max_tokens: 200,
-    stream: false,
-    // 8092 上跑的是 Qwen3 思考模型：不关思考时答案落在 reasoning_content，
-    // content 为空且 finish_reason=length，脚本会拿到空串却不报错（2026-10-31 起中文全空）。
-    chat_template_kwargs: { enable_thinking: false },
-  };
-  const res = await fetch(LLM_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`LLM ${res.status}`);
-  const json = await res.json();
-  let text = (json.choices?.[0]?.message?.content || '').trim().replace(/\s+/g, ' ');
-  text = text.replace(/^["“”'「」]|["“”'「」]$/g, '');
-  return text.slice(0, 80);
-}
-
-// 模型输出不稳定（超长、多句、括号枚举），用确定性规则收敛成一句话
-// 中文之间去空格，中英文之间保留单空格，避免 "ClaudeCode" 这种粘连
-function tightenZh(raw, max = 36) {
-  let t = (raw || '').replace(/[\u201c\u201d\u2018\u2019"']/g, '').trim();
-  if (!t) return '';
-  const len = (str) => [...str].length;
-  t = t.replace(/\s+/g, ' ')
-       .replace(/(?<=[\u4e00-\u9fa5\uff0c\u3002\uff1b\uff1a])\s+(?=[\u4e00-\u9fa5\uff0c\u3002\uff1b\uff1a])/g, '');
-  // 去掉括号补充/枚举（括号未闭合也一并清掉）
-  const stripped = t
-    .replace(/\uff08[^\uff08\uff09]*\uff09?/g, '')
-    .replace(/\([^()]*\)?/g, '')
-    .replace(/[\uff0c\u3001\uff1b\uff1a,;:]{2,}/g, '\uff0c')
-    .replace(/^[\uff0c\u3002\uff1b\uff1a\s]+|[\uff0c\u3001\uff1b\uff1a\s]+$/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (len(stripped) >= 8) t = stripped;
-  // 只保留第一句
-  const m = t.match(/^(.+?[\u3002\uff01\uff1f])/);
-  if (m) t = m[1].replace(/[\u3002\uff01\uff1f]$/, '');
-  if (len(t) <= max) return t;
-  // 按逗号累加，避免硬切断句
-  const parts = t.split(/(?<=[\uff0c\u3001\uff1b])/);
-  let out = '';
-  for (const p of parts) {
-    if (len(out + p) > max) break;
-    out += p;
-  }
-  out = out.replace(/[\uff0c\u3001\uff1b\uff1a]$/, '').trim();
-  if (len(out) < 10) out = [...t].slice(0, max).join('');
-  return out;
 }
 
 async function withConcurrency(items, limit, worker) {
@@ -241,14 +165,16 @@ async function main() {
   ];
   console.log(`[collect] 候选 ${repos.length} 个`);
 
+  let llmOk = 0;
   if (!noLlm) {
     const need = repos.filter((r) => r.desc_en);
-    console.log(`[llm] 生成中文介绍 ${need.length} 条（并发 4）…`);
+    console.log(`[llm] 生成中文介绍 ${need.length} 条（并发 2：本地单模型，4 并发只是排队）…`);
     const t0 = Date.now();
     let done = 0;
-    await withConcurrency(need, 4, async (r) => {
+    await withConcurrency(need, 2, async (r) => {
       try {
-        r.desc_zh = await zhSummary(r.repo, r.desc_en);
+        r.desc_zh = tightenZh(await zhSummary(r.repo, r.desc_en));
+        if (r.desc_zh) llmOk += 1;
       } catch (err) {
         r.desc_zh = '';
         console.warn(`[llm] ${r.repo} 失败：${err.message}`);
@@ -256,10 +182,15 @@ async function main() {
       done += 1;
       if (done % 20 === 0) console.log(`[llm] ${done}/${need.length}`);
     });
-    need.forEach((r) => { r.desc_zh = tightenZh(r.desc_zh); });
-    console.log(`[llm] 完成，用时 ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+    console.log(`[llm] 完成，${llmOk}/${need.length} 条有中文，用时 ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+    // 本地模型整条链路挂掉时（服务没起、端口变了、模型加载失败）一条都拿不到中文。
+    // 这种 payload 一旦导入就会把库里已有的中文洗成空，所以直接失败、不产出文件。
+    if (need.length > 0 && llmOk === 0) {
+      throw new Error(`本地模型 ${LLM_ENDPOINT} 全失败：${need.length} 条一条中文都没生成，已中止（不写库，避免覆盖历史中文）`);
+    }
   } else {
     repos.forEach((r) => { r.desc_zh = ''; });
+    console.log('[llm] --no-llm：不生成中文（导入侧会保留库里已有中文）');
   }
 
   const payload = {
@@ -267,6 +198,8 @@ async function main() {
     snapshot_date: stamp,
     source: 'github-search',
     min_stars: MIN_STARS,
+    // 导入侧据此决定是否允许把 desc_zh 写成空：只有 llm 真跑过且有产出才信这份中文
+    llm: noLlm ? 'off' : 'ok',
     repos,
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
