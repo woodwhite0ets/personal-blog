@@ -138,6 +138,26 @@ async function main() {
     const ordered = picked.slice(0, DAILY_SIZE);
 
     console.log(`[import] ${snapshotDate}：候选 ${enriched.length}，升星 ${risers.length}，新上榜 ${newcomers.length}，入选 ${ordered.length}`);
+
+    // 3.5) 中文兜底
+    //      榜单是 DELETE + INSERT，空中文会直接显示到页面上，所以先用观察池里的历史中文兜底。
+    //      本地模型没跑/部分失败时 payload 里的 desc_zh 是空串，这一层保证页面不退化成英文。
+    const noZh = ordered.filter((r) => !r.desc_zh).map((r) => r.repo);
+    if (noZh.length) {
+      const [rows] = await conn.query(
+        'SELECT repo, desc_zh FROM ai_repo_seen WHERE desc_zh <> \'\' AND repo IN (?)',
+        [noZh]
+      );
+      const prevZh = new Map(rows.map((row) => [row.repo, row.desc_zh]));
+      let recovered = 0;
+      for (const r of ordered) {
+        if (!r.desc_zh && prevZh.get(r.repo)) {
+          r.desc_zh = prevZh.get(r.repo);
+          recovered += 1;
+        }
+      }
+      console.log(`[import] 中文兜底：${noZh.length} 条缺中文，从观察池取回 ${recovered} 条`);
+    }
     ordered.forEach((r, i) => {
       const tag = r.star_gain > 0 ? `+${r.star_gain}` : (r.is_new ? 'NEW' : '—');
       console.log(`  ${String(i + 1).padStart(2, ' ')}. ${r.repo}  ★${r.stars} ${tag}  ${r.desc_zh || '(无中文)'}`);
@@ -150,6 +170,8 @@ async function main() {
     }
 
     // 4) 更新观察池
+    //    desc_zh 用 COALESCE 保护：本地模型没跑/部分失败时 payload 里是空串，
+    //    不能让空串盖掉这个仓库上一次写进来的中文。
     for (const r of enriched) {
       await conn.query(
         `INSERT INTO ai_repo_seen
@@ -158,7 +180,8 @@ async function main() {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE stars = VALUES(stars), prev_stars = VALUES(prev_stars), last_seen = VALUES(last_seen),
            repo_created = COALESCE(ai_repo_seen.repo_created, VALUES(repo_created)),
-           name = VALUES(name), url = VALUES(url), desc_en = VALUES(desc_en), desc_zh = VALUES(desc_zh),
+           name = VALUES(name), url = VALUES(url), desc_en = VALUES(desc_en),
+           desc_zh = COALESCE(NULLIF(VALUES(desc_zh), ''), ai_repo_seen.desc_zh),
            language = VALUES(language), topics = VALUES(topics), forks = VALUES(forks), is_geek = VALUES(is_geek)`,
         [
           r.repo, r.stars, r.prev_stars, r.first_seen, snapshotDate, toDateOnly(r.repo_created),
