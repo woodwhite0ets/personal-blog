@@ -74,8 +74,10 @@ onMounted(load)
 .bk-tags-main { padding-top: 40px; padding-bottom: 72px; }
 .bk-topic-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 48px;
+  /* §3/§4：单块上限 --col-max；宽了就加列，不拉长一行。左对齐不居中。 */
+  grid-template-columns: repeat(auto-fill, minmax(320px, var(--col-max)));
+  justify-content: start;
+  column-gap: var(--sp-6);
   border-top: 1px solid var(--line);
 }
 .bk-topic-row {

@@ -249,14 +249,24 @@ html.blog-dark #main-content { position: relative; z-index: 1; }
   margin: 0;
   padding: 0;
   border-top: 1px solid var(--line);
+  /* §3/§4：列表单块上限 --col-max；宽了就加列，不拉长一行。左对齐不居中。 */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, var(--col-max)));
+  justify-content: start;
+  column-gap: var(--sp-4);
 }
 .bk-index-item { margin: 0; padding: 0; }
+/* 单块只有 --col-max（560）：原来「编号｜标题｜主题｜日期」四栏一行放不下，
+   改成「标题独占一行（可换行）＋ 主题左、日期右」两行，信息量不变。 */
 .bk-row {
   position: relative;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 160px) 150px;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'no title title'
+    'no topic meta';
   align-items: baseline;
-  gap: 0 20px;
+  gap: 2px var(--sp-3);
   min-height: 56px;
   padding: 15px 0;
   border-bottom: 1px solid var(--line);
@@ -278,6 +288,7 @@ html.blog-dark #main-content { position: relative; z-index: 1; }
 }
 .bk-row:hover::before { transform: scaleX(1); }
 .bk-row-no {
+  grid-area: no;
   font-family: var(--bk-mono);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
@@ -286,6 +297,7 @@ html.blog-dark #main-content { position: relative; z-index: 1; }
   transition: color var(--dur-hover) var(--ease-out);
 }
 .bk-row-title {
+  grid-area: title;
   margin: 0;
   font-family: var(--bk-serif);
   font-weight: 300;
@@ -296,6 +308,7 @@ html.blog-dark #main-content { position: relative; z-index: 1; }
   transition: color var(--dur-hover) var(--ease-out);
 }
 .bk-row-topic {
+  grid-area: topic;
   font-size: 12px;
   line-height: 1.6;
   color: var(--faint);
@@ -304,6 +317,7 @@ html.blog-dark #main-content { position: relative; z-index: 1; }
   text-overflow: ellipsis;
 }
 .bk-row-meta {
+  grid-area: meta;
   font-family: var(--bk-mono);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
@@ -312,7 +326,7 @@ html.blog-dark #main-content { position: relative; z-index: 1; }
   text-align: right;
   white-space: nowrap;
 }
-.bk-row-sub { display: none; }
+.bk-row-sub { display: none; grid-area: sub; }
 .bk-row:hover .bk-row-title,
 .bk-row:focus-visible .bk-row-title { color: var(--signal-hover); }
 .bk-row:hover .bk-row-no { color: var(--signal); }
@@ -321,19 +335,20 @@ html.blog-dark #main-content { position: relative; z-index: 1; }
 @media (max-width: 720px) {
   .bk-row {
     grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-areas:
+      'no title'
+      'no sub';
     gap: 2px 12px;
     min-height: 64px;
     padding: 14px 0;
   }
   .bk-row::before { display: none; }
-  .bk-row-no { grid-column: 1; grid-row: 1 / span 2; align-self: start; padding-top: 5px; }
-  .bk-row-title { grid-column: 2; grid-row: 1; font-size: 17px; line-height: 1.55; }
+  .bk-row-no { align-self: start; padding-top: 5px; }
+  .bk-row-title { font-size: 17px; line-height: 1.55; }
   .bk-row-topic { display: none; }
   .bk-row-meta { display: none; }
   .bk-row-sub {
     display: block;
-    grid-column: 2;
-    grid-row: 2;
     margin: 4px 0 0;
     font-family: var(--bk-mono);
     font-variant-numeric: tabular-nums;

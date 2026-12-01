@@ -79,6 +79,11 @@ onMounted(load)
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--line);
+  /* §3/§4：单块上限 --col-max；宽了就加列，不拉长一行。左对齐不居中。 */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, var(--col-max)));
+  justify-content: start;
+  column-gap: var(--sp-4);
 }
 .px-series-item { border-bottom: 1px solid var(--line); }
 .px-series-link {
