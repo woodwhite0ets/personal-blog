@@ -215,32 +215,56 @@ app.get('/api/hello', (req, res) => {
 });
 
 // 标签列表（独立端点，供前端 tag cloud 和 autocomplete）
+// 三种用法（语义区别见 docs/contracts/blog-home-api.md）：
+//   /api/tags                                      无参：全部状态（旧行为，SQL 不变）
+//   /api/tags?scope=published[&post_type=blog|forum]  generic 口径：全作者的已发布文章
+//   /api/tags?type=owner_blog                       站长已发布博客口径：与 /api/posts、
+//                                                   /api/series、/api/stats 的 owner_blog 同一谓词
+// type=owner_blog 优先于 scope/post_type（同时传入时按 owner_blog 处理）。
 app.get('/api/tags', async (req, res) => {
   try {
+    const type = req.query.type || '';
     const scope = req.query.scope || '';
     const postType = req.query.post_type || '';
-    const filters = [];
-    if (scope === 'published') filters.push("p.status = 'published'");
-    if (postType === 'blog') filters.push("p.post_type = 'blog'");
 
     let sql;
-    if (filters.length === 0) {
-      // 无新参数：保持原 SQL（全部状态下计数）
-      sql = `SELECT t.name, t.slug, COUNT(pt.post_id) AS post_count
+    if (type === 'owner_blog') {
+      // 复用 utils/postScope 的共享谓词（谓词含 p./u. 别名，故需 JOIN users u）。
+      // 与 scope=published&post_type=blog 的区别：这里额外要求 u.role='admin'，
+      // 非管理员发布的 blog 帖不计入（管理员把他人论坛帖改成 blog 时也不会偏）。
+      sql = `SELECT t.name, t.slug, COUNT(p.id) AS post_count
        FROM tags t
        LEFT JOIN post_tags pt ON t.id = pt.tag_id
+       LEFT JOIN posts p ON p.id = pt.post_id
+       LEFT JOIN users u ON p.author_id = u.id
+       WHERE ${OWNER_BLOG_CONDITION}
        GROUP BY t.id
        ORDER BY post_count DESC, t.name ASC
        LIMIT 50`;
     } else {
-      // 可选口径：用联表条件叠加过滤，不改无参路径的 SQL 形态
-      sql = `SELECT t.name, t.slug, COUNT(p.id) AS post_count
-       FROM tags t
-       LEFT JOIN post_tags pt ON t.id = pt.tag_id
-       LEFT JOIN posts p ON p.id = pt.post_id AND ${filters.join(' AND ')}
-       GROUP BY t.id
-       ORDER BY post_count DESC, t.name ASC
-       LIMIT 50`;
+      const filters = [];
+      if (scope === 'published') filters.push("p.status = 'published'");
+      // post_type 白名单：只接受 blog|forum，其它值忽略（保持旧行为）
+      if (postType === 'blog' || postType === 'forum') filters.push(`p.post_type = '${postType}'`);
+
+      if (filters.length === 0) {
+        // 无新参数：保持原 SQL（全部状态下计数）
+        sql = `SELECT t.name, t.slug, COUNT(pt.post_id) AS post_count
+         FROM tags t
+         LEFT JOIN post_tags pt ON t.id = pt.tag_id
+         GROUP BY t.id
+         ORDER BY post_count DESC, t.name ASC
+         LIMIT 50`;
+      } else {
+        // 可选口径：用联表条件叠加过滤，不改无参路径的 SQL 形态
+        sql = `SELECT t.name, t.slug, COUNT(p.id) AS post_count
+         FROM tags t
+         LEFT JOIN post_tags pt ON t.id = pt.tag_id
+         LEFT JOIN posts p ON p.id = pt.post_id AND ${filters.join(' AND ')}
+         GROUP BY t.id
+         ORDER BY post_count DESC, t.name ASC
+         LIMIT 50`;
+      }
     }
     const [rows] = await pool.query(sql);
     res.json({ tags: rows });
