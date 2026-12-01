@@ -1,6 +1,6 @@
 const express = require('express');
 const pool = require('../config/db');
-const { loadProjects } = require('../injectSeo');
+const { loadProjects, getSiteTitle } = require('../injectSeo');
 
 const router = express.Router();
 
@@ -64,10 +64,12 @@ router.get('/feed.xml', async (req, res) => {
     </item>`;
     }).join('\n');
 
+    const siteTitle = await getSiteTitle();
+
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>woodwhite 的博客</title>
+    <title>${siteTitle}</title>
     <link>${SITE_URL}</link>
     <description>一个人的技术博客：做系统、训模型、把 AI 落到具体业务里。</description>
     <language>zh-CN</language>
