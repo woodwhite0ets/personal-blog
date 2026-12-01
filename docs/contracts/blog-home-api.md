@@ -23,7 +23,7 @@
 | 写作方向（标签 top 6–8） | `GET /api/tags?type=owner_blog`（本 PR 新增） | `tags[].name/slug/post_count` |
 | 今日 AI 榜单 | `GET /api/ai-daily/latest?limit=3` | `date`；`items[].rank/name/repo/url/desc_zh/language/star_gain/tool_slug` |
 | 工具库精选 6 个 | `GET /api/ai-tools?mode=featured&limit=6` | `items[]/total/categories` |
-| 运行事实窄带 | `GET /api/stats?scope=owner_blog` | `posts/views/comments/uptimeDays/lastDaily` |
+| 运行事实窄带 | `GET /api/stats?scope=owner_blog` | `posts/views/comments/uptimeDays/lastDaily`；`tags` 与 `GET /api/tags?type=owner_blog` 同源（见 §2.4.1） |
 | 关于入口 / 导航 | 前端静态路由 `/about`、`/forum`、`/tools` | — |
 
 **「已发布 N 篇」只用** `GET /api/posts?type=owner_blog` 的 `total`（与 `GET /api/authors?type=owner_blog` 的 `total_published` 同源），**不得**用 `stats.posts`（无 `scope` 时为 generic 口径）或前端自算。
@@ -84,9 +84,17 @@
 }
 ```
 
-- `scope=owner_blog`：**只影响** `posts` / `views` / `comments`，走 `OWNER_BLOG_CONDITION`；`tags` / `byMonth` / `models` / `tools` / `uptimeDays` / `lastDaily` 不变。
+- `scope=owner_blog`：**只影响** `posts` / `views` / `comments`，走 `OWNER_BLOG_CONDITION`；`byMonth` / `models` / `tools` / `uptimeDays` / `lastDaily` 不变。
 - 无参：`posts`/`views`/`comments` 统计全部已发布文章（含论坛），与改动前一致。
+- `tags` **不受 `scope` 影响**，恒为 owner_blog 口径，见 §2.4.1。
 - 首页「已发布 N 篇」不用 `stats.posts`，见 §1。
+
+#### 2.4.1 站点标签计数口径（唯一来源）
+
+- **唯一来源** = `GET /api/tags?type=owner_blog` 返回的标签条数（owner_blog 口径）。`GET /api/stats`（无论是否带 `scope=owner_blog`）的 `tags` 与它**同源**，共用 `Server/src/index.js` 中同一段 `FROM tags t … WHERE ${OWNER_BLOG_CONDITION}`；线上当前为 7。
+- **禁止**把 `SELECT COUNT(*) FROM tags` 的全表计数当展示数字：全表含没挂到任何文章的标签（例如 0 篇文章的「1111」），不满足「能点进去的主题数」语义；该旧实现已移除。
+- **口径**：标签必须至少挂到一篇 owner_blog 文章（`p.status = 'published' AND p.post_type = 'blog' AND u.role = 'admin'`），零文章标签不计入；与 `/api/tags?type=owner_blog` 的 `WHERE` 完全一致。
+- 前端「目录 / Topics」行显示的标签数应直接用 `/api/stats.tags` 或 `/api/tags?type=owner_blog` 的条数，两者数值相等，不得再自行按别口径计算。
 
 ### 2.5 `GET /api/authors`
 
@@ -146,7 +154,7 @@
 | 2 | 首页 / 归档 / 标签 / 系列 / 统计「已发布」同口径 | 后端 | 全部走 `OWNER_BLOG_CONDITION`（单一真源 `Server/src/utils/postScope.js`）；前端不得自己再筛 |
 | 3 | 分页 | 后端 | `page>=1`；`perPage` 正整数 1–50、默认 10、非法回落 10；超界页返回空数组且 `total`/`totalPages` 不变 |
 | 4 | 热门排序 | 后端 | `sort=popular` = `views DESC, published_at DESC`，置顶不前置；`is_pinned` 只作展示字段 |
-| 5 | 标签计数 | 后端 | 首页用 `type=owner_blog`（含 `u.role='admin'`）；`scope=published[&post_type]` 保持 generic 旧语义；无参保持旧 SQL |
+| 5 | 标签计数 | 后端 | 首页用 `type=owner_blog`（含 `u.role='admin'`）；`/api/stats.tags` 与它同源（同一段 FROM/WHERE），不得退回全表 `COUNT(*)`；`scope=published[&post_type]` 保持 generic 旧语义；无参保持旧 SQL |
 | 6 | 工具精选不足 6 个 | 前端（展示） | 后端保证 `limit` 1–60 与 featured 状态；补位 / 占位由前端做 |
 | 7 | AI 榜单未生成 | 后端 | `/api/ai-daily/latest` 无数据返回 `{date:null, items:[]}`；前端隐藏板块或显示「准备中」 |
 | 8 | 状态迁移（draft→published→archived） | 后端（后台接口） | 只发生在编辑器 / 后台，首页无写路径；并发 / 幂等不在本契约范围 |
@@ -171,10 +179,11 @@
 10. `/api/ai-tools?mode=featured&limit=6` 返回 ≤6 且 `total >= items.length`；不足时页面不崩（前端占位）。
 11. `/api/ai-daily/latest` 空数据 → `{date:null, items:[]}`，前端不报错。
 12. 旧调用零回归：`/api/posts`（无参、`type=owner`、`type=blog/forum`、`sort=latest`、`page`）、`/api/tags`（无参、`scope=published`、`scope=published&post_type=blog`）、`/api/authors`（无参）、`/api/stats`（无参）与改动前一致。
-13. `/api/stats?scope=owner_blog` 的 `posts` = owner_blog `total`，`views` 只来自这批文章；`tags`/`models`/`tools`/`uptimeDays`/`lastDaily` 与无参一致。
+13. `/api/stats?scope=owner_blog` 的 `posts` = owner_blog `total`，`views` 只来自这批文章；`tags` 恒等于 `/api/tags?type=owner_blog` 的条数（无参 / 带 scope 相同）；`models`/`tools`/`uptimeDays`/`lastDaily` 与无参一致；`/api/stats.tags` 不得等于全表 `tags` 行数（除非两者恰好相同）。
 
 ## 7. 影响面与回滚
 
 - 新增：`/api/tags?type=owner_blog`、`/api/tags?scope=published&post_type=forum`；首页标签请求改为 `type=owner_blog`。
-- 不变：`/api/tags` 无参与 `scope=published[&post_type=blog]` 的 SQL / 结果；`/api/posts`、`/api/series`、`/api/stats`、`/api/authors` 未改动。
-- 回滚：回退 `Server/src/index.js` 与 `Client/src/composables/usePosts.js` 两处即可，无数据迁移。
+- **口径修正**：`/api/stats.tags` 由全表 `SELECT COUNT(*) FROM tags` 改为与 `/api/tags?type=owner_blog` 同源；同一页面上的标签数字由 **8 → 7**（0 篇文章的「1111」不再计入）。`stats` 的其它字段、`scope` 语义均不变。
+- 不变：`/api/tags` 无参与 `scope=published[&post_type=blog]` 的 SQL / 结果；`/api/posts`、`/api/series`、`/api/stats?scope=owner_blog` 的 `posts`/`views`/`comments`、`/api/authors` 未改动。
+- 回滚：回退 `Server/src/index.js` 中 `OWNER_BLOG_TAGS_SCOPE` 与 `/api/stats` 的 `tags` 查询两处即可恢复旧数字；无数据迁移。
