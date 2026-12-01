@@ -7,6 +7,7 @@ require('dotenv').config();
 require('./config/logger'); // 激活内存日志捕获（尽早加载）
 const { ensureDatabase } = require('./config/db');
 const pool = require('./config/db');
+const { OWNER_BLOG_CONDITION, OWNER_BLOG_PARAMS } = require('./utils/postScope');
 const { renderSeoHtml, hasRouteMeta } = require('./injectSeo');
 const { companyBodyHtml, isCrawler } = require('./prerender');
 const { globalLimiter } = require('./config/rateLimit');
@@ -216,14 +217,32 @@ app.get('/api/hello', (req, res) => {
 // 标签列表（独立端点，供前端 tag cloud 和 autocomplete）
 app.get('/api/tags', async (req, res) => {
   try {
-    const [rows] = await pool.query(
-      `SELECT t.name, t.slug, COUNT(pt.post_id) AS post_count
+    const scope = req.query.scope || '';
+    const postType = req.query.post_type || '';
+    const filters = [];
+    if (scope === 'published') filters.push("p.status = 'published'");
+    if (postType === 'blog') filters.push("p.post_type = 'blog'");
+
+    let sql;
+    if (filters.length === 0) {
+      // 无新参数：保持原 SQL（全部状态下计数）
+      sql = `SELECT t.name, t.slug, COUNT(pt.post_id) AS post_count
        FROM tags t
        LEFT JOIN post_tags pt ON t.id = pt.tag_id
        GROUP BY t.id
        ORDER BY post_count DESC, t.name ASC
-       LIMIT 50`
-    );
+       LIMIT 50`;
+    } else {
+      // 可选口径：用联表条件叠加过滤，不改无参路径的 SQL 形态
+      sql = `SELECT t.name, t.slug, COUNT(p.id) AS post_count
+       FROM tags t
+       LEFT JOIN post_tags pt ON t.id = pt.tag_id
+       LEFT JOIN posts p ON p.id = pt.post_id AND ${filters.join(' AND ')}
+       GROUP BY t.id
+       ORDER BY post_count DESC, t.name ASC
+       LIMIT 50`;
+    }
+    const [rows] = await pool.query(sql);
     res.json({ tags: rows });
   } catch (err) {
     console.error('tags error:', err);
@@ -234,6 +253,25 @@ app.get('/api/tags', async (req, res) => {
 // 作者统计（供首页贡献者列表 + 全站已发布文章总数，而非当前分页）
 app.get('/api/authors', async (req, res) => {
   try {
+    // type=owner_blog：与 /api/posts?type=owner_blog 同口径（published + blog + admin）
+    if (req.query.type === 'owner_blog') {
+      const [rows] = await pool.query(
+        `SELECT u.username, u.nickname, u.avatar, COUNT(p.id) AS post_count
+         FROM users u
+         JOIN posts p ON p.author_id = u.id AND p.status = 'published' AND p.post_type = 'blog'
+         WHERE u.role = 'admin'
+         GROUP BY u.id
+         ORDER BY post_count DESC, u.username ASC`
+      );
+      const [totalRows] = await pool.query(
+        `SELECT COUNT(*) AS total
+         FROM posts p
+         JOIN users u ON p.author_id = u.id
+         WHERE p.status = 'published' AND p.post_type = 'blog' AND u.role = 'admin'`
+      );
+      return res.json({ authors: rows, total_published: totalRows[0]?.total || 0 });
+    }
+
     const [rows] = await pool.query(
       `SELECT u.username, u.nickname, u.avatar, COUNT(p.id) AS post_count
        FROM users u
@@ -255,9 +293,27 @@ app.use('/api/auth',   require('./routes/auth'));
 // ====== 站点统计（首页用）======
 app.get('/api/stats', async (req, res) => {
   try {
-    const [[posts]] = await pool.query("SELECT COUNT(*) AS c FROM posts WHERE status='published'");
-    const [[views]] = await pool.query("SELECT COALESCE(SUM(views),0) AS v FROM posts WHERE status='published'");
-    const [[comments]] = await pool.query("SELECT COUNT(*) AS c FROM comments");
+    // scope=owner_blog：posts/views/comments 走统一口径（复用 utils/postScope 共享谓词）
+    const ownerBlog = req.query.scope === 'owner_blog';
+    const [[posts]] = await pool.query(
+      ownerBlog
+        ? `SELECT COUNT(*) AS c FROM posts p JOIN users u ON p.author_id = u.id WHERE ${OWNER_BLOG_CONDITION}`
+        : "SELECT COUNT(*) AS c FROM posts WHERE status='published'",
+      ownerBlog ? OWNER_BLOG_PARAMS : []
+    );
+    const [[views]] = await pool.query(
+      ownerBlog
+        ? `SELECT COALESCE(SUM(p.views),0) AS v FROM posts p JOIN users u ON p.author_id = u.id WHERE ${OWNER_BLOG_CONDITION}`
+        : "SELECT COALESCE(SUM(views),0) AS v FROM posts WHERE status='published'",
+      ownerBlog ? OWNER_BLOG_PARAMS : []
+    );
+    // 评论只统计已发布文章下的评论（owner_blog 口径再限定到站长博客）
+    const [[comments]] = await pool.query(
+      ownerBlog
+        ? `SELECT COUNT(*) AS c FROM comments c JOIN posts p ON p.id = c.post_id JOIN users u ON p.author_id = u.id WHERE ${OWNER_BLOG_CONDITION}`
+        : "SELECT COUNT(*) AS c FROM comments c JOIN posts p ON p.id = c.post_id AND p.status = 'published'",
+      ownerBlog ? OWNER_BLOG_PARAMS : []
+    );
     const [[tags]] = await pool.query("SELECT COUNT(*) AS c FROM tags");
     const [byMonth] = await pool.query(
       "SELECT DATE_FORMAT(published_at,'%Y-%m') AS m, COUNT(*) AS c FROM posts WHERE status='published' GROUP BY m ORDER BY m"
@@ -267,7 +323,7 @@ app.get('/api/stats', async (req, res) => {
     const [[models]] = await pool.query('SELECT COUNT(DISTINCT model_id) AS c FROM ai_model_catalog');
     const [[tools]] = await pool.query("SELECT COUNT(*) AS c FROM ai_tools WHERE status <> 'hidden'").catch(() => [[{ c: 0 }]]);
     res.json({
-      posts: posts.c, views: views.v, comments: comments.c, tags: tags.c, byMonth,
+      posts: posts.c, views: Number(views.v), comments: comments.c, tags: tags.c, byMonth,
       uptimeDays: Math.floor(require('os').uptime() / 86400),
       lastDaily: daily.d || null,
       models: models.c,
@@ -280,6 +336,7 @@ app.get('/api/stats', async (req, res) => {
 });
 
 app.use('/api/posts',  require('./routes/posts'));
+app.use('/api/series', require('./routes/series'));
 // 公司站联系表单：走单独的严格限流（每 IP 十分钟 3 条），只发信不落库
 app.use('/api/contact', require('./config/rateLimit').contactLimiter, require('./routes/contact'));
 app.use('/api/ai-daily', require('./routes/aiDaily'));
