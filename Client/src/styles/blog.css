@@ -656,55 +656,32 @@ html[data-motion="off"] .bk-skeleton i { animation: none; }
 html[data-motion="off"] .bk-row::before { transition: none; }
 
 /* ============================================================
-   博客品牌标记：公司站同一枚 SVG + 一次性扫光
+   博客品牌标记：公司站同款 SVG（/brand/opc-mark-color.svg）
    ------------------------------------------------------------
-   顶栏博客分支、后台/编辑器顶栏、无导航账户页与 404 共用；
-   标记是装饰，链接的可读名称仍由 aria-label / 文本提供。
+   桌面 28×20、移动 24×17；不套 overflow:hidden 裁切容器，
+   canvas 标已删除。点亮三态：
+   - 进页亮一次（brandMarkIn，600ms，只播一次）
+   - hover / focus 再亮（只提亮光晕，不变形）
+   - 常亮不循环（终态就是常亮）
+   reduce / ?motion=off 直接到常亮终态。
    ============================================================ */
-.brand--log .brand-mark,
-.auth-brand .brand-mark,
-.admin-brand .brand-mark,
-.editor-brand .brand-mark,
-.nf-mark .brand-mark {
+html.blog-dark .brand-mark {
+  display: block;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 20px;
+  object-fit: contain;
   opacity: 1;
   filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.45));
   animation: brandMarkIn 600ms ease-out 60ms backwards;
 }
-.brand--log .brand-mark-wrap::after,
-.auth-brand .brand-mark-wrap::after,
-.admin-brand .brand-mark-wrap::after,
-.editor-brand .brand-mark-wrap::after {
-  content: "";
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
-  left: 0;
-  width: 1px;
-  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.95), transparent);
-  opacity: 0;
-  transform: translateX(-2px);
-  animation: brandMarkSweep 680ms ease-out 220ms 1 both;
-  pointer-events: none;
-}
 @keyframes brandMarkIn {
-  from { opacity: 0.3; filter: none; }
+  from { opacity: 0.3; filter: drop-shadow(0 0 0 rgba(169, 188, 195, 0)); }
   to { opacity: 1; filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.45)); }
 }
-@keyframes brandMarkSweep {
-  0% { opacity: 0; transform: translateX(-2px); }
-  18% { opacity: 0.9; }
-  100% { opacity: 0; transform: translateX(22px); }
-}
-.brand--log:hover .brand-mark,
-.brand--log:focus-visible .brand-mark,
-.auth-brand:hover .brand-mark,
-.auth-brand:focus-visible .brand-mark,
-.admin-brand:hover .brand-mark,
-.admin-brand:focus-visible .brand-mark,
-.editor-brand:hover .brand-mark,
-.editor-brand:focus-visible .brand-mark {
-  filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.75));
-  transform: none;
+html.blog-dark :is(.brand--log, .auth-brand, .admin-brand, .editor-brand, .nf-brand):hover .brand-mark,
+html.blog-dark :is(.brand--log, .auth-brand, .admin-brand, .editor-brand, .nf-brand):focus-visible .brand-mark {
+  filter: drop-shadow(0 0 9px rgba(169, 188, 195, 0.85));
 }
 
 /* 无导航账户页：品牌行与顶栏同一套标记/字距 */
@@ -715,23 +692,6 @@ html[data-motion="off"] .bk-row::before { transition: none; }
   margin: 0 0 22px;
   color: var(--ink);
   text-decoration: none;
-}
-.auth-brand .brand-mark-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  padding: 4px;
-  margin: -4px;
-}
-.auth-brand .brand-mark {
-  display: block;
-  height: 20px;
-  width: auto;
-}
-@media (max-width: 560px) {
-  .auth-brand .brand-mark { height: 17px; }
 }
 .auth-brand-text {
   font-family: var(--font-mono);
@@ -750,44 +710,24 @@ html[data-motion="off"] .bk-row::before { transition: none; }
 }
 .auth-brand:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
 
+@media (max-width: 560px) {
+  html.blog-dark .brand-mark { width: 24px; height: 17px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .brand--log .brand-mark,
-  .auth-brand .brand-mark,
-  .admin-brand .brand-mark,
-  .editor-brand .brand-mark,
-  .nf-mark .brand-mark {
+  html.blog-dark .brand-mark {
     animation: none;
     opacity: 1;
     filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.45));
   }
-  .brand--log .brand-mark-wrap::after,
-  .auth-brand .brand-mark-wrap::after,
-  .admin-brand .brand-mark-wrap::after,
-  .editor-brand .brand-mark-wrap::after { animation: none; opacity: 0; }
 }
-html[data-motion="off"] .brand--log .brand-mark,
-html[data-motion="off"] .auth-brand .brand-mark,
-html[data-motion="off"] .admin-brand .brand-mark,
-html[data-motion="off"] .editor-brand .brand-mark,
-html[data-motion="off"] .nf-mark .brand-mark {
+html.blog-dark[data-motion="off"] .brand-mark {
   animation: none !important;
   opacity: 1;
   filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.45));
 }
-html[data-motion="off"] .brand--log .brand-mark-wrap::after,
-html[data-motion="off"] .auth-brand .brand-mark-wrap::after,
-html[data-motion="off"] .admin-brand .brand-mark-wrap::after,
-html[data-motion="off"] .editor-brand .brand-mark-wrap::after { animation: none !important; opacity: 0 !important; }
 @media print {
-  .brand--log .brand-mark,
-  .auth-brand .brand-mark,
-  .admin-brand .brand-mark,
-  .editor-brand .brand-mark,
-  .nf-mark .brand-mark { animation: none; opacity: 1; filter: none; }
-  .brand--log .brand-mark-wrap::after,
-  .auth-brand .brand-mark-wrap::after,
-  .admin-brand .brand-mark-wrap::after,
-  .editor-brand .brand-mark-wrap::after { display: none; }
+  html.blog-dark .brand-mark { animation: none; opacity: 1; filter: none; }
 }
 
 /* ============================================================

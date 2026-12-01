@@ -1,0 +1,153 @@
+/* ============================================================
+   博客像素组件底（2026-12 定稿）
+   ------------------------------------------------------------
+   星场是 6px 像素网格，组件沿用同一套语言：
+   - 直角或 2px 阶梯角，1px 发丝边；
+   - 透明面板，不铺整块实色；
+   - 无阴影、无渐变；图标走 16×16 像素网格。
+   只挂在 html.blog-dark 下，公司站与文章正文不受影响。
+   ============================================================ */
+
+/* 2px 阶梯角：四个角各切掉一个 2×2 的像素格，露出后面的星场 */
+.px-cut {
+  clip-path: polygon(
+    0 2px, 2px 2px, 2px 0,
+    calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px,
+    100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%,
+    2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px)
+  );
+}
+
+.px-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  color: currentColor;
+}
+
+/* 透明面板：边框 + 极淡的着色，不做实底 */
+.px-panel {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.02);
+  box-shadow: none;
+}
+.px-panel--flat { background: transparent; }
+
+/* 像素按钮：2px 阶梯角 + 发丝边，默认透明，hover 只提亮边与字 */
+.px-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 13px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out);
+}
+.px-btn:hover,
+.px-btn:focus-visible {
+  border-color: var(--signal);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.03);
+}
+.px-btn--solid {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ground);
+}
+.px-btn--solid:hover,
+.px-btn--solid:focus-visible {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ground);
+}
+
+/* 等宽元信息：编号、计数、kicker 统一口径 */
+.px-meta {
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.px-count {
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* 全站组件归一：深色博客范围内，圆角与阴影一律收掉。
+   头像/封面是图片，不受 button/input 规则影响；阅读正文里的图片也不动。 */
+html.blog-dark button,
+html.blog-dark input,
+html.blog-dark select,
+html.blog-dark textarea,
+html.blog-dark .bk-btn,
+html.blog-dark .bk-chip,
+html.blog-dark .bk-retry,
+html.blog-dark .tag,
+html.blog-dark .post-tag,
+html.blog-dark .btn-login,
+html.blog-dark .btn-write,
+html.blog-dark .btn-user,
+html.blog-dark .user-dropdown,
+html.blog-dark .nav-toggle,
+html.blog-dark .nav-links,
+html.blog-dark .back-to-top,
+html.blog-dark .tl-search,
+html.blog-dark .tl-cat,
+html.blog-dark .tl-sort,
+html.blog-dark .tl-mode,
+html.blog-dark .tl-card,
+html.blog-dark .tl-tool,
+html.blog-dark .bk-topic-row,
+html.blog-dark .bk-row {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 输入框/按钮不再用渐变做底 */
+html.blog-dark button,
+html.blog-dark input,
+html.blog-dark select,
+html.blog-dark textarea,
+html.blog-dark .bk-btn,
+html.blog-dark .btn-login,
+html.blog-dark .btn-write,
+html.blog-dark .btn-user,
+html.blog-dark .user-dropdown,
+html.blog-dark .nav-toggle,
+html.blog-dark .tl-search,
+html.blog-dark .tl-cat,
+html.blog-dark .tl-mode,
+html.blog-dark .back-to-top {
+  background-image: none !important;
+}
+
+/* 面板类也不铺渐变；只对明确的壳组件生效，不碰文章封面 */
+html.blog-dark .bk-panel,
+html.blog-dark .bk-index,
+html.blog-dark .bk-topic-row,
+html.blog-dark .bk-row,
+html.blog-dark .user-dropdown,
+html.blog-dark .nav-links {
+  background-image: none !important;
+}
+
+/* 阅读面是唯一允许的整块实色：文章正文保持原样，不动。 */

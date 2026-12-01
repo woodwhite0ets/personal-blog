@@ -11,6 +11,7 @@ import { useStarField } from '../../composables/useStarField.js'
 const fieldRef = ref(null)
 useStarField(null, fieldRef, null, {
   interactive: false,
+  emblem: false,
   getRoot: () => document.getElementById('app'),
   getDisc: () => document.querySelector('.bk-head-disc'),
 })

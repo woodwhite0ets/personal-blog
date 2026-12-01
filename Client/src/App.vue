@@ -38,7 +38,7 @@ onUnmounted(() => { if (topObserver) topObserver.disconnect() })
   <div id="app">
     <a href="#main-content" class="skip-link">{{ isBlog ? 'Skip to content' : '跳到主内容' }}</a>
     <div class="scroll-progress" aria-hidden="true"></div>
-    <BlogBackdrop v-if="showBlogField" />
+    <BlogBackdrop v-if="showBlogField" :key="route.path" />
     <div id="scroll-sentinel" aria-hidden="true"></div>
     <main id="main-content" tabindex="-1">
       <router-view v-slot="{ Component }">

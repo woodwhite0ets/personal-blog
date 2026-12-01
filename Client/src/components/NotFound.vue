@@ -18,6 +18,10 @@
   <div v-else class="blog-page bk-page nf-page">
     <SiteNav />
     <main class="bk-wrap nf-main">
+      <router-link class="nf-brand" to="/blog" aria-label="woodwhite's blog">
+        <BrandMark class="nf-mark" />
+        <span class="nf-brand-text">woodwhite's blog</span>
+      </router-link>
       <p class="bk-kicker">404 · NOT FOUND</p>
       <h1 class="nf-title">Page not found</h1>
       <p class="nf-text">The page you are looking for may have moved or been deleted.</p>
@@ -29,6 +33,7 @@
 <script setup>
 import { defineAsyncComponent, onMounted } from 'vue'
 import SiteNav from './common/SiteNav.vue'
+import BrandMark from './common/BrandMark.vue'
 import { isCompanyHost } from '../utils/host.js'
 
 // 公司壳只在公司域 404 才加载；博客域不把公司样式带进页面
@@ -54,6 +59,28 @@ onMounted(() => {
 
 <style scoped>
 .nf-main { padding-top: 72px; padding-bottom: 120px; }
+.nf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nf-mark {
+  display: block;
+  width: 28px;
+  height: 20px;
+}
+.nf-brand-text {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.nf-brand:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
 .nf-title {
   margin: 12px 0 0;
   font-family: var(--bk-serif);

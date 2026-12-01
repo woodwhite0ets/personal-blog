@@ -5,7 +5,7 @@
     <header class="navbar">
       <div class="navbar-inner">
         <router-link to="/blog" class="brand admin-brand" title="woodwhite's blog" aria-label="woodwhite's blog">
-          <span class="brand-mark-wrap" aria-hidden="true"><img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" /></span>
+          <BrandMark class="brand-mark--admin" />
           <span class="brand-text">woodwhite's blog</span>
           <span class="brand-suffix">管理</span>
         </router-link>
@@ -78,6 +78,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useAuth } from '../../stores/auth.js'
 import SiteFooter from '../common/SiteFooter.vue'
 import UserAvatar from '../common/UserAvatar.vue'
+import BrandMark from '../common/BrandMark.vue'
 
 const { currentUser, logout } = useAuth()
 const showMenu = ref(false)
@@ -215,11 +216,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 .navbar { background-color: var(--bg); border-bottom: 1px solid var(--border); }
 .navbar-inner { max-width: 1120px; margin: 0 auto; padding: 0 28px; height: 74px; display: flex; align-items: center; gap: 24px; }
 .brand-text { font-family: var(--font-hand); font-size: 1.3125rem; color: var(--text-bright); }
-.brand-mark-wrap {
-  position: relative; display: inline-flex; align-items: center; justify-content: center;
-  flex: 0 0 auto; padding: 4px; margin: -4px 2px -4px -4px;
-}
-.brand-mark-wrap .brand-mark { display: block; height: 20px; width: auto; }
+.brand-mark--admin { flex: 0 0 28px; margin-right: 6px; }
 .brand-suffix { font-size: 0.8125rem; color: var(--text-dim); margin-left: 8px; }
 .admin-badge { font-size: 0.8125rem; color: var(--text-dim); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; }
 .nav-link { font-size: 0.9375rem; color: var(--text-secondary); text-decoration: none; }

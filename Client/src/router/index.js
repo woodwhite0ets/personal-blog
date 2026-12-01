@@ -26,11 +26,14 @@ const COMPANY_PATHS = ['/solutions', '/work', '/stack', '/contact']
 
 // 博客专属路径：公司域上遇到这些才换域，未知路径留在公司站由 404 接手
 const BLOG_PATHS = [
-  '/blog', '/post', '/forum', '/archive', '/tags', '/about', '/now', '/projects', '/notes',
-  '/series', '/tools', '/ai-daily', '/user', '/login', '/RegisterPage', '/verify-email',
+  '/blog', '/post', '/forum', '/archive', '/tags', '/topics', '/about', '/now', '/projects', '/notes',
+  '/series', '/tools', '/ai-daily', '/ai', '/user', '/login', '/RegisterPage', '/verify-email',
   '/forgot-password', '/reset-password', '/editor', '/admin', '/HomePage',
 ]
 const isBlogPath = (p) => BLOG_PATHS.some((x) => p === x || p.startsWith(x + '/'))
+
+// 旧入口的客户端兜底跳转；服务端 301 由后端做（保留 query 与 hash）。
+const redirectWithQuery = (path) => (to) => ({ path, query: to.query, hash: to.hash })
 
 const routes = [
   {
@@ -39,7 +42,7 @@ const routes = [
     component: () => import('../components/Company/CompanyHome.vue'),
   },
   {
-    // 博客首页：新规范路径
+    // 博客首页：定稿两屏（封面 + 一屏目录）
     path: '/blog',
     name: 'BlogHome',
     component: () => import('../components/Homepage/Homepage.vue'),
@@ -116,14 +119,30 @@ const routes = [
     component: () => import('../components/Homepage/ForumPage.vue'),
   },
   {
+    // AI 索引：模型 / 项目·工具两组
+    path: '/ai',
+    name: 'AIIndex',
+    component: () => import('../components/AI/AIPage.vue'),
+  },
+  {
+    path: '/ai/models',
+    name: 'AIModels',
+    component: () => import('../components/AI/AIModelsPage.vue'),
+  },
+  {
+    // 工具库完整列表并入 /ai；工具详情仍在 /tools/:slug
+    path: '/ai/tools',
+    name: 'AITools',
+    component: () => import('../components/Tools/ToolsPage.vue'),
+  },
+  {
+    // 旧 AI 榜单入口并入 /ai；服务端 301 由后端做
     path: '/ai-daily',
-    name: 'AIDaily',
-    component: () => import('../components/AIDaily/AIDailyPage.vue'),
+    redirect: redirectWithQuery('/ai'),
   },
   {
     path: '/tools',
-    name: 'Tools',
-    component: () => import('../components/Tools/ToolsPage.vue'),
+    redirect: redirectWithQuery('/ai'),
   },
   {
     path: '/tools/:slug',
@@ -131,14 +150,14 @@ const routes = [
     component: () => import('../components/Tools/ToolDetail.vue'),
   },
   {
+    // Now 下线：服务端 301 到 /；客户端同口径兜底
     path: '/now',
-    name: 'Now',
-    component: () => import('../components/Homepage/NowPage.vue'),
+    redirect: redirectWithQuery('/'),
   },
   {
+    // 项目暂不展示；页面与数据保留，恢复时把 redirect 换回组件即可
     path: '/projects',
-    name: 'Projects',
-    component: () => import('../components/Projects/ProjectsPage.vue'),
+    redirect: redirectWithQuery('/forum'),
   },
   {
     path: '/notes',
@@ -156,6 +175,11 @@ const routes = [
     component: () => import('../components/Cocktails/CocktailsPage.vue'),
   },
   {
+    path: '/series',
+    name: 'SeriesIndex',
+    component: () => import('../components/Homepage/SeriesIndexPage.vue'),
+  },
+  {
     path: '/series/:name',
     name: 'Series',
     component: () => import('../components/Homepage/SeriesPage.vue'),
@@ -168,6 +192,8 @@ const routes = [
   {
     path: '/tags',
     name: 'Tags',
+    // /topics 是预览稿里的叫法，指同一份已发布主题索引
+    alias: '/topics',
     component: () => import('../components/Homepage/TagsPage.vue'),
   },
   {
