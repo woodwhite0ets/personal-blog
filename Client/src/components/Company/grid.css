@@ -92,10 +92,16 @@
   --co-ls-caps: 0.16em;
 }
 
-/* ---------- 等级切换：只改变量，规则本身不写死宽度 ---------- */
+/* ---------- 等级切换：只改变量，规则本身不写死宽度 ----------
+   基准（<600）= compact，600 起逐级上抬。断点与全站同一套 5 档，
+   不再单开 599 这一档（P1 成对值等价重述：599 → <600）。 */
+.co-page {
+  --co-margin: 16px;   /* compact: 16 */
+  --co-gutter: 16px;
+}
+@media (min-width: 600px) {
+  .co-page { --co-margin: 24px; --co-gutter: 24px; }
+}
 @media (min-width: 1280px) {
   .co-page { --co-margin: 32px; }
-}
-@media (max-width: 599px) {
-  .co-page { --co-margin: 16px; --co-gutter: 16px; }
 }

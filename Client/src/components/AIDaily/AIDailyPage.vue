@@ -552,7 +552,7 @@ onMounted(async () => {
 
 <style scoped>
 .ad-page { min-height: 100dvh; background-color: var(--bg); color: var(--text); }
-.ad-main { max-width: var(--page-w); margin: 0 auto; padding: 64px var(--page-pad) 104px; }
+.ad-main { max-width: var(--legacy-page-w); margin: 0 auto; padding: 64px var(--legacy-page-pad) 104px; }
 
 /* 页头 */
 .ad-head { padding-bottom: 20px; border-bottom: 1px solid var(--border); }

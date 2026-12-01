@@ -179,13 +179,16 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   z-index: 1;
 }
 
+/* 基准（<940）= 单栏长页；940 起为桌面版。939/940 这对成对值在 P1 已按
+   5 档等价重述（整数视口下逐档取值不变）：基准放窄屏取值，桌面取值进
+   min-width:940 一档。940 是 §5 deck 条款的宽度阈值，不是新开断点。 */
 .px-screen {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 100svh;
-  padding: 96px 0 48px;
+  min-height: auto;
+  padding: 88px 0 56px;
 }
 
 /* 与旧首页量屏完全同一份几何：先量后开，量屏和吸附时每屏一样高 */
@@ -203,7 +206,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 
 .px-screen-no {
   position: absolute;
-  top: 76px;
+  top: 72px;
   right: max(var(--bk-pad), calc((100vw - var(--bk-w)) / 2 + var(--bk-pad)));
   z-index: 2;
   font-size: 10px;
@@ -213,6 +216,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 .px-home:is(.is-deck, .is-measuring) .px-screen-no { top: 92px; }
 
 /* ---------- 封面 ---------- */
+.px-cover { min-height: 86svh; }
 .px-cover-inner {
   display: flex;
   flex-direction: column;
@@ -224,41 +228,43 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
    right 用 calc 把「标」的右距钉在 60px，探出的部分由 .bk-page 的
    overflow-x: clip 收住，不产生横向滚动。窄屏缩到右下，仍避开正文。 */
 .bk-disc {
-  --bk-disc: 560px;
+  --bk-disc: 360px;
   position: absolute;
-  top: 50%;
-  right: calc(60px - var(--bk-disc) * 0.178571);
+  top: auto;
+  bottom: 32px;
+  right: 20px;
+  transform: none;
   width: var(--bk-disc);
   height: var(--bk-disc);
-  transform: translateY(-50%);
   z-index: 0;
   pointer-events: none;
 }
 .px-cover-brand {
-  margin-bottom: 30px;
+  margin-bottom: 24px;
 }
-.px-cover .px-cover-brand { width: 64px; height: 46px; }
+.px-cover .px-cover-brand { width: 52px; height: 37px; }
 .px-cover-kicker { margin: 0 0 16px; }
 .px-cover-title {
   margin: 0;
   font-family: var(--bk-serif);
   font-weight: 300;
-  font-size: clamp(52px, 8.6vw, 112px);
+  font-size: clamp(42px, 12vw, 72px);
   line-height: 0.98;
   letter-spacing: 0.005em;
   color: var(--ink);
   text-wrap: balance;
 }
 .px-cover-lead {
-  margin: 26px 0 0;
+  margin: 20px 0 0;
   max-width: 28em;
-  font-size: clamp(17px, 1.5vw, 20px);
+  font-size: 16px;
   line-height: 1.8;
   color: var(--text-secondary);
   text-wrap: pretty;
 }
 
 /* ---------- 目录 ---------- */
+.px-index { border-top: 1px solid var(--line); }
 .px-index-inner {
   display: flex;
   flex-direction: column;
@@ -277,7 +283,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   margin: 0;
   font-family: var(--bk-serif);
   font-weight: 300;
-  font-size: clamp(22px, 2.2vw, 30px);
+  font-size: 24px;
   line-height: 1.2;
   color: var(--ink);
 }
@@ -291,7 +297,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   grid-template-areas: 'no body count arrow';
   align-items: center;
   column-gap: 18px;
-  min-height: clamp(64px, 9.2svh, 82px);
+  min-height: 72px;
   padding: 12px 14px 12px 12px;
   border-bottom: 1px solid var(--line);
   color: var(--text);
@@ -414,6 +420,29 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 .px-dot:hover .px-dot-txt,
 .px-dot:focus-visible .px-dot-txt { opacity: 1; }
 
+/* 940 起回到桌面几何（盘回到右半区垂直居中）。
+   盘径 560 在这里声明，下面 1200/1024 两档的缩小照旧叠在上面 ——
+   所以本块必须排在它们之前才能保持逐档取值不变（那两档的归并属 P4）。 */
+@media (min-width: 940px) {
+  .px-screen { min-height: 100svh; padding: 96px 0 48px; }
+  .px-cover { min-height: 100svh; }
+  .bk-disc {
+    --bk-disc: 560px;
+    top: 50%;
+    bottom: auto;
+    right: calc(60px - var(--bk-disc) * 0.178571);
+    transform: translateY(-50%);
+  }
+  .px-screen-no { top: 76px; }
+  .px-cover-brand { width: 64px; height: 46px; margin-bottom: 30px; }
+  .px-cover .px-cover-brand { width: 64px; height: 46px; }
+  .px-cover-title { font-size: clamp(52px, 8.6vw, 112px); }
+  .px-cover-lead { margin-top: 26px; font-size: clamp(17px, 1.5vw, 20px); }
+  .px-index { border-top: 0; }
+  .px-row { min-height: clamp(64px, 9.2svh, 82px); }
+  .px-index-title { font-size: clamp(22px, 2.2vw, 30px); }
+}
+
 @media (max-width: 1200px) {
   .bk-disc { --bk-disc: 480px; }
 }
@@ -422,19 +451,11 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   .bk-disc { --bk-disc: 380px; }
 }
 
+/* 盘径 580/480/380/360 是四档非成对值，归并会改变 940–1024 的取值，
+   按 §10 推迟到 P2（§7 会把封面盘重写成真双栏，这段整体退役）。
+   这里只保留宽度轴的最小声明：窄屏回到 360。 */
 @media (max-width: 939px) {
-  .px-screen { min-height: auto; padding: 88px 0 56px; }
-  .px-cover { min-height: 86svh; }
-  /* 单栏后没有右侧柔光区，缩到封面右下角，仍避开正文 */
-  .bk-disc { --bk-disc: 360px; top: auto; bottom: 32px; right: 20px; transform: none; }
-  .px-screen-no { top: 72px; }
-  .px-cover-brand { width: 52px; height: 37px; margin-bottom: 24px; }
-  .px-cover .px-cover-brand { width: 52px; height: 37px; }
-  .px-cover-title { font-size: clamp(42px, 12vw, 72px); }
-  .px-cover-lead { margin-top: 20px; font-size: 16px; }
-  .px-index { border-top: 1px solid var(--line); }
-  .px-row { min-height: 72px; }
-  .px-index-title { font-size: 24px; }
+  .bk-disc { --bk-disc: 360px; }
 }
 
 @media (max-width: 560px) {
