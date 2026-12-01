@@ -2,6 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const pool = require('./config/db');
+const { stripMd, mdToParagraphs } = require('./utils/markdownText');
+const { OWNER_BLOG_CONDITION } = require('./utils/postScope');
 
 const SITE_URL = (process.env.SITE_URL || 'https://blog.woodwhite.top').replace(/\/+$/, '');
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.jpg`;
@@ -10,6 +12,87 @@ function escapeHtml(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function normalizePath(p) {
+  return (p || '/').replace(/\/+$/, '') || '/';
+}
+
+// 文章正文在库里（posts.content，Markdown）。若部署把正文另存成
+// uploads/posts/<slug>/*.md，则优先用文件；否则回退到库里那列。
+function readUploadsMarkdown(slug) {
+  if (!slug || !/^[\w一-鿿.-]+$/.test(slug) || slug.includes('..')) return null;
+  try {
+    const dir = path.join(__dirname, '../uploads/posts', slug);
+    const file = fs.readdirSync(dir).find((f) => /\.md$/i.test(f));
+    if (!file) return null;
+    return fs.readFileSync(path.join(dir, file), 'utf8');
+  } catch (e) {
+    return null;
+  }
+}
+
+// 把无 JS 也能读的回退内容塞进 HTML。<noscript> 对有 JS 的用户不渲染，
+// 不影响 SPA 挂载与 hydration（它是 #app 的兄弟节点，不参与 Vue 的 DOM）。
+function injectNoscript(html, noscriptHtml) {
+  if (!noscriptHtml) return html;
+  if (html.includes('<noscript')) return html;
+  if (html.includes('<div id="app"></div>')) {
+    return html.replace('<div id="app"></div>', `${noscriptHtml}<div id="app"></div>`);
+  }
+  return html.replace('</body>', `${noscriptHtml}</body>`);
+}
+
+// 列表/索引页：只有这些 routeMeta 真实存在的公开页才注入文章索引。
+// /now、/projects 会被 #22 的重定向先拦到 / 与 /forum，不再在这里注入；
+// /series 是六点 PR 新增的列表页，合并后 routeMeta 有该项即自动生效。
+const INDEX_ROUTES = new Set([
+  '/blog', '/forum', '/archive', '/tags', '/notes', '/cocktails', '/series',
+]);
+
+function postHref(slug) {
+  return `/post/${escapeHtml(encodeURIComponent(String(slug || '')))}`;
+}
+
+function linkList(rows) {
+  return `<ul>${rows.map((p) =>
+    `<li><a href="${postHref(p.slug)}">${escapeHtml(String(p.title || '').trim() || p.slug)}</a></li>`
+  ).join('')}</ul>`;
+}
+
+// 近 N 篇已发布文章（owner_blog 口径）的纯链接索引
+async function indexNoscript(pathname) {
+  const isArchive = pathname === '/archive';
+  const limit = isArchive ? 300 : 30;
+  let rows;
+  try {
+    [rows] = await pool.query(
+      `SELECT p.title, p.slug, p.published_at
+       FROM posts p JOIN users u ON p.author_id = u.id
+       WHERE ${OWNER_BLOG_CONDITION}
+       ORDER BY p.is_pinned DESC, p.published_at DESC
+       LIMIT ?`,
+      [limit]
+    );
+  } catch (e) {
+    console.error('[seo] 列表页回退索引查询失败:', e.message);
+    return '';
+  }
+  if (!rows || rows.length === 0) return '';
+  if (!isArchive) {
+    return `<noscript><nav aria-label="文章索引">${linkList(rows)}</nav></noscript>`;
+  }
+  // 归档页按年份分组
+  const groups = new Map();
+  for (const p of rows) {
+    const year = p.published_at ? String(new Date(p.published_at).getFullYear()) : '未标注日期';
+    if (!groups.has(year)) groups.set(year, []);
+    groups.get(year).push(p);
+  }
+  const body = [...groups.entries()].map(([year, list]) =>
+    `<h2>${escapeHtml(year)}</h2>${linkList(list)}`
+  ).join('');
+  return `<noscript><nav aria-label="文章归档">${body}</nav></noscript>`;
 }
 
 function postOgImage(post) {
@@ -151,10 +234,18 @@ function applyRouteMeta(html, meta) {
 
 async function renderSeoHtml(req, baseHtml) {
   const ROUTE_META = await loadRouteMetaTable();
-  const routeMeta = ROUTE_META[req.path === '' ? '/' : req.path.replace(/\/+$/, '') || '/'];
-  if (routeMeta) return applyRouteMeta(baseHtml, routeMeta);
+  const pathname = normalizePath(req.path);
+  const routeMeta = ROUTE_META[pathname];
+  if (routeMeta) {
+    let out = applyRouteMeta(baseHtml, routeMeta);
+    // 列表/索引页：给无 JS 的抓取器一份文章链接索引（有 JS 的用户看不到）
+    if (INDEX_ROUTES.has(pathname)) {
+      out = injectNoscript(out, await indexNoscript(pathname));
+    }
+    return out;
+  }
 
-  const caseInfo = await caseMeta(req.path === '' ? '/' : req.path.replace(/\/+$/, '') || '/');
+  const caseInfo = await caseMeta(pathname);
   if (caseInfo) return applyRouteMeta(baseHtml, caseInfo);
 
   // 系列页：名称就在路径里，不查库也能给出准确标题
@@ -198,7 +289,7 @@ async function renderSeoHtml(req, baseHtml) {
   let post;
   try {
     const [rows] = await pool.query(
-      `SELECT p.title, p.slug, p.excerpt, p.cover_image, p.image_dir, p.published_at, u.nickname, u.username
+      `SELECT p.title, p.slug, p.excerpt, p.content, p.cover_image, p.image_dir, p.published_at, u.nickname, u.username
        FROM posts p LEFT JOIN users u ON p.author_id = u.id
        WHERE p.slug = ? AND p.status = 'published' LIMIT 1`, [decodeURIComponent(m[1])]
     );
@@ -210,7 +301,10 @@ async function renderSeoHtml(req, baseHtml) {
   const clean = (v) => String(v || '').replace(/\s+/g, ' ').trim();
   const t = escapeHtml(clean(post.title));
   const fullTitle = `${t} — ${await getSiteTitle()}`;
-  const d = escapeHtml(clean(post.excerpt).slice(0, 160));
+  // 正文可能是 uploads 里的 md，也可能在 posts.content；描述去掉 Markdown 标记再截断
+  const mdSource = readUploadsMarkdown(post.slug) || post.content || post.excerpt || '';
+  const plainExcerpt = stripMd(post.excerpt) || stripMd(mdSource);
+  const d = escapeHtml(plainExcerpt.slice(0, 160));
   const canonical = `${SITE_URL}/post/${escapeHtml(post.slug)}`;
   const image = postOgImage(post);
   const ogBody = `<meta property="og:image" content="${image}" />\n    <meta name="twitter:image" content="${image}" />`;
@@ -226,6 +320,14 @@ async function renderSeoHtml(req, baseHtml) {
   html = html.replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${d}" />`);
   html = html.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${canonical}" />`);
   html = html.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${canonical}" />\n    ${ogBody}`);
+  // 无 JS 回退：抓取器至少能读到 h1、正文摘要与指向文章自身的链接。
+  // 对正常用户隐藏（noscript），不进 #app，因此不影响 SPA 挂载。
+  const paragraphs = mdToParagraphs(mdSource, 2000);
+  const fallbackParas = paragraphs.length ? paragraphs : (plainExcerpt ? [plainExcerpt] : []);
+  const noscript = `<noscript><article><h1>${t}</h1>${
+    fallbackParas.map((p) => `<p>${escapeHtml(p)}</p>`).join('')
+  }<a href="${postHref(post.slug)}">阅读全文</a></article></noscript>`;
+  html = injectNoscript(html, noscript);
   return html;
 }
 
