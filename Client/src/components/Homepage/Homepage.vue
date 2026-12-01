@@ -253,7 +253,7 @@ import AiDailySnippet from './AiDailySnippet.vue'
 import { useStarField } from '../../composables/useStarField.js'
 import { reducedMotion } from '../../utils/motion.js'
 import {
-  fetchBlogIndex, fetchAllBlogPosts, fetchPublishedTags, fetchStats, fetchFeaturedTools,
+  fetchAllBlogPosts, fetchPublishedTags, fetchStats, fetchFeaturedTools,
   fetchSeries, fetchDailyTop,
 } from '../../utils/blogApi.js'
 import { fmtNum, metaLine, archiveNo, topicOf } from '../../utils/format.js'
@@ -286,15 +286,11 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    // Hero + 最新列表共用这一次请求；「已发布 N 篇」只用它的 total
-    const index = await fetchBlogIndex({ page: 1, perPage: 6, sort: 'latest' })
-    posts.value = index.posts
-    total.value = index.total
-
-    // 主题计数必须覆盖全部已发布文章（不能只数首页这 6 篇），
-    // 与 /api/tags 的结果做同口径校验；旧后端时也正好用它的 total。
+    // 首页只发一次 posts 请求：perPage=50 拉回全部已发布文章，
+    // hero、最近 6 条、主题计数与「已发布 N 篇」都从这一份数据里切。
     const all = await fetchAllBlogPosts()
-    if (index.contract === 'legacy') total.value = all.total
+    posts.value = all.posts
+    total.value = all.total
 
     const [tagRes, seriesRes, dailyRes, statRes, toolRes] = await Promise.all([
       fetchPublishedTags(all.posts).catch(() => ({ tags: [] })),
@@ -658,7 +654,7 @@ watch(() => route.hash, async () => {
   margin-top: 8px;
   font-family: var(--bk-serif);
   font-weight: 300;
-  font-size: clamp(22px, 2.4vw, 30px);
+  font-size: clamp(22px, 2.4vw, 28px);
   line-height: 1.4;
   letter-spacing: 0.015em;
   color: var(--ink);
