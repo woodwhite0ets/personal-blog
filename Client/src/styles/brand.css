@@ -165,7 +165,7 @@ body::before {
 /* 公司站自己画了一张 40px 栅格；别再叠一层 body 栅格（会变成更深的双层线） */
 body:has(.co-page)::before { background: none; }
 
-/* 窄屏顶栏太挤：把「← 木白」这条副链收起来，先保住 wordmark 不被截 */
+/* 窄屏顶栏太挤：把「← 公司」这条副链收起来，先保住 wordmark 不被截 */
 @media (max-width: 520px) {
   .brand-back { display: none; }
 }

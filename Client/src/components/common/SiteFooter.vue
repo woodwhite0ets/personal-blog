@@ -2,7 +2,7 @@
   <footer class="footer">
     <div class="footer-cols">
       <div class="footer-brand-col">
-        <span class="footer-wordmark">木白智能 · 技术日志</span>
+        <span class="footer-wordmark">woodwhite 的博客</span>
         <p class="footer-tagline">做系统、训模型、把 AI 落到具体业务里。这里记录过程中的工程判断与踩过的坑。</p>
         <span class="footer-status-line">
           <span class="footer-dot" aria-hidden="true"></span>
@@ -30,14 +30,14 @@
 
       <nav class="footer-col" aria-label="联系">
         <h3>联系</h3>
-        <router-link to="/">木白 · 公司主页</router-link>
+        <router-link to="/">公司主页</router-link>
         <a href="https://github.com/woodwhite0ets" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="mailto:1903784785@qq.com">1903784785@qq.com</a>
       </nav>
     </div>
 
     <div class="footer-bottom">
-      <span class="footer-copy">© {{ year }} 木白智能</span>
+      <span class="footer-copy">© {{ year }} woodwhite</span>
       <div class="footer-beian">
         <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="beian-link">浙ICP备2026059663号-1</a>
         <span class="beian-sep">|</span>

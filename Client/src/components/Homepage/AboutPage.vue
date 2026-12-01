@@ -4,8 +4,8 @@
 
     <LogHeader
       kicker="关于 · ABOUT"
-      title="木白智能"
-      sub="一个人负责的 AI 应用交付。做系统、训模型、把 AI 接进具体业务，交付代码、部署脚本和运行手册。"
+      title="woodwhite"
+      sub="一个人的技术博客。做系统、训模型、把 AI 接进具体业务，记录工程判断与踩过的坑。"
     />
 
     <main class="bk-wrap ab-main">
@@ -14,7 +14,7 @@
         <div class="ab-cols">
           <div class="ab-text">
             <p>
-              这里是 <strong>木白智能 · 技术日志</strong>：记录做系统、训模型、把 AI 落到具体业务时的工程判断，
+              这里是 <strong>woodwhite 的博客</strong>：记录做系统、训模型、把 AI 落到具体业务时的工程判断，
               以及踩过的坑。不写产品软文，也不把没上线的东西说成已经交付。
             </p>
             <p>

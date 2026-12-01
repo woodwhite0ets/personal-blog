@@ -581,7 +581,7 @@ function setMeta(selector, attr, value) {
 
 function updateSeoMeta(p) {
   if (!p) return
-  const title = `${p.title} — 木白智能 · 技术日志`
+  const title = `${p.title} — woodwhite 的博客`
   const desc = stripMarkdown(p.excerpt || p.content || '', 150)
   const url = `${SITE_URL}/post/${p.slug}`
   const image = p.cover_image ? `${SITE_URL}${p.cover_image}` : `${SITE_URL}/og-default.jpg`
@@ -600,13 +600,13 @@ function updateSeoMeta(p) {
 
 // ====== 离开文章页时恢复默认 SEO（防标题/OG 残留） ======
 function resetSeoMeta() {
-  document.title = '木白智能 · 技术日志'
-  setMeta('meta[name="description"]', 'content', 'woodwhite@blog — a technical forum blog')
-  setMeta('meta[property="og:title"]', 'content', '木白智能 · 技术日志')
+  document.title = 'woodwhite 的博客'
+  setMeta('meta[name="description"]', 'content', '一个人的技术博客：做系统、训模型、把 AI 落到具体业务里。')
+  setMeta('meta[property="og:title"]', 'content', 'woodwhite 的博客')
   setMeta('meta[property="og:description"]', 'content', '做系统、训模型、把 AI 落到具体业务里。')
   setMeta('meta[property="og:url"]', 'content', SITE_URL)
   setMeta('meta[property="og:type"]', 'content', 'website')
-  setMeta('meta[name="twitter:title"]', 'content', '木白智能 · 技术日志')
+  setMeta('meta[name="twitter:title"]', 'content', 'woodwhite 的博客')
   setMeta('meta[name="twitter:description"]', 'content', '做系统、训模型、把 AI 落到具体业务里。')
   setMeta('link[rel="canonical"]', 'href', SITE_URL)
 }
