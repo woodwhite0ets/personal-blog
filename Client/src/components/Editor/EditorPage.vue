@@ -12,10 +12,10 @@
     <!-- ====== 导航栏 ====== -->
     <header class="navbar">
       <div class="navbar-inner">
-        <router-link to="/blog" class="brand" title="woodwhite 的博客" aria-label="woodwhite 的博客，博客首页">
-          <span class="brand-mark-wrap" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
+        <router-link to="/blog" class="brand editor-brand" title="woodwhite's blog" aria-label="woodwhite's blog">
+          <span class="brand-mark-wrap" aria-hidden="true"><img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" /></span>
           <span class="brand-bracket">[</span>
-          <span class="brand-text">woodwhite@blog</span>
+          <span class="brand-text">woodwhite's blog</span>
           <span class="brand-bracket">]</span>
           <span class="brand-path">~/editor</span>
         </router-link>
@@ -170,7 +170,6 @@ import { renderMarkdown } from '../../utils/markdown.js'
 import { stripMarkdown } from '../../utils/excerpt.js'
 import { useAuth, getToken } from '../../stores/auth.js'
 import SiteFooter from '../common/SiteFooter.vue'
-import PixelMark from '../common/PixelMark.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -821,10 +820,10 @@ watch(
   text-decoration: none; font-size: 0.875rem; font-weight: 600;
 }
 .brand-mark-wrap {
-  display: inline-flex; width: 20px; height: 20px; align-items: center;
-  margin-right: 6px; overflow: hidden;
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; padding: 4px; margin: -4px 2px -4px -4px;
 }
-.brand-mark-wrap .brand-mark-img { width: 20px; height: 14px; }
+.brand-mark-wrap .brand-mark { display: block; height: 20px; width: auto; }
 
 .brand-bracket { color: var(--text-muted); }
 .brand-text { color: var(--accent); }

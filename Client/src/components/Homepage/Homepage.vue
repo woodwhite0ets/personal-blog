@@ -21,10 +21,9 @@
         <div class="bk-wrap">
           <div class="bk-hero-grid">
             <div class="bk-hero-text">
-              <p class="bk-kicker bk-rise">观测日志 · {{ year }}</p>
-              <p class="bk-hero-brand bk-rise">woodwhite</p>
-              <h1 id="bk-h-top" class="bk-h1 bk-rise" aria-label="woodwhite 的博客">的博客</h1>
-              <p class="bk-lead bk-rise">做系统、训模型、把 AI 落到具体业务里。</p>
+              <p class="bk-kicker bk-rise">OBSERVATIONS · {{ year }}</p>
+              <h1 id="bk-h-top" class="bk-h1 bk-hero-name bk-rise" aria-label="woodwhite's blog">woodwhite's blog</h1>
+              <p class="bk-lead bk-rise">Systems, models, and AI put to work.</p>
             </div>
             <div ref="discRef" class="bk-disc" aria-hidden="true"></div>
           </div>
@@ -32,17 +31,17 @@
           <!-- 最新一篇 -->
           <div v-if="latest" class="bk-latest bk-rise">
             <div class="bk-latest-body">
-              <p class="bk-kicker">最新一篇</p>
+              <p class="bk-kicker">Latest</p>
               <router-link class="bk-latest-title" :to="`/post/${latest.slug || latest.id}`">{{ latest.title }}</router-link>
               <p class="bk-latest-meta">
                 <span class="bk-mono">{{ metaLine(latest) }}</span>
-                <span v-if="latest.is_pinned" class="bk-pin">置顶</span>
+                <span v-if="latest.is_pinned" class="bk-pin">Pinned</span>
                 <span v-if="latest.tag" class="bk-latest-tag">{{ latest.tag }}</span>
               </p>
             </div>
             <div class="bk-latest-actions">
-              <router-link class="bk-btn" :to="`/post/${latest.slug || latest.id}`">读文章</router-link>
-              <router-link class="bk-btn bk-btn-ghost" to="/tools">看工具</router-link>
+              <router-link class="bk-btn" :to="`/post/${latest.slug || latest.id}`">Read post</router-link>
+              <router-link class="bk-btn bk-btn-ghost" to="/tools">Tools</router-link>
             </div>
           </div>
           <div v-else-if="loading" class="bk-latest bk-latest--skeleton" aria-hidden="true">
@@ -54,10 +53,10 @@
           </div>
 
           <p class="bk-facts-line bk-rise">
-            <span>{{ loading ? '…' : `已发布 ${total} 篇` }}</span>
+            <span>{{ loading ? '…' : `${total} posts` }}</span>
             <i aria-hidden="true"></i>
-            <span v-if="stats.uptimeDays">主机已运行 {{ stats.uptimeDays }} 天</span>
-            <span v-else>自建工作站</span>
+            <span v-if="stats.uptimeDays">Uptime {{ stats.uptimeDays }} days</span>
+            <span v-else>Self-hosted</span>
           </p>
         </div>
       </section>
@@ -67,27 +66,27 @@
         <span class="bk-screen-no" aria-hidden="true">02 / 07</span>
         <div class="bk-wrap">
           <div class="bk-sec-head">
-            <h2 id="bk-h-latest" class="bk-kicker">最近</h2>
-            <router-link class="bk-more" to="/forum">全部文章 →</router-link>
+            <h2 id="bk-h-latest" class="bk-kicker">Recent</h2>
+            <router-link class="bk-more" to="/forum">All posts →</router-link>
           </div>
           <div v-if="loading" class="bk-index" aria-hidden="true">
             <div v-for="n in 6" :key="n" class="bk-skeleton"><i></i><i></i></div>
           </div>
           <div v-else-if="error" class="bk-state bk-state-error">
-            {{ error }}<button type="button" class="bk-retry" @click="load">重试</button>
+            {{ error }}<button type="button" class="bk-retry" @click="load">Retry</button>
           </div>
           <ul v-else-if="recent.length" class="bk-index">
             <li v-for="(p, i) in recent" :key="p.id" class="bk-index-item">
               <router-link class="bk-row" :to="`/post/${p.slug || p.id}`">
                 <span class="bk-row-no">{{ archiveNo(total - i) }}</span>
-                <span class="bk-row-title">{{ p.title }}<span v-if="p.is_pinned" class="bk-pin">置顶</span></span>
+                <span class="bk-row-title">{{ p.title }}<span v-if="p.is_pinned" class="bk-pin">Pinned</span></span>
                 <span class="bk-row-topic">{{ topicOf(p) }}</span>
                 <span class="bk-row-meta">{{ metaLine(p) }}</span>
                 <span class="bk-row-sub">{{ metaLine(p) }}</span>
               </router-link>
             </li>
           </ul>
-          <p v-else class="bk-state">还没有已发布的文章。</p>
+          <p v-else class="bk-state">No posts yet.</p>
         </div>
       </section>
 
@@ -98,29 +97,29 @@
           <div class="bk-duo">
             <div class="bk-duo-col bk-duo-series">
               <div class="bk-sec-head">
-                <h2 id="bk-h-series" class="bk-kicker">系列</h2>
+                <h2 id="bk-h-series" class="bk-kicker">Series</h2>
               </div>
-              <p v-if="loading" class="bk-state">加载中…</p>
+              <p v-if="loading" class="bk-state">Loading…</p>
               <ul v-else-if="series.length" class="bk-index">
                 <li v-for="s in series" :key="s.name" class="bk-index-item">
                   <router-link class="bk-row bk-row--series" :to="`/series/${encodeURIComponent(s.name)}`">
                     <span class="bk-row-no">{{ String(s.post_count).padStart(2, '0') }}</span>
                     <span class="bk-row-title">{{ s.name }}</span>
-                    <span class="bk-row-topic">{{ s.post_count }} 篇</span>
-                    <span class="bk-row-meta">查看 →</span>
-                    <span class="bk-row-sub">{{ s.post_count }} 篇 · 系列</span>
+                    <span class="bk-row-topic">{{ s.post_count }} posts</span>
+                    <span class="bk-row-meta">View →</span>
+                    <span class="bk-row-sub">{{ s.post_count }} posts · series</span>
                   </router-link>
                 </li>
               </ul>
-              <p v-else class="bk-state">还没有系列。</p>
+              <p v-else class="bk-state">No series yet.</p>
             </div>
 
             <div id="topics" class="bk-duo-col bk-duo-topics" aria-labelledby="bk-h-topics">
               <div class="bk-sec-head">
-                <h2 id="bk-h-topics" class="bk-kicker">主题</h2>
-                <router-link class="bk-more" to="/tags">全部主题 →</router-link>
+                <h2 id="bk-h-topics" class="bk-kicker">Topics</h2>
+                <router-link class="bk-more" to="/tags">All topics →</router-link>
               </div>
-              <p v-if="loading" class="bk-state">加载中…</p>
+              <p v-if="loading" class="bk-state">Loading…</p>
               <div v-else-if="tags.length" class="bk-topics">
                 <router-link
                   v-for="t in tags"
@@ -132,7 +131,7 @@
                   <span class="bk-topic-n">{{ t.post_count }}</span>
                 </router-link>
               </div>
-              <p v-else class="bk-state">还没有主题。</p>
+              <p v-else class="bk-state">No topics yet.</p>
             </div>
           </div>
         </div>
@@ -143,12 +142,12 @@
         <span class="bk-screen-no" aria-hidden="true">04 / 07</span>
         <div class="bk-wrap">
           <div class="bk-sec-head">
-            <h2 id="bk-h-daily" class="bk-kicker">今日 AI 榜单</h2>
-            <router-link class="bk-more" to="/ai-daily">完整榜单 →</router-link>
+            <h2 id="bk-h-daily" class="bk-kicker">Today's AI</h2>
+            <router-link class="bk-more" to="/ai-daily">Full list →</router-link>
           </div>
-          <p v-if="loading" class="bk-state">加载中…</p>
+          <p v-if="loading" class="bk-state">Loading…</p>
           <AiDailySnippet v-else-if="daily.items.length" :items="daily.items" :date="daily.date" />
-          <p v-else class="bk-state">今天还没有榜单数据。</p>
+          <p v-else class="bk-state">No data yet today.</p>
         </div>
       </section>
 
@@ -157,8 +156,8 @@
         <span class="bk-screen-no" aria-hidden="true">05 / 07</span>
         <div class="bk-wrap">
           <div class="bk-sec-head">
-            <h2 id="bk-h-tools" class="bk-kicker">工具精选</h2>
-            <router-link class="bk-more" to="/tools">全部工具 →</router-link>
+            <h2 id="bk-h-tools" class="bk-kicker">Featured tools</h2>
+            <router-link class="bk-more" to="/tools">All tools →</router-link>
           </div>
           <ul class="bk-tool-list">
             <li v-for="(t, i) in toolSlots" :key="t?.slug || `slot-${i}`">
@@ -169,7 +168,7 @@
               </router-link>
               <span v-else class="bk-tool bk-tool--empty">
                 <span class="bk-tool-no">{{ String(i + 1).padStart(2, '0') }}</span>
-                <span class="bk-tool-name">待收录</span>
+                <span class="bk-tool-name">Pending</span>
                 <span class="bk-tool-cat">—</span>
               </span>
             </li>
@@ -182,27 +181,27 @@
         <span class="bk-screen-no" aria-hidden="true">06 / 07</span>
         <div class="bk-wrap">
           <div class="bk-sec-head">
-            <h2 id="bk-h-facts" class="bk-kicker">运行事实</h2>
+            <h2 id="bk-h-facts" class="bk-kicker">Runtime facts</h2>
           </div>
           <dl class="bk-facts-grid">
             <div class="bk-fact-item">
-              <dt>{{ stats.scoped ? '文章' : '全站文章' }}</dt>
+              <dt>{{ stats.scoped ? 'Posts' : 'All posts' }}</dt>
               <dd>{{ stats.scoped ? total : stats.posts }}</dd>
             </div>
             <div class="bk-fact-item">
-              <dt>{{ stats.scoped ? '阅读' : '全站阅读' }}</dt>
+              <dt>{{ stats.scoped ? 'Views' : 'All views' }}</dt>
               <dd>{{ fmtNum(stats.views) }}</dd>
             </div>
             <div class="bk-fact-item">
-              <dt>主机已运行</dt>
-              <dd>{{ stats.uptimeDays || '—' }} 天</dd>
+              <dt>Uptime</dt>
+              <dd>{{ stats.uptimeDays || '—' }} days</dd>
             </div>
             <div class="bk-fact-item">
-              <dt>上次采集</dt>
+              <dt>Last collected</dt>
               <dd>{{ stats.lastDaily || '—' }}</dd>
             </div>
           </dl>
-          <p class="bk-facts-note">数字来自站点接口，按博客已发布口径统计。</p>
+          <p class="bk-facts-note">Numbers come from the site API and count published posts.</p>
         </div>
       </section>
 
@@ -210,13 +209,13 @@
       <section id="about" class="bk-screen bk-screen-end" aria-labelledby="bk-h-about">
         <span class="bk-screen-no" aria-hidden="true">07 / 07</span>
         <div class="bk-wrap bk-sec bk-about-screen">
-          <h2 id="bk-h-about" class="bk-kicker">关于</h2>
+          <h2 id="bk-h-about" class="bk-kicker">About</h2>
           <div class="bk-about-row">
             <p class="bk-about-text">
-              woodwhite，一个人的技术博客。这份日志记录做系统、训模型与把 AI
-              接进业务时的工程判断，不写产品软文。
+              woodwhite — a personal engineering log. Notes on systems, models,
+              and putting AI into production, written without marketing.
             </p>
-            <router-link class="bk-more" to="/about">关于 →</router-link>
+            <router-link class="bk-more" to="/about">About →</router-link>
           </div>
         </div>
 
@@ -225,7 +224,7 @@
     </main>
 
     <!-- 右侧页码点：只在吸附启用后出现，点击跳屏，不抢焦点 -->
-    <nav v-if="deckOn" class="bk-dots" aria-label="首页分屏">
+    <nav v-if="deckOn" class="bk-dots" aria-label="Home sections">
       <button
         v-for="(s, i) in SCREENS"
         :key="s.id"
@@ -305,7 +304,7 @@ async function load() {
     if (statRes) stats.value = statRes
     tools.value = toolRes || []
   } catch (e) {
-    error.value = e?.message ? `文章没加载出来：${e.message}` : '文章没加载出来。'
+    error.value = e?.message ? `Couldn't load posts: ${e.message}` : "Couldn't load posts."
   } finally {
     loading.value = false
   }
@@ -324,13 +323,13 @@ useStarField(homeRef, fieldRef, discRef, { bounded: true })
 // 先按长页渲染，量完所有屏且都不溢出才加 is-deck / html.bk-deck-on；
 // 任一屏 scrollHeight > clientHeight 就整页退回长页，绝不裁内容。
 const SCREENS = [
-  { id: 'top', label: '顶部' },
-  { id: 'latest', label: '最近' },
-  { id: 'series', label: '系列与主题' },
-  { id: 'daily', label: '今日榜单' },
-  { id: 'tools', label: '工具' },
-  { id: 'facts', label: '运行事实' },
-  { id: 'about', label: '关于' },
+  { id: 'top', label: 'Top' },
+  { id: 'latest', label: 'Recent' },
+  { id: 'series', label: 'Series & topics' },
+  { id: 'daily', label: "Today's AI" },
+  { id: 'tools', label: 'Tools' },
+  { id: 'facts', label: 'Facts' },
+  { id: 'about', label: 'About' },
 ]
 
 const deckOn = ref(false)
@@ -408,9 +407,30 @@ function setDeck(on) {
     return
   }
   const y = window.scrollY
+  // 活页开启时顶栏从「sticky 占位」切成 fixed，正文会瞬间上移 57px。
+  // 先在视觉上抵消这段位移，再用 transform 缓缓落位：transform 不进 CLS，
+  // 顶栏/字标因此保持零布局偏移。
+  const deckEl = root.querySelector('.bk-deck')
+  const topBefore = on && deckEl ? deckEl.getBoundingClientRect().top : 0
   root.classList.toggle('is-deck', on)
   deckOn.value = on
   document.documentElement.classList.toggle('bk-deck-on', on)
+  if (on && deckEl) {
+    const topAfter = deckEl.getBoundingClientRect().top
+    const dy = Math.round(topBefore - topAfter)
+    if (dy > 0) {
+      deckEl.style.transition = 'none'
+      deckEl.style.transform = `translateY(${dy}px)`
+      requestAnimationFrame(() => {
+        deckEl.style.transition = 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)'
+        deckEl.style.transform = 'translateY(0)'
+        setTimeout(() => {
+          deckEl.style.transition = ''
+          deckEl.style.transform = ''
+        }, 360)
+      })
+    }
+  }
   wheelAcc = 0
   if (!on) wheelLocked = false
   if (on) window.addEventListener('wheel', onWheel, { passive: false })
@@ -706,15 +726,14 @@ watch(() => route.hash, async () => {
   align-items: center;
   min-height: 380px;
 }
-.bk-hero-brand {
-  margin: 34px 0 0;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 19px;
-  letter-spacing: 0.02em;
-  color: var(--text-secondary);
+.bk-hero-name {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  font-size: clamp(3.25rem, 7.4vw, 6.75rem);
+  line-height: 0.92;
+  letter-spacing: -0.048em;
+  text-wrap: balance;
 }
-.bk-hero-text .bk-h1 { margin-top: 8px; }
 .bk-hero-text .bk-lead { margin-top: 20px; }
 .bk-disc { width: 300px; height: 300px; justify-self: end; align-self: center; }
 
@@ -995,8 +1014,7 @@ html[data-motion="off"] .bk-rise { animation: none; opacity: 1; transform: none;
 
 /* hero：字、留白与最新一篇一起放大 */
 .bk-home:is(.is-deck, .is-measuring) .bk-hero-grid { min-height: clamp(300px, 42svh, 400px); }
-.bk-home:is(.is-deck, .is-measuring) .bk-hero-brand { margin-top: 40px; font-size: 20px; }
-.bk-home:is(.is-deck, .is-measuring) .bk-hero-text .bk-h1 { font-size: clamp(56px, 7.4vw, 94px); }
+.bk-home:is(.is-deck, .is-measuring) .bk-hero-name { font-size: clamp(3.25rem, 7.4vw, 6.75rem); }
 .bk-home:is(.is-deck, .is-measuring) .bk-lead { font-size: 19px; }
 .bk-home:is(.is-deck, .is-measuring) .bk-latest { margin-top: clamp(26px, 5svh, 52px); padding: 26px 0 28px; }
 .bk-home:is(.is-deck, .is-measuring) .bk-latest-title { font-size: clamp(24px, 2.4vw, 28px); }
@@ -1207,7 +1225,7 @@ html[data-motion="off"] .bk-rise { animation: none; opacity: 1; transform: none;
   .bk-home:is(.is-deck, .is-measuring) .bk-hero-grid { gap: 32px; }
   .bk-home:is(.is-deck, .is-measuring) .bk-latest { margin-top: 20px; padding: 16px 0 18px; }
   .bk-home:is(.is-deck, .is-measuring) .bk-facts-line { margin-top: 12px; }
-  .bk-home:is(.is-deck, .is-measuring) .bk-h1 { font-size: clamp(44px, 6vw, 76px); }
+  .bk-home:is(.is-deck, .is-measuring) .bk-hero-name { font-size: clamp(3.25rem, 7.4vw, 6.75rem); }
 }
 
 /* ---------- 响应式（长页） ---------- */
@@ -1228,7 +1246,6 @@ html[data-motion="off"] .bk-rise { animation: none; opacity: 1; transform: none;
 }
 @media (max-width: 560px) {
   .bk-home { --bk-hero-pad: 72px; }
-  .bk-hero-brand { margin-top: 24px; font-size: 16px; }
   .bk-hero-text .bk-lead { font-size: 16px; }
   .bk-latest { margin-top: 32px; }
   .bk-latest-actions .bk-btn { flex: 1; }

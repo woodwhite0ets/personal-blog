@@ -47,7 +47,7 @@ async function getSiteTitle() {
     const title = table && table['/blog'] && table['/blog'].title;
     const siteTitle = String(title || '').trim();
     if (!siteTitle) {
-      console.warn('[injectSeo] 读取 routeMeta 的 /blog.title 失败，回退默认站点标题 woodwhite@blog');
+      console.warn('[injectSeo] 读取 routeMeta 的 /blog.title 失败，回退默认站点标题');
       return 'woodwhite@blog';
     }
     return siteTitle;
@@ -90,7 +90,7 @@ async function caseMeta(pathname) {
   };
 }
 
-// 公司页的社交卡片沿用博客模板的 og:site_name，分享出去显示「woodwhite@blog」，与站点不符
+// 公司页的社交卡片沿用博客模板的 og:site_name，分享出去会显示博客站名，与公司站不符
 const COMPANY_NAME = '木白 woodwhite';
 
 // 公司站的结构化数据：一个人接单的实体服务，地址/服务区域来自站点文案
@@ -163,8 +163,8 @@ async function renderSeoHtml(req, baseHtml) {
     let name;
     try { name = decodeURIComponent(seriesMatch[1]); } catch (e) { return baseHtml; }
     return applyRouteMeta(baseHtml, {
-      title: `${name} — 系列 — ${await getSiteTitle()}`,
-      description: `「${name}」系列文章，按发布时间排列。`,
+      title: `${name} — Series — ${await getSiteTitle()}`,
+      description: `Posts in the “${name}” series, ordered by publication date.`,
       canonical: `${SITE_URL}/series/${encodeURIComponent(name)}`,
     });
   }
@@ -182,8 +182,8 @@ async function renderSeoHtml(req, baseHtml) {
       const tool = rows[0];
       if (tool) {
         return applyRouteMeta(baseHtml, {
-          title: `${tool.name} — 工具库 — ${await getSiteTitle()}`,
-          description: tool.tagline_zh || tool.desc_en || `${tool.name}：AI 工具详情。`,
+          title: `${tool.name} — Tools — ${await getSiteTitle()}`,
+          description: tool.tagline_zh || tool.desc_en || `${tool.name}: AI tool details.`,
           canonical: `${SITE_URL}/tools/${encodeURIComponent(slug)}`,
         });
       }

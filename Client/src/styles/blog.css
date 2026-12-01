@@ -1,24 +1,14 @@
 /* ============================================================
-   woodwhite 的博客 — 深色档案系统
+   woodwhite's blog — 深色档案系统
    ------------------------------------------------------------
    公司站是仪表盘，博客是同一片星场里的档案与日志：
-   同一套深色 token、同一支思源宋体、同样的发丝线。
+   同一套深色 token、同一支 Geist 无衬线、同样的发丝线。
    装饰只在页头出现一次（星场 + 入场）；往下全部是排版——
    编号、日期、行距、1px 线，没有卡片阴影、没有渐变按钮。
 
    这套样式只挂在 html.blog-dark 下（由 utils/theme.js 与
    public/theme-init.js 按路由打标），登录/后台/编辑器不受影响。
    ============================================================ */
-
-/* 博客标题用字：从 Noto Serif CJK SC Light 单独裁的子集（约 300 个界面用字，
-   不含全量 CJK；文章标题是用户内容，走系统宋体兜底）。 */
-@font-face {
-  font-family: 'WB Serif Log';
-  src: url('/fonts/noto-serif-sc-300-blog.woff2') format('woff2');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
 
 html.blog-dark {
   color-scheme: dark;
@@ -92,8 +82,7 @@ html.blog-dark {
   /* 阅读页专用 */
   --bk-w: 1120px;
   --bk-pad: 32px;
-  --bk-serif: 'WB Serif Log', 'WB Serif Page', 'Noto Serif CJK SC', 'Noto Serif SC',
-    'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  --bk-serif: var(--font-display);
   --bk-sans: var(--font-sans);
   --bk-mono: var(--font-mono);
   --bk-measure: 68ch;
@@ -667,17 +656,24 @@ html[data-motion="off"] .bk-skeleton i { animation: none; }
 html[data-motion="off"] .bk-row::before { transition: none; }
 
 /* ============================================================
-   博客品牌标记：灰阶小标记 + 一次性扫光
+   博客品牌标记：公司站同一枚 SVG + 一次性扫光
    ------------------------------------------------------------
-   只有顶栏博客分支与无导航的账户页用它；标记是装饰，
-   链接的可读名称仍由 aria-label / 文本提供。
+   顶栏博客分支、后台/编辑器顶栏、无导航账户页与 404 共用；
+   标记是装饰，链接的可读名称仍由 aria-label / 文本提供。
    ============================================================ */
-.brand-mark-img {
+.brand--log .brand-mark,
+.auth-brand .brand-mark,
+.admin-brand .brand-mark,
+.editor-brand .brand-mark,
+.nf-mark .brand-mark {
   opacity: 1;
   filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.45));
   animation: brandMarkIn 600ms ease-out 60ms backwards;
 }
-.brand-mark-wrap::after {
+.brand--log .brand-mark-wrap::after,
+.auth-brand .brand-mark-wrap::after,
+.admin-brand .brand-mark-wrap::after,
+.editor-brand .brand-mark-wrap::after {
   content: "";
   position: absolute;
   top: -4px;
@@ -699,10 +695,14 @@ html[data-motion="off"] .bk-row::before { transition: none; }
   18% { opacity: 0.9; }
   100% { opacity: 0; transform: translateX(22px); }
 }
-.brand--log:hover .brand-mark-img,
-.brand--log:focus-visible .brand-mark-img,
-.auth-brand:hover .brand-mark-img,
-.auth-brand:focus-visible .brand-mark-img {
+.brand--log:hover .brand-mark,
+.brand--log:focus-visible .brand-mark,
+.auth-brand:hover .brand-mark,
+.auth-brand:focus-visible .brand-mark,
+.admin-brand:hover .brand-mark,
+.admin-brand:focus-visible .brand-mark,
+.editor-brand:hover .brand-mark,
+.editor-brand:focus-visible .brand-mark {
   filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.75));
   transform: none;
 }
@@ -711,7 +711,7 @@ html[data-motion="off"] .bk-row::before { transition: none; }
 .auth-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   margin: 0 0 22px;
   color: var(--ink);
   text-decoration: none;
@@ -719,49 +719,75 @@ html[data-motion="off"] .bk-row::before { transition: none; }
 .auth-brand .brand-mark-wrap {
   position: relative;
   display: inline-flex;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  overflow: hidden;
-  transform: translateY(1px);
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 4px;
+  margin: -4px;
 }
-.auth-brand .brand-mark-img {
+.auth-brand .brand-mark {
   display: block;
-  width: 20px;
-  height: 14px;
+  height: 20px;
+  width: auto;
+}
+@media (max-width: 560px) {
+  .auth-brand .brand-mark { height: 17px; }
 }
 .auth-brand-text {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--ink);
 }
 .auth-brand-sub {
   font-family: var(--bk-mono);
   font-size: 10px;
   letter-spacing: 0.18em;
+  text-transform: uppercase;
   color: var(--faint);
 }
 .auth-brand:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-mark-img {
+  .brand--log .brand-mark,
+  .auth-brand .brand-mark,
+  .admin-brand .brand-mark,
+  .editor-brand .brand-mark,
+  .nf-mark .brand-mark {
     animation: none;
     opacity: 1;
     filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.45));
   }
-  .brand-mark-wrap::after { animation: none; opacity: 0; }
+  .brand--log .brand-mark-wrap::after,
+  .auth-brand .brand-mark-wrap::after,
+  .admin-brand .brand-mark-wrap::after,
+  .editor-brand .brand-mark-wrap::after { animation: none; opacity: 0; }
 }
-html[data-motion="off"] .brand-mark-img {
+html[data-motion="off"] .brand--log .brand-mark,
+html[data-motion="off"] .auth-brand .brand-mark,
+html[data-motion="off"] .admin-brand .brand-mark,
+html[data-motion="off"] .editor-brand .brand-mark,
+html[data-motion="off"] .nf-mark .brand-mark {
   animation: none !important;
   opacity: 1;
   filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.45));
 }
-html[data-motion="off"] .brand-mark-wrap::after { animation: none !important; opacity: 0 !important; }
+html[data-motion="off"] .brand--log .brand-mark-wrap::after,
+html[data-motion="off"] .auth-brand .brand-mark-wrap::after,
+html[data-motion="off"] .admin-brand .brand-mark-wrap::after,
+html[data-motion="off"] .editor-brand .brand-mark-wrap::after { animation: none !important; opacity: 0 !important; }
 @media print {
-  .brand-mark-img { animation: none; opacity: 1; filter: none; }
-  .brand-mark-wrap::after { display: none; }
+  .brand--log .brand-mark,
+  .auth-brand .brand-mark,
+  .admin-brand .brand-mark,
+  .editor-brand .brand-mark,
+  .nf-mark .brand-mark { animation: none; opacity: 1; filter: none; }
+  .brand--log .brand-mark-wrap::after,
+  .auth-brand .brand-mark-wrap::after,
+  .admin-brand .brand-mark-wrap::after,
+  .editor-brand .brand-mark-wrap::after { display: none; }
 }
 
 /* ============================================================

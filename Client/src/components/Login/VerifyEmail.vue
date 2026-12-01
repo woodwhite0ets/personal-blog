@@ -1,39 +1,38 @@
 <template>
   <div class="verify-page">
-    <span class="edge-label" aria-hidden="true">邮箱验证 · woodwhite@blog</span>
+    <span class="edge-label" aria-hidden="true">Verify email · woodwhite's blog</span>
 
     <div class="verify-card">
       <div class="card-body">
-        <router-link class="auth-brand" to="/blog" aria-label="woodwhite 的博客，博客首页">
-          <span class="brand-mark-wrap" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
-          <span class="auth-brand-text">woodwhite</span>
-          <span class="auth-brand-sub">的博客</span>
+        <router-link class="auth-brand" to="/blog" aria-label="woodwhite's blog">
+          <span class="brand-mark-wrap" aria-hidden="true"><img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" /></span>
+          <span class="auth-brand-text">woodwhite's blog</span>
         </router-link>
         <!-- 加载中 -->
         <div v-if="loading" class="state deco-hero deco-hero-sm">
-          <h1 class="auth-title">验证邮箱</h1>
-          <span class="spinner" role="status" aria-label="加载中"></span>
-          <span class="state-text">正在验证邮箱…</span>
+          <h1 class="auth-title">Verify email</h1>
+          <span class="spinner" role="status" aria-label="Loading"></span>
+          <span class="state-text">Verifying email…</span>
         </div>
 
         <!-- 成功 -->
         <div v-else-if="success" class="state success deco-hero deco-hero-sm">
-          <h1 class="auth-title">邮箱已验证</h1>
+          <h1 class="auth-title">Email verified</h1>
           <p class="verify-text">
-            邮箱验证成功！<br/>
-            欢迎 <strong>@{{ username }}</strong>
+            Email verified successfully!<br/>
+            Welcome <strong>@{{ username }}</strong>
           </p>
           <router-link to="/blog" class="btn btn-primary">
-             进入博客
+             Enter the blog
           </router-link>
         </div>
 
         <!-- 失败 -->
         <div v-else class="state error deco-hero deco-hero-sm">
-          <h1 class="auth-title">验证邮箱</h1>
+          <h1 class="auth-title">Verify email</h1>
           <p class="verify-text">{{ errorMessage }}</p>
           <router-link to="/RegisterPage" class="btn-register deco-link">
-            重新注册
+            Register again
           </router-link>
         </div>
         <span class="deco-end" aria-hidden="true"></span>
@@ -46,7 +45,6 @@
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuth } from '../../stores/auth.js'
-import PixelMark from '../common/PixelMark.vue'
 import { applyPageMeta } from '../../utils/seo.js'
 import { SITE } from '../../data/routeMeta.js'
 
@@ -62,8 +60,8 @@ const username = ref('')
 
 onMounted(async () => {
   applyPageMeta({
-    title: '验证邮箱 — woodwhite 的博客',
-    description: '验证 woodwhite 的博客注册邮箱。',
+    title: "Verify email — woodwhite's blog",
+    description: "Verify the email address for woodwhite's blog.",
     canonical: `${SITE.blog}/login`,
   })
   try {
@@ -72,7 +70,7 @@ onMounted(async () => {
     const data = await res.json()
 
     if (!res.ok) {
-      errorMessage.value = data.message || '邮箱验证失败，请重试'
+      errorMessage.value = data.message || 'Email verification failed. Try again.'
       return
     }
 
@@ -89,7 +87,7 @@ onMounted(async () => {
       await fetchMe()
     }
   } catch {
-    errorMessage.value = '网络连接失败，请稍后重试'
+    errorMessage.value = 'Network error. Try again shortly.'
   } finally {
     loading.value = false
   }

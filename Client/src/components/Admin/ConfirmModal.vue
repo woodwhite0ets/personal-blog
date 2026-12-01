@@ -10,14 +10,14 @@
         <div class="modal-body">
           <p class="modal-message">{{ message }}</p>
           <div class="modal-actions">
-            <button class="btn btn-secondary" @click="$emit('cancel')" :disabled="loading">取消</button>
+            <button class="btn btn-secondary" @click="$emit('cancel')" :disabled="loading">{{ cancelText }}</button>
             <button
               class="btn"
               :class="danger ? 'btn-danger' : 'btn-primary'"
               @click="$emit('confirm')"
               :disabled="loading"
             >
-              <span v-if="loading" class="spinner" role="status" aria-label="提交中"></span>
+              <span v-if="loading" class="spinner" role="status" :aria-label="loadingLabel"></span>
               {{ loading ? '…' : confirmText }}
             </button>
           </div>
@@ -34,6 +34,8 @@ defineProps({
   title: { type: String, default: '确认' },
   message: { type: String, default: '确定吗？' },
   confirmText: { type: String, default: '删除' },
+  cancelText: { type: String, default: '取消' },
+  loadingLabel: { type: String, default: '提交中' },
   danger: { type: Boolean, default: true },
   loading: { type: Boolean, default: false },
 })

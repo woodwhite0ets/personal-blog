@@ -1,18 +1,17 @@
 <template>
   <div class="forgot-page">
-    <span class="edge-label" aria-hidden="true">找回密码 · woodwhite@blog</span>
+    <span class="edge-label" aria-hidden="true">Forgot password · woodwhite's blog</span>
 
     <div class="card">
       <div class="card-body">
-        <router-link class="auth-brand" to="/blog" aria-label="woodwhite 的博客，博客首页">
-          <span class="brand-mark-wrap" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
-          <span class="auth-brand-text">woodwhite</span>
-          <span class="auth-brand-sub">的博客</span>
+        <router-link class="auth-brand" to="/blog" aria-label="woodwhite's blog">
+          <span class="brand-mark-wrap" aria-hidden="true"><img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" /></span>
+          <span class="auth-brand-text">woodwhite's blog</span>
         </router-link>
         <div class="header deco-hero deco-hero-sm">
-          <h1 class="auth-title">找回密码</h1>
+          <h1 class="auth-title">Forgot password</h1>
           <p class="subtitle">
-             输入注册邮箱，我们会发送重置链接
+             Enter your registered email and we will send a reset link
           </p>
         </div>
 
@@ -20,14 +19,14 @@
         <div v-if="sent" class="success-box">
           <div class="success-icon">✓</div>
           <p class="success-text">if this email is registered, a reset link has been sent.</p>
-          <p class="comment success-hint">请查收邮箱（含垃圾箱），链接 1 小时内有效</p>
-          <router-link to="/login" class="btn-back">返回登录</router-link>
+          <p class="comment success-hint">Check your inbox (including spam). The link is valid for one hour.</p>
+          <router-link to="/login" class="btn-back">Back to sign in</router-link>
         </div>
 
         <!-- 表单 -->
         <form v-else @submit.prevent="handleSend" class="form">
           <div class="field">
-            <label for="email">email</label>
+            <label for="email">Email</label>
             <div class="input-wrap">
               <input
                 id="email"
@@ -44,14 +43,14 @@
           </div>
 
           <button type="submit" class="btn btn-primary btn-block" :disabled="loading">
-            <span v-if="loading" class="spinner" role="status" aria-label="提交中"></span>
+            <span v-if="loading" class="spinner" role="status" aria-label="Submitting"></span>
             
-            {{ loading ? '发送中…' : '发送重置链接' }}
+            {{ loading ? 'Sending…' : 'Send reset link' }}
           </button>
         </form>
 
         <p class="back-link">
-          <router-link to="/login" class="deco-link">返回登录</router-link>
+          <router-link to="/login" class="deco-link">Back to sign in</router-link>
         </p>
         <span class="deco-end" aria-hidden="true"></span>
       </div>
@@ -61,7 +60,6 @@
 
 <script setup>
 import { reactive, ref } from 'vue'
-import PixelMark from '../common/PixelMark.vue'
 
 const form = reactive({ email: '' })
 const errors = reactive({ email: '' })
@@ -85,10 +83,10 @@ async function handleSend() {
       sent.value = true
     } else {
       const data = await res.json().catch(() => ({}))
-      errors.email = data.message || '请求未能完成，请稍后重试'
+      errors.email = data.message || 'Request failed. Try again shortly.'
     }
   } catch {
-    errors.email = '网络连接失败，请稍后重试'
+    errors.email = 'Network error. Try again shortly.'
   } finally {
     loading.value = false
   }

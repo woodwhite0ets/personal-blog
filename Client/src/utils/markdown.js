@@ -30,7 +30,7 @@ function escapeHtml(s) {
 // 代码块外层 chrome：语言标签 + 复制按钮（复制按钮由全局事件委托处理，符合 CSP 无内联脚本）
 function codeBlockHtml(preInner, langLabel) {
   return `<div class="code-block"><div class="code-head"><span class="code-lang">${escapeHtml(langLabel)}</span>` +
-    `<button class="code-copy" type="button" aria-label="复制代码">复制</button></div>${preInner}</div>`
+    `<button class="code-copy" type="button" aria-label="Copy code">Copy</button></div>${preInner}</div>`
 }
 
 // 把已消毒 HTML 中的 <pre><code> 替换为高亮后的代码块

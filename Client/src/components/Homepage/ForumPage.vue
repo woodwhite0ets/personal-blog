@@ -2,33 +2,33 @@
   <div class="blog-page bk-page">
     <SiteNav>
       <template #search>
-        <LogSearch base-path="/forum" placeholder="搜索帖子…" />
+        <LogSearch base-path="/forum" placeholder="Search posts…" />
       </template>
     </SiteNav>
 
-    <LogHeader kicker="文章 · INDEX" title="文章" :sub="headSub" />
+    <LogHeader kicker="POSTS · INDEX" title="Posts" :sub="headSub" />
 
     <main class="bk-wrap bk-forum-main">
       <!-- 筛选 / 排序：参数与旧版一致（?tag= ?search= ?sort=popular） -->
       <div class="bk-toolbar">
-        <span class="bk-mono bk-total">共 {{ loading ? '…' : totalPosts }} 篇</span>
+        <span class="bk-mono bk-total">{{ loading ? '…' : totalPosts }} {{ totalPosts === 1 ? 'post' : 'posts' }}</span>
 
         <div class="bk-filter-row">
           <span v-if="activeTag" class="bk-filter">
-            <span class="bk-filter-k">筛选</span>
+            <span class="bk-filter-k">Filter</span>
             <span class="bk-filter-v">#{{ activeTag }}</span>
-            <router-link :to="clearTagLink" class="bk-filter-x" aria-label="清除标签筛选">×</router-link>
+            <router-link :to="clearTagLink" class="bk-filter-x" aria-label="Clear tag filter">×</router-link>
           </span>
           <span v-if="activeSearch" class="bk-filter">
-            <span class="bk-filter-k">搜索</span>
+            <span class="bk-filter-k">Search</span>
             <span class="bk-filter-v">“{{ activeSearch }}”</span>
-            <router-link :to="clearSearchLink" class="bk-filter-x" aria-label="清除搜索">×</router-link>
+            <router-link :to="clearSearchLink" class="bk-filter-x" aria-label="Clear search">×</router-link>
           </span>
         </div>
 
         <div class="bk-sort">
-          <router-link class="bk-sort-link" to="/tags">按主题</router-link>
-          <router-link class="bk-sort-link" to="/archive">按时间</router-link>
+          <router-link class="bk-sort-link" to="/tags">By topic</router-link>
+          <router-link class="bk-sort-link" to="/archive">By date</router-link>
           <span class="bk-sort-sep" aria-hidden="true"></span>
           <button
             type="button"
@@ -36,14 +36,14 @@
             :class="{ active: sortMode === 'latest' }"
             :aria-pressed="sortMode === 'latest'"
             @click="switchSort('latest')"
-          >最新</button>
+          >Latest</button>
           <button
             type="button"
             class="bk-sort-btn"
             :class="{ active: sortMode === 'popular' }"
             :aria-pressed="sortMode === 'popular'"
             @click="switchSort('popular')"
-          >热门</button>
+          >Popular</button>
         </div>
       </div>
 
@@ -94,15 +94,15 @@ const hasMore = computed(() => currentPage.value < totalPages.value)
 const startNo = computed(() => totalPosts.value)
 
 const headSub = computed(() => {
-  if (activeTag.value) return `主题「${activeTag.value}」下的全部文章。`
-  if (activeSearch.value) return `「${activeSearch.value}」的搜索结果，按相关度排序。`
-  return '写系统、训模型、把 AI 落到具体业务里——按时间排的全部文章。'
+  if (activeTag.value) return `All posts tagged “${activeTag.value}”.`
+  if (activeSearch.value) return `Results for “${activeSearch.value}”, ordered by relevance.`
+  return 'Systems, models, and AI put to work — all posts in chronological order.'
 })
 
 const emptyText = computed(() => {
-  if (activeSearch.value) return `没有找到与「${activeSearch.value}」相关的文章。`
-  if (activeTag.value) return '这个主题下还没有文章。'
-  return '暂无文章。'
+  if (activeSearch.value) return `No posts match “${activeSearch.value}”.`
+  if (activeTag.value) return 'No posts in this topic yet.'
+  return 'No posts yet.'
 })
 
 const clearTagLink = computed(() => {
@@ -153,7 +153,7 @@ async function fetchPosts(page = 1) {
       : (page === 1 ? data.posts.length : totalPosts.value + data.posts.length)
   } catch (e) {
     if (mySeq !== fetchSeq) return
-    error.value = e?.message ? `获取文章失败：${e.message}` : '获取文章失败'
+    error.value = e?.message ? `Couldn't load posts: ${e.message}` : "Couldn't load posts."
   } finally {
     if (mySeq === fetchSeq) {
       loading.value = false

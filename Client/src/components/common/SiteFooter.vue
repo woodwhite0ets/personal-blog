@@ -2,35 +2,35 @@
   <footer class="footer">
     <div class="footer-cols">
       <div class="footer-brand-col">
-        <span class="footer-wordmark">woodwhite 的博客</span>
-        <p class="footer-tagline">做系统、训模型、把 AI 落到具体业务里。这里记录过程中的工程判断与踩过的坑。</p>
+        <span class="footer-wordmark">woodwhite's blog</span>
+        <p class="footer-tagline">Systems, models, and AI put to work. Notes on the engineering judgment and mistakes behind them.</p>
         <span class="footer-status-line">
           <span class="footer-dot" aria-hidden="true"></span>
-          <span>站点持续更新</span>
+          <span>Continuously updated</span>
         </span>
       </div>
 
-      <nav class="footer-col" aria-label="内容">
-        <h3>内容</h3>
-        <router-link to="/forum">全部文章</router-link>
-        <router-link to="/tags">标签</router-link>
-        <router-link to="/archive">归档</router-link>
-        <router-link to="/ai-daily">AI 项目榜</router-link>
-        <router-link to="/tools">工具库</router-link>
+      <nav class="footer-col" aria-label="Content">
+        <h3>Content</h3>
+        <router-link to="/forum">All posts</router-link>
+        <router-link to="/tags">Topics</router-link>
+        <router-link to="/archive">Archive</router-link>
+        <router-link to="/ai-daily">AI Daily</router-link>
+        <router-link to="/tools">Tools</router-link>
       </nav>
 
-      <nav class="footer-col" aria-label="站点">
-        <h3>站点</h3>
-        <router-link to="/now">现在</router-link>
-        <router-link to="/projects">项目</router-link>
-        <router-link to="/notes">笔记</router-link>
-        <router-link to="/about">关于</router-link>
-        <a href="/feed.xml" type="application/rss+xml">RSS 订阅</a>
+      <nav class="footer-col" aria-label="Site">
+        <h3>Site</h3>
+        <router-link to="/now">Now</router-link>
+        <router-link to="/projects">Projects</router-link>
+        <router-link to="/notes">Notes</router-link>
+        <router-link to="/about">About</router-link>
+        <a href="/feed.xml" type="application/rss+xml">RSS</a>
       </nav>
 
-      <nav class="footer-col" aria-label="联系">
-        <h3>联系</h3>
-        <router-link to="/">公司主页</router-link>
+      <nav class="footer-col" aria-label="Contact">
+        <h3>Contact</h3>
+        <a href="https://woodwhite.top">Company</a>
         <a href="https://github.com/woodwhite0ets" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="mailto:1903784785@qq.com">1903784785@qq.com</a>
       </nav>
@@ -70,7 +70,7 @@ defineProps({ command: { type: String, required: false, default: '' } })
   gap: 32px;
 }
 .footer-brand-col { display: flex; flex-direction: column; gap: 8px; max-width: 34ch; }
-.footer-wordmark { font-family: 'WB Serif Log', 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', serif; font-weight: 300; font-size: 1.125rem; letter-spacing: .06em; color: var(--text-bright); }
+.footer-wordmark { font-family: var(--font-display); font-weight: 300; font-size: 1.125rem; letter-spacing: .06em; color: var(--text-bright); }
 .footer-tagline { margin: 0; font-size: 0.8125rem; line-height: 1.7; color: var(--text-secondary); }
 .footer-status-line {
   display: inline-flex; align-items: center; gap: 7px; margin-top: 4px;

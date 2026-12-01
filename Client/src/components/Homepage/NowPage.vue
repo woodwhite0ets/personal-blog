@@ -3,15 +3,15 @@
     <SiteNav />
 
     <LogHeader
-      kicker="现在 · NOW"
-      title="最近在忙什么"
-      :sub="`这页写「此刻」的状态，不是归档。过期的内容会被替换，历史留在文章和归档里。最后手动更新：${handUpdated}。`"
+      kicker="NOW"
+      title="What I'm doing now"
+      :sub="`This page is a snapshot of right now, not an archive. Stale items get replaced; history stays in posts and the archive. Last manual update: ${handUpdated}.`"
     />
 
     <main class="bk-wrap nw-main">
       <section class="nw-sec" aria-labelledby="nw-working">
         <div class="bk-sec-head">
-          <h2 id="nw-working" class="bk-kicker">在推的事</h2>
+          <h2 id="nw-working" class="bk-kicker">In progress</h2>
         </div>
         <ul class="nw-list">
           <li v-for="item in working" :key="item.what">
@@ -24,56 +24,57 @@
 
       <section class="nw-sec" aria-labelledby="nw-writing">
         <div class="bk-sec-head">
-          <h2 id="nw-writing" class="bk-kicker">最近在写</h2>
+          <h2 id="nw-writing" class="bk-kicker">Recent writing</h2>
         </div>
-        <p v-if="recentLoading" class="nw-dim">加载中…</p>
+        <p v-if="recentLoading" class="nw-dim">Loading…</p>
         <ul v-else-if="recent.length" class="nw-list">
           <li v-for="p in recent" :key="p.slug">
             <router-link :to="`/post/${p.slug || p.id}`" class="nw-link">{{ p.title }}</router-link>
             <time class="nw-detail">{{ p.date }}</time>
           </li>
         </ul>
-        <p v-else class="nw-dim">最近没有新文章。</p>
+        <p v-else class="nw-dim">No new posts recently.</p>
       </section>
 
       <section class="nw-sec" aria-labelledby="nw-machine">
         <div class="bk-sec-head">
-          <h2 id="nw-machine" class="bk-kicker">机器上的状态</h2>
+          <h2 id="nw-machine" class="bk-kicker">Machine status</h2>
         </div>
         <dl class="nw-stats">
           <div>
-            <dt>AI 项目榜</dt>
+            <dt>AI Daily</dt>
             <dd>
-              <template v-if="aiDate">最新一期 {{ aiDate }}</template>
-              <template v-else>还没拉到</template>
-              <router-link to="/ai-daily" class="nw-inline-link">看榜单</router-link>
+              <template v-if="aiDate">Latest {{ aiDate }}</template>
+              <template v-else>Not fetched yet</template>
+              <router-link to="/ai-daily" class="nw-inline-link">View list</router-link>
             </dd>
           </div>
           <div>
-            <dt>笔记</dt>
+            <dt>Notes</dt>
             <dd>
-              <template v-if="notesTotal">{{ notesTotal }} 条结论</template>
+              <template v-if="notesTotal">{{ notesTotal }} conclusions</template>
               <template v-else>—</template>
-              <router-link to="/notes" class="nw-inline-link">看索引</router-link>
+              <router-link to="/notes" class="nw-inline-link">View index</router-link>
             </dd>
           </div>
           <div>
-            <dt>文章</dt>
-            <dd>{{ postTotal || '—' }} 篇</dd>
+            <dt>Posts</dt>
+            <dd>{{ postTotal || '—' }}</dd>
           </div>
           <div>
-            <dt>工作站</dt>
-            <dd>22 个项目 · 6 个定时器 · 零入站端口</dd>
+            <dt>Workstation</dt>
+            <dd>22 projects · 6 timers · zero inbound ports</dd>
           </div>
         </dl>
       </section>
 
       <section class="nw-sec" aria-labelledby="nw-rules">
         <div class="bk-sec-head">
-          <h2 id="nw-rules" class="bk-kicker">这页的规则</h2>
+          <h2 id="nw-rules" class="bk-kicker">Rules for this page</h2>
         </div>
         <p class="nw-note">
-          只写正在做、能验证的事。做完了就从这页删掉，换成结果放到项目页或文章里。
+          Only work that is active and verifiable belongs here. When it ships, remove it
+          and put the result on the projects page or in a post.
         </p>
       </section>
     </main>
@@ -92,9 +93,9 @@ import { SITE } from '../../data/routeMeta.js'
 // 手写部分：这一页的「现在」由人工维护
 const handUpdated = '2026-10-24'
 const working = [
-  { what: '给博客补前端能力', detail: '语义相关、笔记公开页、项目页、搜索加权', to: `${SITE.company}/work/blog` },
-  { what: '把知识库改造成 AI 好用的形态', detail: '主题全景、统一入口、引用体检', to: `${SITE.company}/work/notes` },
-  { what: '整理简历与实习材料', detail: '按岗位拆七个方向，公开内容留在简历库' },
+  { what: 'Building out the blog frontend', detail: 'Semantic related posts, public notes, projects page, weighted search', to: `${SITE.company}/work/blog` },
+  { what: 'Reshaping the knowledge base for AI use', detail: 'Topic overview, single entry point, citation checks', to: `${SITE.company}/work/notes` },
+  { what: 'Organizing resume and internship material', detail: 'Seven role-based tracks; public versions stay in the resume library' },
 ]
 
 const recent = ref([])

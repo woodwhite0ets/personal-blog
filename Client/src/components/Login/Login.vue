@@ -2,25 +2,24 @@
 <template>
   <div class="login-page">
 
-    <span class="edge-label" aria-hidden="true">登录 · woodwhite@blog</span>
+    <span class="edge-label" aria-hidden="true">Sign in · woodwhite's blog</span>
 
     <div class="login-card">
       <div class="card-body">
-        <router-link class="auth-brand" to="/blog" aria-label="woodwhite 的博客，博客首页">
-          <span class="brand-mark-wrap" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
-          <span class="auth-brand-text">woodwhite</span>
-          <span class="auth-brand-sub">的博客</span>
+        <router-link class="auth-brand" to="/blog" aria-label="woodwhite's blog">
+          <span class="brand-mark-wrap" aria-hidden="true"><img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" /></span>
+          <span class="auth-brand-text">woodwhite's blog</span>
         </router-link>
         <div class="header deco-hero deco-hero-sm">
-          <h1 class="login-title">登录</h1>
-          <p class="subtitle">登录以继续</p>
+          <h1 class="login-title">Sign in</h1>
+          <p class="subtitle">Sign in to continue</p>
         </div>
  
         <!-- 表单 -->
         <form @submit.prevent="handleLogin" class="login-form">
           <div class="field">
             <label for="username">
-              用户名
+              Username
             </label>
             <div class="input-wrap">
               <input
@@ -41,7 +40,7 @@
  
           <div class="field">
             <label for="password">
-              密码
+              Password
             </label>
             <div class="input-wrap">
               <input
@@ -56,9 +55,9 @@
                 type="button"
                 class="pw-toggle"
                 :aria-pressed="showPassword"
-                :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+                :aria-label="showPassword ? 'Hide password' : 'Show password'"
                 @click="showPassword = !showPassword"
-              >{{ showPassword ? '隐藏' : '显示' }}</button>
+              >{{ showPassword ? 'Hide' : 'Show' }}</button>
             </div>
             <span v-if="errors.password" class="field-error">
               {{ errors.password }}
@@ -68,7 +67,7 @@
           <div class="field-row">
             <label class="checkbox-label">
               <input v-model="form.remember" type="checkbox" />
-              <span class="check-text">记住我（保持登录状态）</span>
+              <span class="check-text">Remember me</span>
             </label>
           </div>
  
@@ -77,9 +76,9 @@
           </p>
  
           <button type="submit" class="btn btn-primary" :disabled="loading">
-            <span v-if="loading" class="spinner" role="status" aria-label="提交中"></span>
+            <span v-if="loading" class="spinner" role="status" aria-label="Submitting"></span>
             
-            {{ loading ? '登录中…' : '进入' }}
+            {{ loading ? 'Signing in…' : 'Enter' }}
           </button>
         </form>
 
@@ -87,22 +86,22 @@
         <div class="guest-section">
           <div class="guest-divider">
             <span class="divider-line"></span>
-            <span class="divider-text">或</span>
+            <span class="divider-text">or</span>
             <span class="divider-line"></span>
           </div>
           <button class="btn btn-ghost btn-guest" @click="handleGuestLogin" :disabled="guestLoading">
             <span v-if="guestLoading" class="spinner-guest"></span>
             <span v-else class="guest-icon"></span>
-            {{ guestLoading ? '进入中…' : '以游客身份浏览' }}
+            {{ guestLoading ? 'Entering…' : 'Browse as guest' }}
           </button>
           <p class="guest-hint">
-             只读模式：可浏览文章，无需注册
+             Read-only mode: browse posts without registering
           </p>
         </div>
 
         <p class="back-link">
-          <router-link to="/RegisterPage" class="deco-link">注册一个账号</router-link>
-          <router-link to="/forgot-password" class="forgot-link deco-link">忘记密码？</router-link>
+          <router-link to="/RegisterPage" class="deco-link">Create an account</router-link>
+          <router-link to="/forgot-password" class="forgot-link deco-link">Forgot password?</router-link>
         </p>
         <span class="deco-end" aria-hidden="true"></span>
       </div>
@@ -114,7 +113,6 @@
 import { reactive, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuth } from '../../stores/auth.js'
-import PixelMark from '../common/PixelMark.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -134,14 +132,14 @@ function validate() {
   serverError.value = ''
 
   if (!form.username) {
-    errors.username = '请输入用户名'
+    errors.username = 'Enter a username'
     valid = false
   }
   if (!form.password) {
-    errors.password = '请输入密码'
+    errors.password = 'Enter a password'
     valid = false
   } else if (form.password.length < 8) {
-    errors.password = '密码至少 8 位'
+    errors.password = 'Password must be at least 8 characters'
     valid = false
   }
   return valid
@@ -155,7 +153,7 @@ async function handleLogin() {
     const redirect = route.query.redirect || '/blog'
     router.push(redirect)
   } catch (e) {
-    serverError.value = e.message || '连接失败，请重试'
+    serverError.value = e.message || 'Connection failed. Try again.'
   } finally {
     loading.value = false
   }
@@ -169,7 +167,7 @@ async function handleGuestLogin() {
     const redirect = route.query.redirect || '/blog'
     router.push(redirect)
   } catch (e) {
-    serverError.value = e.message || '游客登录失败'
+    serverError.value = e.message || 'Guest sign-in failed'
   } finally {
     guestLoading.value = false
   }

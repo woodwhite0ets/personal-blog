@@ -1,32 +1,31 @@
 <template>
   <div class="reset-page">
-    <span class="edge-label" aria-hidden="true">重置密码 · woodwhite@blog</span>
+    <span class="edge-label" aria-hidden="true">Reset password · woodwhite's blog</span>
 
     <div class="card">
       <div class="card-body">
-        <router-link class="auth-brand" to="/blog" aria-label="woodwhite 的博客，博客首页">
-          <span class="brand-mark-wrap" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
-          <span class="auth-brand-text">woodwhite</span>
-          <span class="auth-brand-sub">的博客</span>
+        <router-link class="auth-brand" to="/blog" aria-label="woodwhite's blog">
+          <span class="brand-mark-wrap" aria-hidden="true"><img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" /></span>
+          <span class="auth-brand-text">woodwhite's blog</span>
         </router-link>
         <div class="header deco-hero deco-hero-sm">
-          <h1 class="auth-title">重置密码</h1>
+          <h1 class="auth-title">Reset password</h1>
           <p class="subtitle">
-             设置新密码（至少 8 位，含字母和数字）
+             Set a new password (at least 8 characters, letters and digits)
           </p>
         </div>
 
         <!-- 成功状态 -->
         <div v-if="done" class="success-box">
           <div class="success-icon">✓</div>
-          <p class="success-text">密码已重置成功</p>
-          <router-link to="/login" class="btn-back">返回登录</router-link>
+          <p class="success-text">Password reset successfully</p>
+          <router-link to="/login" class="btn-back">Back to sign in</router-link>
         </div>
 
         <!-- 表单 -->
         <form v-else @submit.prevent="handleReset" class="form">
           <div class="field">
-            <label for="password">新密码</label>
+            <label for="password">New password</label>
             <div class="input-wrap">
               <input
                 id="password"
@@ -43,7 +42,7 @@
           </div>
 
           <div class="field">
-            <label for="confirm">确认密码</label>
+            <label for="confirm">Confirm password</label>
             <div class="input-wrap">
               <input
                 id="confirm"
@@ -60,14 +59,14 @@
           </div>
 
           <button type="submit" class="btn btn-primary btn-block" :disabled="loading">
-            <span v-if="loading" class="spinner" role="status" aria-label="提交中"></span>
+            <span v-if="loading" class="spinner" role="status" aria-label="Submitting"></span>
             
-            {{ loading ? '重置中…' : '重置密码' }}
+            {{ loading ? 'Resetting…' : 'Reset password' }}
           </button>
         </form>
 
         <p class="back-link">
-          <router-link to="/login" class="deco-link">返回登录</router-link>
+          <router-link to="/login" class="deco-link">Back to sign in</router-link>
         </p>
         <span class="deco-end" aria-hidden="true"></span>
       </div>
@@ -78,7 +77,6 @@
 <script setup>
 import { reactive, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import PixelMark from '../common/PixelMark.vue'
 import { applyPageMeta } from '../../utils/seo.js'
 import { SITE } from '../../data/routeMeta.js'
 
@@ -86,8 +84,8 @@ const route = useRoute()
 
 onMounted(() => {
   applyPageMeta({
-    title: '重置密码 — woodwhite 的博客',
-    description: '重置 woodwhite 的博客账号密码。',
+    title: "Reset password — woodwhite's blog",
+    description: "Reset the password for your woodwhite's blog account.",
     canonical: `${SITE.blog}/login`,
   })
 })
@@ -102,11 +100,11 @@ async function handleReset() {
   errors.confirm = ''
 
   if (form.password.length < 8 || !/(?=.*[a-zA-Z])(?=.*\d)/.test(form.password)) {
-    errors.password = '密码至少 8 位，且需包含字母和数字'
+    errors.password = 'Password must be at least 8 characters and contain letters and digits'
     return
   }
   if (form.password !== form.confirm) {
-    errors.confirm = '两次输入的密码不一致'
+    errors.confirm = 'Passwords do not match'
     return
   }
 
@@ -121,10 +119,10 @@ async function handleReset() {
     if (res.ok) {
       done.value = true
     } else {
-      errors.confirm = data.message || '重置密码失败，请重试'
+      errors.confirm = data.message || 'Password reset failed. Try again.'
     }
   } catch {
-    errors.confirm = '网络连接失败，请稍后重试'
+    errors.confirm = 'Network error. Try again shortly.'
   } finally {
     loading.value = false
   }
