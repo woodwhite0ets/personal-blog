@@ -47,8 +47,8 @@ function onImgError() {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: linear-gradient(135deg, var(--accent-a20) 0%, var(--accent-a5) 100%);
-  border: 2px solid var(--accent-a25);
+  background: transparent;
+  border: 1px solid var(--line);
   overflow: hidden;
   text-decoration: none;
 }
@@ -56,11 +56,11 @@ function onImgError() {
 .clickable { cursor: pointer; }
 
 /* 尺寸 */
-.ava-xs  { width: 24px; height: 24px; border-radius: 4px; }
-.ava-sm  { width: 36px; height: 36px; border-radius: 8px; }
-.ava-md  { width: 52px; height: 52px; border-radius: 8px; }
-.ava-lg  { width: 72px; height: 72px; border-radius: 12px; }
-.ava-xl  { width: 96px; height: 96px; border-radius: 12px; }
+.ava-xs  { width: 24px; height: 24px; border-radius: 0; }
+.ava-sm  { width: 36px; height: 36px; border-radius: 0; }
+.ava-md  { width: 52px; height: 52px; border-radius: 0; }
+.ava-lg  { width: 72px; height: 72px; border-radius: 0; }
+.ava-xl  { width: 96px; height: 96px; border-radius: 0; }
 
 /* 图片 */
 .avatar-img {

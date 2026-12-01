@@ -22,7 +22,7 @@
           <BrandMark class="px-cover-brand" />
           <p class="bk-kicker px-cover-kicker">WOODWHITE · JOURNAL</p>
           <h1 id="px-h-cover" class="px-cover-title">woodwhite's blog</h1>
-          <p class="px-cover-lead">做系统、训模型，把 AI 落到具体业务里。</p>
+          <p class="px-cover-lead">Systems, models, and AI put to work.</p>
         </div>
       </section>
 
@@ -31,50 +31,50 @@
         <span class="px-screen-no px-meta" aria-hidden="true">02 / 02</span>
         <div class="bk-wrap px-index-inner">
           <header class="px-index-head">
-            <p class="bk-kicker">INDEX · 目录</p>
-            <h2 id="px-h-index" class="px-index-title">全站索引</h2>
+            <p class="bk-kicker">INDEX</p>
+            <h2 id="px-h-index" class="px-index-title">Site index</h2>
           </header>
 
-          <nav class="px-rows" aria-label="全站入口" :aria-busy="loading ? 'true' : 'false'">
+          <nav class="px-rows" aria-label="Site sections" :aria-busy="loading ? 'true' : 'false'">
             <router-link class="px-row px-cut" to="/forum">
               <span class="px-row-no px-meta" aria-hidden="true">01</span>
               <span class="px-row-body">
-                <span class="px-row-title">文章 <em>Articles</em></span>
-                <span class="px-row-sub">全部已发布文章</span>
+                <span class="px-row-title">Articles</span>
+                <span class="px-row-sub">All published posts</span>
               </span>
-              <span class="px-row-count px-count">{{ count(articles, '篇') }}</span>
+              <span class="px-row-count px-count">{{ count(articles, 'posts') }}</span>
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
             <router-link class="px-row px-cut" to="/series">
               <span class="px-row-no px-meta" aria-hidden="true">02</span>
               <span class="px-row-body">
-                <span class="px-row-title">系列 <em>Series</em></span>
-                <span class="px-row-sub">按系列连续阅读</span>
+                <span class="px-row-title">Series</span>
+                <span class="px-row-sub">Read in a series</span>
               </span>
-              <span class="px-row-count px-count">{{ count(seriesCount, '组') }}</span>
+              <span class="px-row-count px-count">{{ count(seriesCount, 'series') }}</span>
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
-            <router-link class="px-row px-cut" to="/topics">
+            <router-link class="px-row px-cut" to="/tags">
               <span class="px-row-no px-meta" aria-hidden="true">03</span>
               <span class="px-row-body">
-                <span class="px-row-title">主题 <em>Topics</em></span>
-                <span class="px-row-sub">按主题浏览文章</span>
+                <span class="px-row-title">Topics</span>
+                <span class="px-row-sub">Browse by topic</span>
               </span>
-              <span class="px-row-count px-count">{{ count(topicCount, '个') }}</span>
+              <span class="px-row-count px-count">{{ count(topicCount, 'topics') }}</span>
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
             <router-link class="px-row px-cut" to="/ai">
               <span class="px-row-no px-meta" aria-hidden="true">04</span>
               <span class="px-row-body">
-                <span class="px-row-title">AI <em>Models / Projects &amp; Tools</em></span>
-                <span class="px-row-sub">模型与项目·工具，一个索引</span>
+                <span class="px-row-title">AI <em>Models / Projects · Tools</em></span>
+                <span class="px-row-sub">Models and projects · tools, one index</span>
               </span>
               <span class="px-row-count px-count px-row-count--ai">
-                <span>{{ modelLabel }} {{ loading || modelCount == null ? '—' : modelCount }}</span>
-                <span>{{ toolsLabel }} {{ loading || toolsCount == null ? '—' : toolsCount }}</span>
+                <span>Models {{ loading || modelCount == null ? '—' : modelCount }}</span>
+                <span>Projects · tools {{ loading || toolsCount == null ? '—' : toolsCount }}</span>
               </span>
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
@@ -82,8 +82,8 @@
             <router-link class="px-row px-cut" to="/about">
               <span class="px-row-no px-meta" aria-hidden="true">05</span>
               <span class="px-row-body">
-                <span class="px-row-title">关于 <em>About</em></span>
-                <span class="px-row-sub">关于这个博客与作者</span>
+                <span class="px-row-title">About</span>
+                <span class="px-row-sub">About this blog and its author</span>
               </span>
               <span class="px-row-count px-count" aria-hidden="true">—</span>
               <PixelIcon name="arrow" class="px-row-arrow" />
@@ -92,7 +92,7 @@
 
           <p v-if="error" class="px-index-error" role="alert">
             {{ error }}
-            <button type="button" class="px-btn px-cut px-index-retry" @click="retry">重试</button>
+            <button type="button" class="px-btn px-cut px-index-retry" @click="retry">Retry</button>
           </p>
 
           <footer class="px-index-foot px-meta" aria-hidden="true">
@@ -103,7 +103,7 @@
       </section>
     </main>
 
-    <nav v-if="deckOn" class="px-dots" aria-label="首页分屏">
+    <nav v-if="deckOn" class="px-dots" aria-label="Home screens">
       <button
         v-for="(label, i) in dotLabels"
         :key="label"
@@ -136,12 +136,12 @@ const homeRef = ref(null)
 const fieldRef = ref(null)
 
 const {
-  articles, seriesCount, topicCount, modelCount, toolsCount, modelLabel, toolsLabel, loading, error, load,
+  articles, seriesCount, topicCount, modelCount, toolsCount, loading, error, load,
 } = useHomeData()
 
 const { deckOn, activeScreen, goScreen, settleDeck } = useHomeDeck(homeRef, { loading, error })
 
-const dotLabels = ['封面', '目录']
+const dotLabels = ['Cover', 'Index']
 
 function count(value, unit) {
   if (loading.value || value == null) return '—'

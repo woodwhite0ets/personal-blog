@@ -8,7 +8,7 @@
 
     <LogHeader
       kicker="AI · MODELS"
-      title="模型"
+      title="Models"
       :sub="sub"
     />
 

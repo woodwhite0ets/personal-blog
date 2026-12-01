@@ -85,7 +85,7 @@ const blogLinks = [
   { to: '/blog', label: 'Home' },
   { to: '/forum', label: 'Articles' },
   { to: '/series', label: 'Series' },
-  { to: '/topics', label: 'Topics' },
+  { to: '/tags', label: 'Topics' },
   { to: '/ai', label: 'AI' },
   { to: '/about', label: 'About' },
   { href: 'https://woodwhite.top', label: 'Company ↗' },
@@ -185,7 +185,7 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
 .brand-cn-short { display: none; }
 @media (max-width: 560px) {
   .brand-cn-full { display: none; }
-  .brand-cn-short { display: block; }
+  .brand-cn-short { display: block; letter-spacing: 0.08em; }
 }
 .navbar--blog .nav-links { gap: 22px; }
 .navbar--blog .nav-links a { font-size: 0.8125rem; font-weight: 400; letter-spacing: 0.02em; color: var(--text-secondary); }

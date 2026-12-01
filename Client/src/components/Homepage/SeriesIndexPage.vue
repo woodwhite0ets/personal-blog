@@ -7,8 +7,8 @@
     </SiteNav>
 
     <LogHeader
-      kicker="SERIES · 系列"
-      title="系列"
+      kicker="SERIES"
+      title="Series"
       :sub="sub"
     />
 

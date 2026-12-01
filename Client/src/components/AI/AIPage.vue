@@ -8,7 +8,7 @@
 
     <LogHeader
       kicker="AI · INDEX"
-      title="AI 索引"
+      title="AI"
       sub="模型与项目·工具，两组入口。"
     />
 
@@ -99,8 +99,8 @@ const daily = ref({ items: [], date: '' })
 const loading = ref(true)
 
 const FALLBACK = {
-  models: { label: '模型', href: '/ai/models', sub: '模型目录' },
-  tools: { label: '项目·工具', href: '/ai/tools', sub: '工具库与今日项目' },
+  models: { label: 'Models', href: '/ai/models', sub: '模型目录' },
+  tools: { label: 'Projects · tools', href: '/ai/tools', sub: '工具库与今日项目' },
 }
 
 const groupRows = computed(() => ['models', 'tools'].map((key) => {
@@ -113,7 +113,8 @@ const groupRows = computed(() => ['models', 'tools'].map((key) => {
   const pending = count == null
   return {
     key,
-    label: g?.label || base.label,
+    // 组标题是大字，固定用英文；计数与链接仍取接口。
+    label: base.label,
     href: g?.href || base.href,
     sub: base.sub,
     pending,

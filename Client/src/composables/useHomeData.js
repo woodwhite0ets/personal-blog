@@ -14,8 +14,6 @@ export function useHomeData() {
   const topicCount = ref(0)
   const modelCount = ref(null)
   const toolsCount = ref(null)
-  const modelLabel = ref('模型')
-  const toolsLabel = ref('项目·工具')
   const loading = ref(true)
   const error = ref('')
 
@@ -43,20 +41,16 @@ export function useHomeData() {
       const group = (key) => indexRes.groups.find((g) => g.key === key)
       // /api/ai/index 就绪后以契约 groups 为准；未就绪时模型退回 stats.models（同为 510），
       // 工具退回工具接口实时 total。478 / 56 一律不用。
-      if (indexRes.ready) {
-        modelLabel.value = group('models')?.label || '模型'
-        toolsLabel.value = group('tools')?.label || '项目·工具'
-      }
       modelCount.value = indexRes.ready
         ? (group('models')?.count ?? null)
         : (statRes ? statRes.models : null)
       toolsCount.value = indexRes.ready ? (group('tools')?.count ?? null) : (toolRes ? toolRes.total : null)
     } catch (e) {
-      error.value = e?.message ? `目录没加载出来：${e.message}` : '目录没加载出来。'
+      error.value = e?.message ? `Couldn't load the index: ${e.message}` : "Couldn't load the index."
     } finally {
       loading.value = false
     }
   }
 
-  return { articles, seriesCount, topicCount, modelCount, toolsCount, modelLabel, toolsLabel, loading, error, ready, load }
+  return { articles, seriesCount, topicCount, modelCount, toolsCount, loading, error, ready, load }
 }
