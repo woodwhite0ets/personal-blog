@@ -145,7 +145,7 @@ app.use((req, res, next) => {
 // 顺序要求：等前端的 /ai 路由上线后再合并本 PR，否则 301 目标会 404。
 const LEGACY_BLOG_REDIRECTS = new Map([
   ['/now', '/'],
-  ['/projects', '/'],
+  ['/projects', '/forum'],  // 全栈定稿：/projects 落点是文章列表 /forum，不是首页
   ['/ai-daily', '/ai'],
   ['/tools', '/ai'],
 ]);
