@@ -32,6 +32,16 @@ export const startupTiers = [
   },
 ]
 
+// 页面上的摘要行（「起步 499 元」这类）也从档位数据生成，
+// 改价只改上面的 startupTiers，别在组件里再抄一份数字。
+const singleTier = startupTiers.find((t) => t.name === '单页')
+const yuan = (v) => `${String(v).replace(/\s*起$/, '')} 元`
+export const startupSummary = {
+  singleFrom: yuan(singleTier.from), // 499 元
+  singleFromQi: `${yuan(singleTier.from)}起`, // 499 元起
+  singleStudentQi: `在校 ${yuan(singleTier.student)}起`, // 在校 399 元起
+}
+
 export const startupAddons = [
   { name: '加急', price: '+50%', note: '三个工作日内交付' },
   { name: '文案代写', price: '200/页', note: '按页面写，不代定方向' },

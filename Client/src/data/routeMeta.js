@@ -15,7 +15,7 @@ export const SITE = {
 // 表里没有的路径（文章页等）保持 index.html 的默认值，由页面自己接管
 export const ROUTE_META = {
   '/': {
-    title: '木白 woodwhite — 给已经在跑的业务加 AI 能力',
+    title: '木白智能 · 官网 · 系统 · AI 落地',
     description: '一个人负责的 AI 应用交付：知识库检索、模型接入、本地推理、带后台的业务系统。从需求做到上线后的巡检，交付代码、部署脚本和运行手册，可开票。',
     canonical: `${SITE.company}/`,
   },

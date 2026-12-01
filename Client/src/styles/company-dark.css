@@ -1,13 +1,28 @@
 /* ============================================================
-   公司首页的深色皮肤（一套外壳，按路由换肤）
+   公司站深色皮肤（一套外壳，按路由换肤）
    ------------------------------------------------------------
    只在 html[data-theme="dark"] 下生效；这个属性由
    Client/public/theme-init.js（首帧前）和 Client/src/utils/theme.js
-   （站内跳转后）只给 / 打上，离开 / 立即换回 editorial。
+   （站内跳转后）给公司域的公司路由打上：
+     /、/work（含 /work/:slug）、/business（含 /business/startup）、
+     /stack、/contact、/privacy
+   博客域与 /blog、/post 等博客路由保持 editorial 浅色。
 
-   这里只覆盖 token 与必要的表面（导航毛玻璃、按钮前景色），
-   不改 SiteNav / CompanyFooter 的结构，也不碰其它路由。
+   这里只覆盖 token 与必要的表面（导航毛玻璃、按钮前景色、卡片
+   底色、图纸混合模式），不改 SiteNav / CompanyFooter 的结构。
    ============================================================ */
+
+/* 子页标题字体：与首页同一支思源宋体 300。
+   首页那份 390 字子集在 home.css 里；子页标题字符集不同，单独裁了一份，
+   只在公司路由加载（h1/h2 才会用到）。 */
+@font-face {
+  font-family: 'WB Serif Page';
+  src: url('/fonts/noto-serif-sc-300-pages.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
 
 /* 首帧的地面与站级 UI（回到顶部、滚动进度）也跟着深色走 */
 html[data-theme="dark"] {
@@ -153,3 +168,71 @@ html[data-theme="dark"] .co-page .co-foot-beian a:hover,
 html[data-theme="dark"] .co-page .co-foot-beian a:focus-visible {
   color: var(--t-ink);
 }
+
+/* ---------- 子页（/work /business /stack /contact /privacy）----------
+   company.css 是按浅色纸面写的：卡片底、悬停面、进度轨里有几处
+   rgba(12,14,16,*)/#fff 的硬编码。深色下在这里补分支，不动浅色。 */
+
+/* 图纸底：原图是浅纸深线，multiply 在深色地面上等于隐形。
+   invert 后线变成浅色，screen 把它叠在石墨底上；透明度沿用首页一档。 */
+html[data-theme="dark"] .co-page .dk-art {
+  mix-blend-mode: screen;
+  filter: invert(1) contrast(0.9) brightness(0.95);
+}
+html[data-theme="dark"] .co-page .co-page-art .dk-art { opacity: 0.1; }
+
+/* 标题：与首页同一支宋体、同一档字重与字距；字号仍用各页原有 clamp */
+html[data-theme="dark"] .co-page .co-page-title {
+  font-family: 'WB Serif Page', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', serif;
+  font-weight: 300;
+  line-height: 1.28;
+  letter-spacing: 0.02em;
+}
+html[data-theme="dark"] .co-page .co-h2,
+html[data-theme="dark"] .co-page .co-proj-h,
+html[data-theme="dark"] .co-page .co-cta-title {
+  font-family: 'WB Serif Page', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', serif;
+  font-weight: 300;
+  line-height: 1.42;
+  letter-spacing: 0.01em;
+}
+
+/* 白卡在深色下换成面板色 + 一条细边，不再靠浅色阴影分层 */
+html[data-theme="dark"] .co-page .co-svc-in,
+html[data-theme="dark"] .co-page .co-lib-card,
+html[data-theme="dark"] .co-page .mkt-steps > li,
+html[data-theme="dark"] .co-page .co-plate-case,
+html[data-theme="dark"] .co-page .co-plate-all {
+  background: var(--t-panel);
+  border-color: var(--t-line);
+  box-shadow: none;
+}
+html[data-theme="dark"] .co-page .co-svc-in:hover,
+html[data-theme="dark"] .co-page .co-lib-card:hover,
+html[data-theme="dark"] .co-page .mkt-steps > li:hover {
+  background: var(--t-panel-2);
+  border-color: var(--t-line-2);
+  box-shadow: none;
+}
+html[data-theme="dark"] .co-page .co-plate-panel {
+  background: rgba(17, 21, 24, 0.85);
+}
+
+/* 悬停面、进度轨、表格行：浅色下压黑，深色下改成压白 */
+html[data-theme="dark"] .co-page .co-btn:hover { background: rgba(255, 255, 255, 0.06); }
+html[data-theme="dark"] .co-page .mkt-table tbody tr:hover td { background: rgba(255, 255, 255, 0.03); }
+html[data-theme="dark"] .co-page .co-meter-bar { background: rgba(255, 255, 255, 0.12); }
+html[data-theme="dark"] .co-page .co-rail { background: rgba(255, 255, 255, 0.16); }
+
+/* 信号色底上的前景：浅色下用 --t-ink（深墨），深色下 --t-ink 变成浅字，
+   必须钉回深色，否则亮底亮字。 */
+html[data-theme="dark"] .co-page .co-btn-solid,
+html[data-theme="dark"] .co-page .co-btn-solid:hover,
+html[data-theme="dark"] .co-page .co-sideline-go {
+  color: #0d0f11;
+}
+html[data-theme="dark"] .co-page .co-btn-solid:focus-visible { outline-color: var(--t-ink); }
+
+/* 筛选/列数选中态：底是浅色 --t-ink，计数小字不能再跟强调色 */
+html[data-theme="dark"] .co-page .co-lib-chip.is-on .co-lib-n { color: rgba(13, 15, 17, 0.65); }
+

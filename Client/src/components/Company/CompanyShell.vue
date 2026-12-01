@@ -26,6 +26,7 @@ import './grid.css'
 import './company.css'
 import SiteNav from '../common/SiteNav.vue'
 import CompanyFooter from './CompanyFooter.vue'
+import { isCompanyDarkPath } from '../../utils/theme.js'
 
 // 每页配一张图案（与首页同一批素材）：工作/能力/业务/联系各一张
 const ART_BY_PATH = {
@@ -98,12 +99,12 @@ function revealInit() {
 }
 
 // 移动端浏览器工具栏颜色跟着站点底色走；博客页面各自还原。
-// 首页 / 是深色（见 styles/company-dark.css），工具栏也必须是深色，否则会闪一条浅边。
+// 公司路由现在全部是深色（见 utils/theme.js），工具栏也必须是深色，否则会闪一条浅边。
 const THEME_COLOR_LIGHT = '#ebedee'
 const THEME_COLOR_DARK = '#0d0f11'
 let prevThemeColor = null
 function setThemeColor() {
-  const color = route.path === '/' ? THEME_COLOR_DARK : THEME_COLOR_LIGHT
+  const color = isCompanyDarkPath(route.path) ? THEME_COLOR_DARK : THEME_COLOR_LIGHT
   const el = document.head.querySelector('meta[name="theme-color"]')
   prevThemeColor = el ? el.getAttribute('content') : null
   if (!el) {
