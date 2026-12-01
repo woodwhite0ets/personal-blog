@@ -151,7 +151,12 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
 .brand-text { font-family: var(--font-display); font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-bright); white-space: nowrap; }
 
 /* ---------- 博客顶栏：56px，细宋体品牌 + 等宽小字 ---------- */
-.navbar--blog { background: rgba(13, 15, 17, 0.72); border-bottom-color: rgba(255, 255, 255, 0.12); }
+/* style.css 里 .navbar.navbar.navbar--site 会统一去掉分隔线；博客 variant
+   按规格补回 1px 发丝线（含边总高 57px，和公司站同一个算法）。 */
+.navbar.navbar--site.navbar--blog {
+  background: rgba(13, 15, 17, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
 .navbar--blog .navbar-inner { height: 56px; gap: 32px; max-width: 1120px; padding: 0 32px; }
 .brand--log { align-items: center; gap: 0; }
 .brand-cn {
@@ -229,6 +234,7 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
     position: fixed; top: 0; right: 0; bottom: 0;
     display: flex; flex-direction: column; align-items: stretch; gap: 0;
     width: min(78vw, 300px);
+    height: 100svh;
     background-color: var(--bg); border-left: 1px solid var(--border);
     padding: 72px 20px 24px; z-index: 95;
     box-shadow: -8px 0 24px var(--shadow-soft);
@@ -244,7 +250,7 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
   }
   .nav-links.open { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.32,.72,0,1), visibility 0s; }
   .nav-links.open::before { opacity: 1; }
-  .nav-links a { padding: 14px 6px; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+  .nav-links a { min-height: 44px; padding: 14px 6px; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
   .nav-toggle { display: flex; flex: 0 0 34px; }
   /* 只有进入抽屉模式才允许品牌名让位：先收缩、必要时省略，
      宽度下限保证「woodwhite…」至少能看到几个字，而不是只剩一个省略号 */
