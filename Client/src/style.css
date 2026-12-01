@@ -46,13 +46,10 @@
   --dur-pop: 200ms;
   --dur-page: 260ms;
 
-  /* 字号：流体缩放（2026-10-19 商业极简改版） */
-  --fs-xs: clamp(11px, 0.72vw, 12px); --fs-sm: clamp(13px, 0.8vw, 14px); --fs-base: clamp(14px, 0.88vw, 16px);
-  --fs-lg: clamp(17px, 1.1vw, 19px); --fs-xl: clamp(20px, 1.4vw, 24px); --fs-2xl: clamp(26px, 2vw, 32px);
-
-  /* 间距（4px 基准） */
-  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
-  --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+  /* 字号与间距：定义已移到 styles/tokens.css（响应式系统唯一真源）。
+     本文件里旧的 --fs-xs..--fs-2xl 与 4px 基准的 --sp-1..--sp-12，
+     现以 --app-sp-1..--app-sp-12 / --fs-* 的形式留在 tokens.css 的
+     「legacy bridge — P2 拆除」区块；新代码只用 --sp-1..--sp-7（8dp）。 */
 
   /* 圆角：收敛（2026-10-19 商业极简，弃药丸） */
   --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; --radius-full: 999px;
@@ -234,7 +231,7 @@ html {
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   font: inherit; font-size: var(--fs-base); cursor: pointer; user-select: none;
-  border: 1px solid transparent; border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-4);
+  border: 1px solid transparent; border-radius: var(--radius-md); padding: var(--app-sp-2) var(--app-sp-4);
   text-decoration: none; line-height: 1; white-space: nowrap;
   transition: background 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
 }
@@ -247,13 +244,13 @@ html {
 .btn-danger:hover:not(:disabled) { background: var(--err-a20); border-color: var(--err); }
 .btn-ghost { background: transparent; border-color: transparent; color: var(--text-dim); }
 .btn-ghost:hover:not(:disabled) { color: var(--text); background: var(--overlay-a5); }
-.btn-sm { padding: var(--sp-1) var(--sp-3); font-size: var(--fs-sm); border-radius: var(--radius-sm); gap: var(--sp-1); }
+.btn-sm { padding: var(--app-sp-1) var(--app-sp-3); font-size: var(--fs-sm); border-radius: var(--radius-sm); gap: var(--app-sp-1); }
 .btn-icon { width: 34px; height: 34px; padding: 0; border-radius: var(--radius-md); }
 .btn-block { width: 100%; }
 
 /* 标签：中性方框，颜色留给「选中/当前」状态，不在列表里撒彩色 */
 .tag {
-  display: inline-block; padding: var(--sp-1) var(--sp-2); font-size: var(--fs-xs); line-height: 1.6;
+  display: inline-block; padding: var(--app-sp-1) var(--app-sp-2); font-size: var(--fs-xs); line-height: 1.6;
   color: var(--text-secondary); background: transparent;
   border: 1px solid var(--border-strong); border-radius: 4px;
   transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out);
@@ -2022,10 +2019,9 @@ a:hover { text-decoration-color: var(--accent); }
    衬线大标题 + 等宽注释、赤陶色只在指路时出现。
    这一层负责把其余页面接上同一套。
    ============================================================ */
-:root {
-  --page-w: 1200px;
-  --page-pad: 24px;
-}
+/* 版心宽度变量已移到 styles/tokens.css：新系统 --page-w/--page-gutter/
+   --page-content；旧值（1200 / 24）暂以 --legacy-page-w/--legacy-page-pad
+   留在那里的 legacy bridge 区块，P2 拆桥时一并删除。 */
 .archive-sub, .tags-sub {
   font-family: var(--font-mono);
   font-size: 0.75rem;

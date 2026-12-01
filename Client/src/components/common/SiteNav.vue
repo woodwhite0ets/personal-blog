@@ -166,7 +166,7 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
   background: rgba(13, 15, 17, 0.72);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
-.navbar--blog .navbar-inner { height: 56px; gap: 32px; max-width: 1120px; padding: 0 32px; }
+.navbar--blog .navbar-inner { height: 56px; gap: 32px; max-width: none; padding: 0 var(--page-gutter); }
 .brand--log { align-items: center; gap: 4px; }
 .brand--log .brand-mark--log {
   flex: 0 0 auto;

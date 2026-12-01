@@ -76,16 +76,13 @@ html.blog-dark {
   --ok: #7fcbb9;
   --warn: #d8b26a;
 
-  --page-w: 1120px;
-  --page-pad: 32px;
+  /* 宽度与边距变量（含 --bk-w / --bk-pad）不在主题层定义：
+     主题只许改颜色。取值见 styles/tokens.css 的 legacy bridge 区块。 */
 
-  /* 阅读页专用 */
-  --bk-w: 1120px;
-  --bk-pad: 32px;
+  /* 阅读页专用（字体族）；行宽 --measure 与容器在 styles/tokens.css */
   --bk-serif: var(--font-display);
   --bk-sans: var(--font-sans);
   --bk-mono: var(--font-mono);
-  --bk-measure: 68ch;
 }
 
 html.blog-dark,
@@ -165,11 +162,10 @@ html.blog-dark #main-content { position: relative; z-index: 1; }
    所以页面主体必须自成一个更高的层。页脚/顶栏组件本身已带 z-index。 */
 .bk-page > main { position: relative; z-index: 1; }
 .bk-wrap {
-  width: 100%;
-  max-width: var(--bk-w);
+  /* 规格 §3：容器铺满，不设版心上限；内容宽 = 100% - 2×gutter（即 --page-content）。
+     1024 宽与 2560 宽上是同一列，加宽靠加列（§4），不靠把这一列拉长。 */
+  width: var(--page-content);
   margin: 0 auto;
-  padding-left: var(--bk-pad);
-  padding-right: var(--bk-pad);
 }
 .bk-mono {
   font-family: var(--bk-mono);
@@ -496,7 +492,7 @@ html.blog-dark .post-content.markdown-body {
   line-height: 1.95;
   letter-spacing: 0.012em;
   color: var(--ink-2);
-  max-width: var(--bk-measure);
+  max-width: var(--measure);
   text-align: left;
 }
 html.blog-dark .post-content.markdown-body p { margin: 0 0 1.6em; }
@@ -640,8 +636,9 @@ html.blog-dark .back-to-top {
 /* 页脚：与公司站同一套信息与版式，深色下只用 token */
 html.blog-dark .footer { border-top-color: var(--line); }
 
+/* 窄屏边距这一半已搬到 tokens.css 的 legacy bridge（原样取值，P2 拆除）；
+   这里只留版式部分。720 档归并属 P4。 */
 @media (max-width: 720px) {
-  html.blog-dark { --bk-pad: 20px; --page-pad: 20px; }
   .bk-sec { padding: 36px 0; }
 }
 

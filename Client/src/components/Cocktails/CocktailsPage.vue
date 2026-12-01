@@ -255,7 +255,7 @@ watchEffect(() => {
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 .ct-page { min-height: 100dvh; background-color: var(--bg); color: var(--text); overflow-x: clip; }
-.ct-main { max-width: var(--page-w); margin: 0 auto; padding: 64px var(--page-pad) 104px; }
+.ct-main { max-width: none; margin: 0 auto; padding: var(--sp-6) var(--page-gutter) var(--sp-7); }
 
 .ct-head { padding-bottom: 28px; border-bottom: 1px solid var(--border); }
 .ct-kicker { margin: 0 0 10px; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: .08em; color: var(--text-faint); }

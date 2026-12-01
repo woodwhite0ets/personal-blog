@@ -1,5 +1,8 @@
 import { createApp } from 'vue'
 import '@fontsource-variable/geist'
+// 响应式系统唯一真源：宽度 / 间距 / 字号 token + 5 档断点声明。
+// 必须排在其余样式之前：它定义的是变量与尺度，后面的文件消费它们。
+import './styles/tokens.css'
 // 2026-11 企业站改版：全站无衬线。西文只留 Geist，中文交给系统字体（PingFang / 微软雅黑 /
 // Noto Sans CJK），不再为标题下载 CJK 衬线（原本一次要 300KB+ 才显示得出）。
 import './style.css'

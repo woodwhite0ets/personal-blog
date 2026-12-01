@@ -1,7 +1,7 @@
 // 博客首页两屏活页：先量后开（is-measuring → is-deck）。
 // 与旧首页同一套手感：滚轮累计 ≥26 翻一屏、翻页后锁 700ms 吃惯性、
 // 键盘 PageUp/PageDown/↑/↓/空格/Home/End、右侧页码点、原生 scroll-snap。
-// 宽 <940 / 高 <700 / 减动效 / ?motion=off / 打印时保持普通长页。
+// 宽 <840 / 高 <620 / 减动效 / ?motion=off / 打印时保持普通长页。
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { reducedMotion } from '../utils/motion.js'
@@ -29,7 +29,9 @@ export function useHomeDeck(rootRef, { loading, error } = {}) {
     if (typeof window === 'undefined' || typeof document === 'undefined') return false
     if (reducedMotion()) return false
     if (window.matchMedia('print').matches) return false
-    return window.matchMedia('(min-width: 940px) and (min-height: 700px)').matches
+    // 规格 §5：deck 只在「≥840 宽 且 ≥620 高」启用。840×620 实测两屏自然高度
+    // 分别 620/620 与 620/619（scrollHeight-clientHeight = 0），装得下，所以不启用例外回退。
+    return window.matchMedia('(min-width: 840px) and (min-height: 620px)').matches
   }
 
   function fontsReady() {

@@ -41,3 +41,11 @@ jobs:
           cache-dependency-path: Server/package-lock.json
       - run: npm ci
       - run: npm test
+
+  breakpoint-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: bash scripts/check-breakpoints.sh "origin/${GITHUB_BASE_REF:-main}"
