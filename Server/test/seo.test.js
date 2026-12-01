@@ -1,4 +1,4 @@
-// SEO 注入与 sitemap 的单元测试（对 pool 打桩，不连数据库）
+// SEO 注入的单元测试（对 pool 打桩，不连数据库）
 process.env.SITE_URL = 'https://blog.woodwhite.top';
 
 const { test } = require('node:test');
