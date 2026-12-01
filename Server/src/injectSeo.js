@@ -45,7 +45,12 @@ async function getSiteTitle() {
   try {
     const table = await loadRouteMetaTable();
     const title = table && table['/blog'] && table['/blog'].title;
-    return String(title || '').trim() || 'woodwhite@blog';
+    const siteTitle = String(title || '').trim();
+    if (!siteTitle) {
+      console.warn('[injectSeo] 读取 routeMeta 的 /blog.title 失败，回退默认站点标题 woodwhite@blog');
+      return 'woodwhite@blog';
+    }
+    return siteTitle;
   } catch (e) {
     console.error('[seo] 站点标题读取失败，回退默认值:', e.message);
     return 'woodwhite@blog';
