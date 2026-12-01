@@ -458,13 +458,12 @@
    ============================================================ */
 .co-cards {
   display: grid;
-  /* 基准（<1200）：2 列；3 列在 min-width:1200 一档里。 */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   border-top: 1px solid var(--t-line-2);
   border-left: 1px solid var(--t-line-2);
 }
-.co-cards--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.co-cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .co-svc { display: flex; min-width: 0; }
 .co-svc-in {
   position: relative;
@@ -682,9 +681,8 @@
   border-top: 1px solid var(--t-line-2);
   border-left: 1px solid var(--t-line-2);
 }
-/* 基准（<1200）：两种变体都 2 列；3/4 列在 min-width:1200 一档里。 */
-.co-lib--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.co-lib--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.co-lib--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.co-lib--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .co-lib > li { display: flex; min-width: 0; }
 .co-lib-card {
   position: relative;
@@ -789,8 +787,7 @@
   overflow: hidden;
   counter-reset: step;
   display: grid;
-  /* 基准（<1200）：2 列；4 列在 min-width:1200 一档里。 */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1158,9 +1155,8 @@
    ============================================================ */
 .co-proj-body {
   display: grid;
-  /* 基准（<1200）：单栏；右栏 300px 的取值在 min-width:1200 一档里。 */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 48px;
   margin-top: 40px;
 }
 .co-proj-lead {
@@ -1193,7 +1189,7 @@
 }
 .co-proj-p { margin: 0; font-size: 1rem; line-height: 1.8; color: var(--t-muted); }
 .co-proj-note { margin: 12px 0 0; font-size: 0.75rem; color: var(--t-faint); }
-.co-proj-aside { align-self: start; position: static; }
+.co-proj-aside { align-self: start; position: sticky; top: calc(var(--co-navh) + 20px); }
 .co-proj-facts { display: flex; flex-direction: column; gap: 0; margin: 0; border-top: 1px solid var(--t-line-2); }
 .co-proj-facts > div {
   display: flex;
@@ -1263,8 +1259,7 @@
 }
 .co-gauge {
   display: grid;
-  /* 基准（<1200）：2 列；4 列在 min-width:1200 一档里。 */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   border-top: 1px solid var(--t-line-2);
   border-left: 1px solid var(--t-line-2);
@@ -1481,8 +1476,7 @@
   font-size: 0.875rem;
   color: var(--t-muted);
 }
-/* 页脚四列在 <1200 会把「初创版官网」这类标签挤到 150px 以内，收为两列 */
-.co-foot-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.co-foot-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 32px; }
 .co-foot-brand { display: flex; flex-direction: column; gap: 12px; max-width: 36ch; }
 .co-foot-id { display: inline-flex; align-items: center; gap: 8px; }
 .co-foot-mark { display: block; height: 20px; width: auto; opacity: 0.72; }
@@ -1833,18 +1827,16 @@
    840–1080 这段「三列但很挤」的真空带靠 clamp 硬撑。
    列数：分格卡 3 列 ≥1200（版心 1152 下每列约 368）/ 2 列 / 1 列 <600；
    读数与步骤这类四方格 4 列 ≥1200 / 2 列 / 1 列。
-   1199/1200 这对成对值已在 P1 按 5 档等价重述：基准=窄屏（2 列 / 单栏），
-   桌面取值放进 min-width:1200 一档；整数视口下逐档取值不变。
    ============================================================ */
-@media (min-width: 1200px) {
-  .co-proj-body { grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; }
-  .co-proj-aside { position: sticky; top: calc(var(--co-navh) + 20px); }
-  .co-gauge { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .mkt-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .co-cards, .co-cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .co-lib--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .co-lib--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .co-foot-cols { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 32px; }
+@media (max-width: 1199px) {
+  .co-proj-body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .co-proj-aside { position: static; }
+  .co-gauge { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mkt-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .co-cards, .co-cards--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .co-lib--3, .co-lib--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 页脚四列在 1199 以下会把「初创版官网」这类标签挤到 150px 以内，收为两列 */
+  .co-foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 }
 
 /* 中窄屏（<840）：分栏叠成单列，顶栏与 HUD 收拢，独立控件一律撑到 48。
@@ -2598,18 +2590,14 @@ html.is-deck .co-plate .dk-in { translate: 0 -16px; }
   background: var(--t-line);
 }
 /* 索引栏要站在内容外侧，视口不够宽时会压到面板上：窄窗口只留编号，再窄就收起。
-   阈值与 margin=32 的 1280 档位对齐（grid.css），不再单开 1399 一档。
-   P1 等价重述：1279/1280 与 1199/1200 两对成对值改成「基准=窄窗口 + 桌面档」。 */
-.co-deck-index { right: 14px; gap: 8px; }
-.co-deck-t { display: none; }
-html.is-deck .co-deck-hint { display: none !important; }
-@media (min-width: 1200px) {
-  html.is-deck .co-deck-index { display: flex; }
+   阈值与 margin=32 的 1280 档位对齐（grid.css），不再单开 1399 一档 */
+@media (max-width: 1279px) {
+  .co-deck-index { right: 14px; gap: 8px; }
+  .co-deck-t { display: none; }
+  .co-deck-hint { display: none !important; }
 }
-@media (min-width: 1280px) {
-  .co-deck-index { right: 22px; gap: 12px; }
-  .co-deck-t { display: inline; }
-  html.is-deck .co-deck-hint { display: flex !important; }
+@media (max-width: 1199px) {
+  html.is-deck .co-deck-index { display: none; }
 }
 
 /* ============================================================
@@ -3628,9 +3616,8 @@ html.is-deck .co-foot.is-armed .dk-bg .dk-art { background-image: var(--art); }
    ============================================================ */
 .co-cover {
   display: grid;
-  /* 基准（<840）：单栏；双栏取值在 min-width:840 一档里（P1 成对值 839/840 重述）。 */
-  grid-template-columns: 1fr;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: clamp(32px, 4vw, 64px);
   align-items: start;
   padding-top: 4px;
 }
@@ -3647,7 +3634,7 @@ html.is-deck .co-foot.is-armed .dk-bg .dk-art { background-image: var(--art); }
 .co-cover-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.875rem;
+  font-size: clamp(2.5rem, 4.2vw, 3.5rem);
   line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -3674,7 +3661,7 @@ html.is-deck .co-foot.is-armed .dk-bg .dk-art { background-image: var(--art); }
 .co-cover-nums {
   display: flex;
   gap: clamp(24px, 3vw, 48px);
-  margin: 24px 0 0;
+  margin: 32px 0 0;
   padding-top: 16px;
   border-top: 1px solid var(--t-line);
 }
@@ -3719,7 +3706,7 @@ html.is-deck .co-foot.is-armed .dk-bg .dk-art { background-image: var(--art); }
 /* 底部：三项标准横带 */
 .co-cover-std {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
   margin: 32px 0 0;
   padding: 0;
@@ -3730,11 +3717,11 @@ html.is-deck .co-foot.is-armed .dk-bg .dk-art { background-image: var(--art); }
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px 0;
+  padding: 16px 32px 0 0;
   border-top: 1px solid var(--t-line-2);
-  border-bottom: 1px solid var(--t-line);
+  border-right: 1px solid var(--t-line);
 }
-.co-cover-std li:last-child { border-bottom: 0; }
+.co-cover-std li:last-child { border-right: 0; }
 .co-cover-std-k {
   font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--t-signal-ink);
@@ -3742,14 +3729,16 @@ html.is-deck .co-foot.is-armed .dk-bg .dk-art { background-image: var(--art); }
 .co-cover-std-v { font-size: 1.0625rem; font-weight: 600; color: var(--t-ink); }
 .co-cover-std-n { font-size: 0.75rem; line-height: 1.6; color: var(--t-muted); }
 
-@media (min-width: 840px) {
-  .co-cover { grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 64px); }
-  .co-cover-title { font-size: clamp(2.5rem, 4.2vw, 3.5rem); }
-  .co-cover-nums { margin: 32px 0 0; }
-  .co-cover-std { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .co-cover-std li { padding: 16px 32px 0 0; border-bottom: 0; border-right: 1px solid var(--t-line); }
-  .co-cover-std li:last-child { border-right: 0; }
-}/* 铭牌卡底部：最近交付一行，把卡片和真实项目连上，同时补平右栏高度 */
+@media (max-width: 839px) {
+  .co-cover { grid-template-columns: 1fr; gap: 24px; }
+  .co-cover-title { font-size: 1.875rem; }
+  .co-cover-nums { margin-top: 24px; }
+  .co-cover-std { grid-template-columns: 1fr; }
+  .co-cover-std li { border-right: 0; border-bottom: 1px solid var(--t-line); padding: 12px 0; }
+  .co-cover-std li:last-child { border-bottom: 0; }
+}
+
+/* 铭牌卡底部：最近交付一行，把卡片和真实项目连上，同时补平右栏高度 */
 .co-plate-last {
   display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
   margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--t-line);
