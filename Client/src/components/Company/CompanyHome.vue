@@ -471,6 +471,19 @@ function setupEntrance() {
     root.querySelectorAll('.wb-split').forEach(splitChars)
     setDelays(root)
     root.classList.add('wb-mo')
+    // 首屏先放出来：不依赖观察器的第一次回调，也避免「挂载后闪一帧空白」
+    void root.offsetHeight
+    requestAnimationFrame(() => {
+      const vh = window.innerHeight
+      sections.forEach((s) => {
+        const r = s.getBoundingClientRect()
+        if (r.top < vh * 0.9 && r.bottom > 0) s.classList.add('is-in')
+      })
+    })
+    // 无 JS / 观察器漏事件时的兜底：只要一个 is-in 都没有，就把隐藏态摘掉
+    window.setTimeout(() => {
+      if (root && !root.querySelector('.is-in')) root.classList.remove('wb-mo')
+    }, 1400)
     enterIo = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (en.isIntersecting) {

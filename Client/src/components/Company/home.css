@@ -53,6 +53,9 @@ html.is-wb-home {
   scroll-behavior: smooth;
 }
 
+/* 页脚是第 8 个翻页目标：联系屏之后还能继续往下到页脚 */
+html.is-wb-home .co-page .co-foot { scroll-snap-align: start; }
+
 @media (prefers-reduced-motion: reduce) {
   html.is-wb-home { scroll-snap-type: none; scroll-behavior: auto; }
 }
@@ -725,4 +728,52 @@ html.is-wb-home {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ---------- 打印：去掉星点底与吸顶导航，回到黑字白纸 ---------- */
+@media print {
+  html.is-wb-home { scroll-snap-type: none; scroll-behavior: auto; }
+  .co-page .navbar,
+  .co-page .page-wash,
+  .co-page .co-rail,
+  .wb-field,
+  .wb-dots,
+  .wb-hint,
+  .wb-disc { display: none !important; }
+
+  .wb-home {
+    --ink: #111;
+    --muted: #333;
+    --faint: #555;
+    --line: #ccc;
+    --line-2: #999;
+    --accent: #111;
+    margin-top: 0;
+    color: #111;
+    background: #fff;
+  }
+  .wb-home .wb-hero,
+  .wb-home .wb-sec {
+    min-height: 0;
+    padding: 12mm 0;
+    border-top: 1px solid #bbb;
+    break-inside: avoid;
+  }
+  .wb-home .wb-btn {
+    background: #111 !important;
+    color: #fff !important;
+    clip-path: none;
+  }
+  .wb-home .wb-btn-ghost {
+    background: #fff !important;
+    color: #111 !important;
+    border: 1px solid #111 !important;
+  }
+  .wb-mo .wb-ch,
+  .wb-mo :is(.wb-org, .wb-lead, .wb-about-text, .wb-actions, .wb-facts, .wb-note,
+    .wb-services li, .wb-deliver li, .wb-steps li, .wb-ab-facts li, .wb-stats > div, .wb-case, .wb-more) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .co-page .co-foot { position: static; break-before: page; }
 }
