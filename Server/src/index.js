@@ -121,6 +121,19 @@ try {
   if (companyHostname) COMPANY_HOSTS.add(companyHostname);
 } catch (e) { /* COMPANY_URL 不是合法 URL 时只认硬编码的两个域 */ }
 
+// 公司域老链接 /startup（上线第一版发出去过）→ /business/startup。
+// 客户端路由也有同样一跳作兜底，但服务端必须真 301：否则爬虫拿到的是 dist/index.html
+// 里博客模板的 title/canonical（blog 域），等于一条软 404 的错页。
+// 只作用于公司域；博客域、localhost、127.0.0.1 保持原来的 SPA 200 行为。
+app.use((req, res, next) => {
+  if (!COMPANY_HOSTS.has(req.hostname)) return next();
+  const clean = (req.path || '/').replace(/\/+$/, '').toLowerCase() || '/';
+  if (clean !== '/startup') return next();
+  const queryIndex = req.originalUrl.indexOf('?');
+  const qs = queryIndex === -1 ? '' : req.originalUrl.slice(queryIndex);
+  return res.redirect(301, `/business/startup${qs}`);
+});
+
 // 静态路由（对应 router/index.js 里的 path；统一小写、去掉尾斜杠后比较）
 const COMPANY_STATIC_ROUTES = new Set([
   '/', '/blog', '/homepage', '/solutions', '/work', '/stack', '/business',
