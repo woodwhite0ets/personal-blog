@@ -1,8 +1,7 @@
 /* 防主题闪烁（parser-blocking 外部脚本，CSP script-src 'self' 放行）
    ------------------------------------------------------------------
    公司域的公司路由（/、/work、/business、/stack、/contact、/privacy）
-   与博客域的阅读页（/blog、/post、/archive…）是深色；
-   登录、后台、编辑器这类工具页仍是 editorial 浅色纸面。
+   与博客域所有路由（含文章、账户、后台、编辑器、404）是深色。
    这个脚本在 <head> 里同步执行，浏览器还没开始绘制第一帧，
    所以不会出现「先闪一下浅色、再被 Vue 换成深色」。
 
@@ -13,9 +12,9 @@
   var host = (location.hostname || '').toLowerCase();
   var blogHost = host === 'blog.woodwhite.top' || host.indexOf('blog.') === 0;
   var companyDark = /^\/($|work(\/|$)|business(\/|$)|stack$|contact$|privacy$)/.test(path) && !blogHost;
-  var blogLight = /^\/(login|RegisterPage|verify-email|forgot-password|reset-password|editor|admin|user)(\/|$)/.test(path);
-  var blogRoute = /^\/(blog|post(\/|$)|forum|archive|tags|series(\/|$)|now|projects|notes|tools(\/|$)|ai-daily|about|cocktails(\/|$))/.test(path);
-  var blog = !companyDark && !blogLight && (blogHost || blogRoute);
+  var companyHost = host === 'woodwhite.top' || host === 'www.woodwhite.top';
+  var blogRoute = /^\/(blog|post(\/|$)|forum|archive|tags|series(\/|$)|now|projects|notes|tools(\/|$)|ai-daily|about|cocktails(\/|$)|login|RegisterPage|verify-email|forgot-password|reset-password|editor|admin|user)/.test(path);
+  var blog = !companyDark && (blogHost || (companyHost ? blogRoute : true));
   var dark = companyDark || blog;
   var home = path === '/' && !blogHost;
   var root = document.documentElement;

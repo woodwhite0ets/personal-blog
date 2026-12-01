@@ -4,7 +4,8 @@
     <!-- 导航栏 -->
     <header class="navbar">
       <div class="navbar-inner">
-        <router-link to="/blog" class="brand">
+        <router-link to="/blog" class="brand" title="woodwhite 的博客" aria-label="woodwhite 的博客，博客首页">
+          <span class="brand-mark-wrap" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
           <span class="brand-text">woodwhite@blog</span>
           <span class="brand-suffix">管理</span>
         </router-link>
@@ -77,6 +78,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useAuth } from '../../stores/auth.js'
 import SiteFooter from '../common/SiteFooter.vue'
 import UserAvatar from '../common/UserAvatar.vue'
+import PixelMark from '../common/PixelMark.vue'
 
 const { currentUser, logout } = useAuth()
 const showMenu = ref(false)
@@ -100,7 +102,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 .admin-layout {
   min-height: 100dvh; background-color: var(--bg);
   font-family: var(--font-sans);
-  color: var(--text); position: relative; overflow-x: hidden;
+  color: var(--text); position: relative; overflow-x: clip;
 }
 
 .navbar {
@@ -214,6 +216,11 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 .navbar { background-color: var(--bg); border-bottom: 1px solid var(--border); }
 .navbar-inner { max-width: 1120px; margin: 0 auto; padding: 0 28px; height: 74px; display: flex; align-items: center; gap: 24px; }
 .brand-text { font-family: var(--font-hand); font-size: 1.3125rem; color: var(--text-bright); }
+.brand-mark-wrap {
+  display: inline-flex; width: 20px; height: 20px; align-items: center;
+  margin-right: 6px; overflow: hidden;
+}
+.brand-mark-wrap .brand-mark-img { width: 20px; height: 14px; }
 .brand-suffix { font-size: 0.8125rem; color: var(--text-dim); margin-left: 8px; }
 .admin-badge { font-size: 0.8125rem; color: var(--text-dim); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; }
 .nav-link { font-size: 0.9375rem; color: var(--text-secondary); text-decoration: none; }

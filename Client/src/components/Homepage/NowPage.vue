@@ -1,50 +1,52 @@
 <template>
-  <div class="now-page">
-    <div class="page-wash" aria-hidden="true"></div>
+  <div class="blog-page bk-page">
     <SiteNav />
 
-    <main class="now-main">
-      <header class="now-head">
-        <p class="now-kicker">现在</p>
-        <h1 class="now-title">最近在忙什么</h1>
-        <p class="now-lead">
-          这页写「此刻」的状态，不是归档。过期的内容会被替换，历史留在文章和归档里。
-        </p>
-        <p class="now-updated">最后手动更新：{{ handUpdated }}</p>
-      </header>
+    <LogHeader
+      kicker="现在 · NOW"
+      title="最近在忙什么"
+      :sub="`这页写「此刻」的状态，不是归档。过期的内容会被替换，历史留在文章和归档里。最后手动更新：${handUpdated}。`"
+    />
 
-      <section class="now-sec">
-        <h2 class="now-sec-title">在推的事</h2>
-        <ul class="now-list">
+    <main class="bk-wrap nw-main">
+      <section class="nw-sec" aria-labelledby="nw-working">
+        <div class="bk-sec-head">
+          <h2 id="nw-working" class="bk-kicker">在推的事</h2>
+        </div>
+        <ul class="nw-list">
           <li v-for="item in working" :key="item.what">
-            <a v-if="item.to" :href="item.to" class="now-link">{{ item.what }}</a>
-            <span v-else>{{ item.what }}</span>
-            <span class="now-detail">{{ item.detail }}</span>
+            <a v-if="item.to" :href="item.to" class="nw-link">{{ item.what }}</a>
+            <span v-else class="nw-strong">{{ item.what }}</span>
+            <span class="nw-detail">{{ item.detail }}</span>
           </li>
         </ul>
       </section>
 
-      <section class="now-sec">
-        <h2 class="now-sec-title">最近在写</h2>
-        <p v-if="recentLoading" class="now-dim">加载中…</p>
-        <ul v-else-if="recent.length" class="now-list">
+      <section class="nw-sec" aria-labelledby="nw-writing">
+        <div class="bk-sec-head">
+          <h2 id="nw-writing" class="bk-kicker">最近在写</h2>
+        </div>
+        <p v-if="recentLoading" class="nw-dim">加载中…</p>
+        <ul v-else-if="recent.length" class="nw-list">
           <li v-for="p in recent" :key="p.slug">
-            <router-link :to="`/post/${p.slug || p.id}`" class="now-link">{{ p.title }}</router-link>
-            <time class="now-detail">{{ p.date }}</time>
+            <router-link :to="`/post/${p.slug || p.id}`" class="nw-link">{{ p.title }}</router-link>
+            <time class="nw-detail">{{ p.date }}</time>
           </li>
         </ul>
-        <p v-else class="now-dim">最近没有新文章。</p>
+        <p v-else class="nw-dim">最近没有新文章。</p>
       </section>
 
-      <section class="now-sec">
-        <h2 class="now-sec-title">机器上的状态</h2>
-        <dl class="now-stats">
+      <section class="nw-sec" aria-labelledby="nw-machine">
+        <div class="bk-sec-head">
+          <h2 id="nw-machine" class="bk-kicker">机器上的状态</h2>
+        </div>
+        <dl class="nw-stats">
           <div>
             <dt>AI 项目榜</dt>
             <dd>
               <template v-if="aiDate">最新一期 {{ aiDate }}</template>
               <template v-else>还没拉到</template>
-              <router-link to="/ai-daily" class="now-inline-link">看榜单</router-link>
+              <router-link to="/ai-daily" class="nw-inline-link">看榜单</router-link>
             </dd>
           </div>
           <div>
@@ -52,7 +54,7 @@
             <dd>
               <template v-if="notesTotal">{{ notesTotal }} 条结论</template>
               <template v-else>—</template>
-              <router-link to="/notes" class="now-inline-link">看索引</router-link>
+              <router-link to="/notes" class="nw-inline-link">看索引</router-link>
             </dd>
           </div>
           <div>
@@ -66,9 +68,11 @@
         </dl>
       </section>
 
-      <section class="now-sec">
-        <h2 class="now-sec-title">这页的规则</h2>
-        <p class="now-note">
+      <section class="nw-sec" aria-labelledby="nw-rules">
+        <div class="bk-sec-head">
+          <h2 id="nw-rules" class="bk-kicker">这页的规则</h2>
+        </div>
+        <p class="nw-note">
           只写正在做、能验证的事。做完了就从这页删掉，换成结果放到项目页或文章里。
         </p>
       </section>
@@ -82,6 +86,7 @@
 import { onMounted, ref } from 'vue'
 import SiteNav from '../common/SiteNav.vue'
 import SiteFooter from '../common/SiteFooter.vue'
+import LogHeader from '../common/LogHeader.vue'
 import { SITE } from '../../data/routeMeta.js'
 
 // 手写部分：这一页的「现在」由人工维护
@@ -129,47 +134,92 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.now-page { min-height: 100dvh; background-color: var(--bg); color: var(--text); }
-.now-main { max-width: var(--page-w); margin: 0 auto; padding: 64px var(--page-pad) 104px; }
+.nw-main { padding-top: 34px; padding-bottom: 76px; }
+.nw-sec { padding: 30px 0; border-bottom: 1px solid var(--line); }
+.nw-sec:first-child { padding-top: 8px; }
+.nw-sec:last-child { border-bottom: 0; }
 
-.now-head { padding-bottom: 22px; }
-.now-kicker { margin: 0 0 8px; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: .08em; color: var(--text-faint); }
-.now-title {
+.nw-list {
+  list-style: none;
   margin: 0;
-  letter-spacing: -0.025em; color: var(--text-bright); text-wrap: balance;
+  padding: 0;
+  border-top: 1px solid var(--line);
 }
-.now-lead { margin: 12px 0 0; font-size: 0.875rem; line-height: 1.75; color: var(--text-secondary); max-width: 64ch; }
-.now-updated { margin: 10px 0 0; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: .04em; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.nw-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+.nw-link {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.nw-link:hover { color: var(--signal-hover); border-color: var(--signal-hover); }
+.nw-link:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+.nw-strong { color: var(--ink); }
+.nw-detail {
+  margin-left: auto;
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
 
-.now-sec { margin-top: 30px; }
-.now-sec-title {
-  margin: 0 0 6px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600;
-  letter-spacing: .1em; color: var(--text-secondary); padding-bottom: 10px;
+.nw-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
 }
-.now-list { list-style: none; margin: 0; padding: 0; }
-.now-list li {
-  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
-  padding: 11px 2px; font-size: 0.9375rem; color: var(--text);
-  border-bottom: 1px solid var(--border);
+.nw-stats > div {
+  padding: 16px 18px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
-.now-link { color: var(--text-bright); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
-.now-link:hover { color: var(--text-bright); border-color: var(--text-bright); }
-.now-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-.now-detail { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.nw-stats dt {
+  font-family: var(--bk-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+}
+.nw-stats dd {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+.nw-inline-link {
+  display: inline-block;
+  margin-left: 10px;
+  font-family: var(--bk-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--signal);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.nw-inline-link:hover { color: var(--signal-hover); border-color: var(--signal-hover); }
 
-.now-stats { margin: 0; display: grid; gap: 10px; }
-.now-stats > div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: baseline; }
-.now-stats dt { font-size: 0.8125rem; color: var(--text-dim); }
-.now-stats dd { margin: 0; font-size: 0.875rem; color: var(--text-secondary); }
-.now-inline-link {
-  margin-left: 10px; font-size: 0.75rem; color: var(--accent);
-  text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+.nw-dim { margin: 0; font-size: 0.8125rem; color: var(--faint); }
+.nw-note {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 0.875rem;
+  line-height: 1.85;
+  color: var(--text-secondary);
 }
-.now-dim { font-size: 0.8125rem; color: var(--text-dim); }
-.now-note { margin: 0; font-size: 0.8125rem; line-height: 1.75; color: var(--text-secondary); max-width: 68ch; }
 
 @media (max-width: 720px) {
-  .now-main { padding: 40px 20px 72px; }
-  .now-stats > div { grid-template-columns: 80px 1fr; }
+  .nw-main { padding-top: 22px; padding-bottom: 56px; }
+  .nw-stats { grid-template-columns: minmax(0, 1fr); }
+  .nw-detail { margin-left: 0; }
 }
 </style>

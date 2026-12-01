@@ -1,12 +1,15 @@
 <template>
   <header class="navbar navbar--site" :class="isCompany ? 'navbar--company' : 'navbar--blog'">
     <div class="navbar-inner">
-      <router-link v-if="isCompany" to="/" class="brand" title="回到木白 · 公司主页" aria-label="木白，公司主页">
+      <router-link v-if="isCompany" to="/" class="brand" title="回到 woodwhite · 公司主页" aria-label="woodwhite，公司主页">
         <img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" aria-hidden="true" />
         <span class="brand-text">woodwhite</span>
       </router-link>
-      <!-- 博客顶栏：woodwhite wordmark + 等宽小字「日志」，不挂图标 -->
+      <!-- 博客顶栏：像素标识 + woodwhite wordmark + 等宽小字「日志」 -->
       <router-link v-else to="/blog" class="brand brand--log" title="woodwhite 的博客" aria-label="woodwhite 的博客，博客首页">
+        <span class="brand-mark-wrap" aria-hidden="true">
+          <PixelMark class="brand-mark-img" />
+        </span>
         <span class="brand-cn">woodwhite</span>
         <span class="brand-log">日志</span>
       </router-link>
@@ -60,6 +63,7 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import UserAvatar from './UserAvatar.vue'
+import PixelMark from './PixelMark.vue'
 import { useAuth } from '../../stores/auth.js'
 
 const props = defineProps({
@@ -158,7 +162,27 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 .navbar--blog .navbar-inner { height: 56px; gap: 32px; max-width: 1120px; padding: 0 32px; }
-.brand--log { align-items: center; gap: 0; }
+.brand--log { align-items: center; gap: 8px; }
+.brand--log .brand-mark-wrap {
+  position: relative;
+  display: inline-flex;
+  align-self: center;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  overflow: hidden;
+  transform: translateY(1px);
+}
+.brand-mark-img {
+  display: block;
+  width: 20px;
+  height: 14px;
+}
+.brand--log:hover .brand-mark-img,
+.brand--log:focus-visible .brand-mark-img {
+  filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.75));
+  transform: none;
+}
 .brand-cn {
   font-family: var(--font-display);
   font-weight: 600;

@@ -116,6 +116,15 @@ html.blog-dark :focus-visible { outline: 2px solid var(--accent); outline-offset
 html.blog-dark .page-wash,
 html.blog-dark .edge-label { display: none; }
 
+/* 全局星场之上：这些旧页面根节点的实色底要透出星场，内容/卡片自己保底 */
+html.blog-dark :is(
+  .post-detail-page,
+  .login-page, .register-page, .verify-page, .forgot-page, .reset-page,
+  .editor-page, .admin-layout, .user-page, .nf-page
+) {
+  background-color: transparent !important;
+}
+
 /* 旧页面的 .btn 先兜住，避免这一批还没重排的页面出现浅色块；
    重排过的页面用 .bk-btn / .bk-link。 */
 html.blog-dark .btn {
@@ -132,14 +141,14 @@ html.blog-dark .btn:hover:not(:disabled) {
   color: var(--text-bright);
 }
 html.blog-dark .btn-primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--ground);
+  background: color-mix(in srgb, var(--signal) 14%, transparent);
+  border-color: color-mix(in srgb, var(--signal) 62%, transparent);
+  color: var(--ink);
 }
 html.blog-dark .btn-primary:hover:not(:disabled) {
-  background: #fff;
-  border-color: #fff;
-  color: var(--ground);
+  background: color-mix(in srgb, var(--signal) 22%, transparent);
+  border-color: var(--signal-hover);
+  color: #fff;
 }
 html.blog-dark input,
 html.blog-dark textarea,
@@ -155,11 +164,14 @@ html.blog-dark select {
 .bk-page {
   position: relative;
   min-height: 100dvh;
-  background: var(--ground);
+  background: transparent;
   color: var(--text);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  /* clip 不生成滚动容器；hidden 会把另一轴算成 auto，长页滚轮被内层吃掉 */
+  overflow-x: clip;
 }
+/* 博客非首页：全局固定星场在 #app 的 z0，页面主体整体抬到它上面 */
+html.blog-dark #main-content { position: relative; z-index: 1; }
 /* 星场 canvas 是 position:fixed + z-index:0；普通流内容会被它（不透明底）盖住，
    所以页面主体必须自成一个更高的层。页脚/顶栏组件本身已带 z-index。 */
 .bk-page > main { position: relative; z-index: 1; }
@@ -653,6 +665,168 @@ html.blog-dark .footer { border-top-color: var(--line); }
 html[data-motion="off"] .bk-rise { animation: none; opacity: 1; transform: none; }
 html[data-motion="off"] .bk-skeleton i { animation: none; }
 html[data-motion="off"] .bk-row::before { transition: none; }
+
+/* ============================================================
+   博客品牌标记：灰阶小标记 + 一次性扫光
+   ------------------------------------------------------------
+   只有顶栏博客分支与无导航的账户页用它；标记是装饰，
+   链接的可读名称仍由 aria-label / 文本提供。
+   ============================================================ */
+.brand-mark-img {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.45));
+  animation: brandMarkIn 600ms ease-out 60ms backwards;
+}
+.brand-mark-wrap::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  opacity: 0;
+  transform: translateX(-2px);
+  animation: brandMarkSweep 680ms ease-out 220ms 1 both;
+  pointer-events: none;
+}
+@keyframes brandMarkIn {
+  from { opacity: 0.3; filter: none; }
+  to { opacity: 1; filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.45)); }
+}
+@keyframes brandMarkSweep {
+  0% { opacity: 0; transform: translateX(-2px); }
+  18% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateX(22px); }
+}
+.brand--log:hover .brand-mark-img,
+.brand--log:focus-visible .brand-mark-img,
+.auth-brand:hover .brand-mark-img,
+.auth-brand:focus-visible .brand-mark-img {
+  filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.75));
+  transform: none;
+}
+
+/* 无导航账户页：品牌行与顶栏同一套标记/字距 */
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 22px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.auth-brand .brand-mark-wrap {
+  position: relative;
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  overflow: hidden;
+  transform: translateY(1px);
+}
+.auth-brand .brand-mark-img {
+  display: block;
+  width: 20px;
+  height: 14px;
+}
+.auth-brand-text {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.auth-brand-sub {
+  font-family: var(--bk-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--faint);
+}
+.auth-brand:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark-img {
+    animation: none;
+    opacity: 1;
+    filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.45));
+  }
+  .brand-mark-wrap::after { animation: none; opacity: 0; }
+}
+html[data-motion="off"] .brand-mark-img {
+  animation: none !important;
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.45));
+}
+html[data-motion="off"] .brand-mark-wrap::after { animation: none !important; opacity: 0 !important; }
+@media print {
+  .brand-mark-img { animation: none; opacity: 1; filter: none; }
+  .brand-mark-wrap::after { display: none; }
+}
+
+/* ============================================================
+   首页活页屏内容进出场
+   ------------------------------------------------------------
+   与公司首页同一套：进入阈值 [0.12, 0.5]，加 .is-in 放内容；
+   离开 280ms 后摘掉。子元素 opacity 0→1、translateY(14px)→0，
+   stagger 60ms、460ms。首屏 #top 不参与；无 JS/IO、减动效、
+   ?motion=off、打印直接显示终态。
+   ============================================================ */
+.bk-home.is-motion-ready .bk-screen:not(#top) .bk-screen-no,
+.bk-home.is-motion-ready .bk-screen:not(#top) > .bk-wrap > *,
+.bk-home.is-motion-ready .bk-screen:not(#top) .bk-duo > *,
+.bk-home.is-motion-ready .bk-screen:not(#top) > .footer {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.bk-home.is-motion-ready .bk-screen:not(#top) .bk-screen-no { --dk-i: 0; }
+.bk-home.is-motion-ready .bk-screen:not(#top) > .bk-wrap > *:nth-child(1) { --dk-i: 0; }
+.bk-home.is-motion-ready .bk-screen:not(#top) > .bk-wrap > *:nth-child(2) { --dk-i: 1; }
+.bk-home.is-motion-ready .bk-screen:not(#top) > .bk-wrap > *:nth-child(3) { --dk-i: 2; }
+.bk-home.is-motion-ready .bk-screen:not(#top) > .bk-wrap > *:nth-child(4) { --dk-i: 3; }
+.bk-home.is-motion-ready .bk-screen:not(#top) .bk-duo > *:nth-child(1) { --dk-i: 0; }
+.bk-home.is-motion-ready .bk-screen:not(#top) .bk-duo > *:nth-child(2) { --dk-i: 1; }
+.bk-home.is-motion-ready .bk-screen:not(#top) > .footer { --dk-i: 2; }
+
+.bk-home.is-motion-ready .bk-screen:not(#top).is-in .bk-screen-no,
+.bk-home.is-motion-ready .bk-screen:not(#top).is-in > .bk-wrap > *,
+.bk-home.is-motion-ready .bk-screen:not(#top).is-in .bk-duo > *,
+.bk-home.is-motion-ready .bk-screen:not(#top).is-in > .footer {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 460ms cubic-bezier(0.22, 0.61, 0.36, 1) calc(var(--dk-i, 0) * 60ms),
+    transform 460ms cubic-bezier(0.22, 0.61, 0.36, 1) calc(var(--dk-i, 0) * 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="on"]) .bk-home.is-motion-ready .bk-screen:not(#top) .bk-screen-no,
+  html:not([data-motion="on"]) .bk-home.is-motion-ready .bk-screen:not(#top) > .bk-wrap > *,
+  html:not([data-motion="on"]) .bk-home.is-motion-ready .bk-screen:not(#top) .bk-duo > *,
+  html:not([data-motion="on"]) .bk-home.is-motion-ready .bk-screen:not(#top) > .footer {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+html[data-motion="off"] .bk-home.is-motion-ready .bk-screen:not(#top) .bk-screen-no,
+html[data-motion="off"] .bk-home.is-motion-ready .bk-screen:not(#top) > .bk-wrap > *,
+html[data-motion="off"] .bk-home.is-motion-ready .bk-screen:not(#top) .bk-duo > *,
+html[data-motion="off"] .bk-home.is-motion-ready .bk-screen:not(#top) > .footer {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+@media print {
+  .bk-home.is-motion-ready .bk-screen:not(#top) .bk-screen-no,
+  .bk-home.is-motion-ready .bk-screen:not(#top) > .bk-wrap > *,
+  .bk-home.is-motion-ready .bk-screen:not(#top) .bk-duo > *,
+  .bk-home.is-motion-ready .bk-screen:not(#top) > .footer {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
 
 /* ============================================================
    博客首页八屏活页（Homepage.vue 量屏通过后才加类）

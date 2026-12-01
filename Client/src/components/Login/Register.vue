@@ -6,6 +6,11 @@ Registerview · VUE
  
     <div class="register-card">
       <div class="card-body">
+        <router-link class="auth-brand" to="/blog" aria-label="woodwhite 的博客，博客首页">
+          <span class="brand-mark-wrap" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
+          <span class="auth-brand-text">woodwhite</span>
+          <span class="auth-brand-sub">的博客</span>
+        </router-link>
         <!-- 步骤指示器 -->
         <div class="steps">
           <div class="step" :class="{ active: step === 1, done: step > 1 }">
@@ -214,6 +219,7 @@ Registerview · VUE
 import { reactive, ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '../../stores/auth.js'
+import PixelMark from '../common/PixelMark.vue'
 
 const router = useRouter()
 const { login: authLogin } = useAuth()

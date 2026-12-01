@@ -16,7 +16,7 @@ import { onMounted, onUnmounted } from 'vue'
 import { reducedMotion } from '../utils/motion.js'
 
 const LEVELS = 10
-const RAMP = ['#0d0f11', '#111518', '#171d21', '#1f262b', '#283137',
+export const RAMP = ['#0d0f11', '#111518', '#171d21', '#1f262b', '#283137',
   '#344047', '#45535b', '#5c6d76', '#7c8f98', '#a9bcc3']
 const COLORS = RAMP.map((h) => [
   parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16),
@@ -39,7 +39,7 @@ const BAND = 420
 // 企业像素标（60×42），与静态稿同一份位图
 const MARK_W = 60
 const MARK_H = 42
-const MARK = [
+export const PIXEL_MARK = [
   '111111111000000000000000011111111110000000000000000011111111',
   '011111111000000000000000023333333310000000000000000111111110',
   '001111111100000000000000133333333211000000000000001111111110',
@@ -86,6 +86,7 @@ const MARK = [
 const MARK_T_HERO = [0, 0.5, 0.68, 0.84]
 const MARK_T_SEC = [0, 0.5, 0.6, 0.72]
 const MARK_T_SEC_N = [0, 0.6, 0.7, 0.82]
+export const PIXEL_MARK_SIZE = { w: MARK_W, h: MARK_H }
 
 const PATS = { halo: 0, stripes: 1, dots: 2, steps: 3, rings: 4, hatch: 5, none: 6 }
 
@@ -103,6 +104,9 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
   // 博客的星场只给页头：区段以下一律画地面色，不跟着视口继续铺。
   // 公司站默认 false（整页都有底纹，子页的合成区段覆盖全页）。
   const bounded = options.bounded === true
+  // 全局背景层：根节点取 document 内的容器，页头圆盘取当前页的 .bk-head-disc
+  const getRoot = () => (typeof options.getRoot === 'function' ? options.getRoot() : rootRef?.value)
+  const getDisc = () => (typeof options.getDisc === 'function' ? options.getDisc() : discRef?.value)
   let canvas, ctx, grid, gctx
   let W = 0, H = 0, cols = 0, rows = 0, dpr = 1, cell = 6, gap = 1
   let img, img32
@@ -180,7 +184,8 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
 
     const sy = window.scrollY
     SECT = []
-    rootRef.value?.querySelectorAll('[data-pattern]').forEach((el) => {
+    const root = getRoot()
+    root?.querySelectorAll('[data-pattern]').forEach((el) => {
       const r = el.getBoundingClientRect()
       const body = el.querySelector('.wb-body') || el
       const br = body.getBoundingClientRect()
@@ -201,8 +206,8 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
     // 长页模式（/work /business /stack /contact /privacy 与 /work/:slug）：
     // 没有 [data-pattern] 时合成一个覆盖整页的 section，pattern=none。
     // 同一份绘制逻辑、同一套参数，只是没有企业像素标与首屏圆盘。
-    if (!SECT.length && rootRef.value) {
-      const r = rootRef.value.getBoundingClientRect()
+    if (!SECT.length && root) {
+      const r = root.getBoundingClientRect()
       SECT.push({
         top: r.top + sy,
         bot: r.bottom + sy,
@@ -215,8 +220,9 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
       })
     }
 
-    if (discRef && discRef.value) {
-      const d = discRef.value.getBoundingClientRect()
+    const disc = getDisc()
+    if (disc) {
+      const d = disc.getBoundingClientRect()
       discX = d.left + d.width / 2
       discY = d.top + d.height / 2 + sy
       discR = Math.max(40, Math.min(d.width, d.height) / 2)
@@ -267,7 +273,7 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
       const fx = Math.min(x - ox, ox + ew - x)
       const fy = Math.min(y - oy, oy + eh - y)
       if (fx <= 0 || fy <= 0) return
-      const lv = MARK[(((y - oy) / cell) | 0) * STEP]
+      const lv = PIXEL_MARK[(((y - oy) / cell) | 0) * STEP]
         .charCodeAt((((x - ox) / cell) | 0) * STEP) - 48
       if (!lv) return
       emM = 1
@@ -288,7 +294,7 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
     const fx = Math.min(x - ox, ox + ew - x)
     const fy = Math.min(y - oy, oy + eh - y)
     if (fx <= 0 || fy <= 0) return
-    const lv = MARK[(((y - oy) / B) | 0) * hs]
+    const lv = PIXEL_MARK[(((y - oy) / B) | 0) * hs]
       .charCodeAt((((x - ox) / B) | 0) * hs) - 48
     if (!lv) return
     emM = 1

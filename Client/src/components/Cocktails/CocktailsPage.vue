@@ -1,141 +1,137 @@
 <template>
-  <div class="ct-page">
-    <div class="page-wash" aria-hidden="true"></div>
+  <div class="blog-page bk-page">
     <SiteNav />
 
     <!-- 单杯 -->
-    <main v-if="current" class="ct-main ct-main--detail">
-      <router-link class="ct-back" to="/cocktails">← 全部配方</router-link>
+    <template v-if="current">
+      <LogHeader
+        :kicker="`${current.base} · ${current.method}`"
+        :title="current.nameZh || current.name"
+        :sub="current.nameZh ? current.name : ''"
+      />
+      <main class="bk-wrap ct-main ct-main--detail">
+        <router-link class="ct-back" to="/cocktails">← 全部配方</router-link>
 
-      <header class="ct-head">
-        <p class="ct-kicker">{{ current.base }} · {{ current.method }}</p>
-        <h1 class="ct-title">{{ current.nameZh || current.name }}</h1>
-        <p v-if="current.nameZh" class="ct-alias">{{ current.name }}</p>
         <dl class="ct-facts">
           <div><dt>杯型</dt><dd>{{ current.glass || '—' }}</dd></div>
           <div><dt>做法</dt><dd>{{ current.method }}</dd></div>
           <div><dt>酒精度</dt><dd>{{ current.alcoholic }}</dd></div>
           <div v-if="current.since"><dt>记录自</dt><dd>{{ current.since }}</dd></div>
         </dl>
-      </header>
 
-      <div class="ct-cols">
-      <section class="ct-sec">
-        <h2 class="ct-h2">材料</h2>
-        <ul class="ct-ingredients">
-          <li v-for="(ing, i) in current.ingredients" :key="i">
-            <span class="ct-ing-name">{{ ing[0] }}</span>
-            <span class="ct-ing-amount">{{ ing[1] || '适量' }}</span>
-          </li>
-        </ul>
-      </section>
+        <div class="ct-cols">
+        <section class="ct-sec">
+          <h2 class="ct-h2">材料</h2>
+          <ul class="ct-ingredients">
+            <li v-for="(ing, i) in current.ingredients" :key="i">
+              <span class="ct-ing-name">{{ ing[0] }}</span>
+              <span class="ct-ing-amount">{{ ing[1] || '适量' }}</span>
+            </li>
+          </ul>
+        </section>
 
-      <section class="ct-sec">
-        <h2 class="ct-h2">做法</h2>
-        <ol class="ct-steps">
-          <li v-for="(s, i) in current.steps" :key="i">{{ s }}</li>
-        </ol>
-      </section>
+        <section class="ct-sec">
+          <h2 class="ct-h2">做法</h2>
+          <ol class="ct-steps">
+            <li v-for="(s, i) in current.steps" :key="i">{{ s }}</li>
+          </ol>
+        </section>
 
-      </div>
+        </div>
 
-      <section v-if="current.notes" class="ct-sec">
-        <h2 class="ct-h2">备注</h2>
-        <p class="ct-notes">{{ current.notes }}</p>
-      </section>
+        <section v-if="current.notes" class="ct-sec">
+          <h2 class="ct-h2">备注</h2>
+          <p class="ct-notes">{{ current.notes }}</p>
+        </section>
 
-      <p v-if="current.tags && current.tags.length" class="ct-tags">
-        <span v-for="t in current.tags" :key="t" class="ct-tag">{{ t }}</span>
-      </p>
+        <p v-if="current.tags && current.tags.length" class="ct-tags">
+          <span v-for="t in current.tags" :key="t" class="ct-tag">{{ t }}</span>
+        </p>
 
-      <nav v-if="next" class="ct-next" aria-label="下一杯">
-        <span class="ct-next-k">下一杯</span>
-        <router-link :to="`/cocktails/${next.slug}`" class="ct-next-link">{{ next.nameZh || next.name }} <span aria-hidden="true">→</span></router-link>
-      </nav>
-    </main>
+        <nav v-if="next" class="ct-next" aria-label="下一杯">
+          <span class="ct-next-k">下一杯</span>
+          <router-link :to="`/cocktails/${next.slug}`" class="ct-next-link">{{ next.nameZh || next.name }} <span aria-hidden="true">→</span></router-link>
+        </nav>
+      </main>
+    </template>
 
     <!-- 索引 -->
-    <main v-else class="ct-main">
-      <header class="ct-head">
-        <p class="ct-kicker">配方库</p>
-        <h1 class="ct-title">调酒</h1>
-        <p class="ct-lead">
-          收录 {{ total }} 杯：材料、用量、做法、杯型。<span v-if="curatedCount">其中 {{ curatedCount }} 杯是自己做过的，写了备注；</span>
-          其余来自公开配方库，做法为官方中文译文。
-        </p>
-      </header>
+    <template v-else>
+      <LogHeader kicker="配方库 · COCKTAILS" title="调酒" :sub="listLead" />
 
-      <div class="ct-toolbar">
-        <label class="ct-search">
-          <span class="sr-only">搜索配方</span>
-          <input v-model="q" type="search" placeholder="搜配方或材料，比如 negroni / 金酒 / 青柠" autocomplete="off" />
-        </label>
-        <div class="ct-filters" role="group" aria-label="筛选">
-          <button
-            v-for="b in ['全部', ...bases]" :key="b" type="button"
-            class="ct-filter" :class="{ active: base === (b === '全部' ? '' : b) }"
-            :aria-pressed="base === (b === '全部' ? '' : b)"
-            @click="base = b === '全部' ? '' : b"
-          >{{ b }}</button>
+      <main class="bk-wrap ct-main">
+        <div class="ct-toolbar">
+          <label class="ct-search">
+            <span class="sr-only">搜索配方</span>
+            <input v-model="q" type="search" placeholder="搜配方或材料，比如 negroni / 金酒 / 青柠" autocomplete="off" />
+          </label>
+          <div class="ct-filters" role="group" aria-label="筛选">
+            <button
+              v-for="b in ['全部', ...bases]" :key="b" type="button"
+              class="ct-filter" :class="{ active: base === (b === '全部' ? '' : b) }"
+              :aria-pressed="base === (b === '全部' ? '' : b)"
+              @click="base = b === '全部' ? '' : b"
+            >{{ b }}</button>
+          </div>
         </div>
-      </div>
 
-      <div v-if="!loading && !failed" class="ct-dist" role="group" aria-label="按基酒分布">
-        <button
-          v-for="row in distribution" :key="row.base" type="button"
-          class="ct-dist-row" :class="{ active: base === row.base }"
-          :aria-pressed="base === row.base"
-          @click="base = base === row.base ? '' : row.base"
-        >
-          <span class="ct-dist-name">{{ row.base }}</span>
-          <span class="ct-dist-track"><span class="ct-dist-fill" :style="{ width: row.pct + '%' }" /></span>
-          <span class="ct-dist-num">{{ row.count }}</span>
-        </button>
-      </div>
+        <div v-if="!loading && !failed" class="ct-dist" role="group" aria-label="按基酒分布">
+          <button
+            v-for="row in distribution" :key="row.base" type="button"
+            class="ct-dist-row" :class="{ active: base === row.base }"
+            :aria-pressed="base === row.base"
+            @click="base = base === row.base ? '' : row.base"
+          >
+            <span class="ct-dist-name">{{ row.base }}</span>
+            <span class="ct-dist-track"><span class="ct-dist-fill" :style="{ width: row.pct + '%' }" /></span>
+            <span class="ct-dist-num">{{ row.count }}</span>
+          </button>
+        </div>
 
-      <p class="ct-count">
-        <template v-if="loading">正在加载配方</template>
-        <template v-else-if="failed">配方数据没加载出来</template>
-        <template v-else>{{ filtered.length }} 条<template v-if="filtered.length !== total"> / 共 {{ total }} 条</template></template>
-      </p>
+        <p class="ct-count">
+          <template v-if="loading">正在加载配方</template>
+          <template v-else-if="failed">配方数据没加载出来</template>
+          <template v-else>{{ filtered.length }} 条<template v-if="filtered.length !== total"> / 共 {{ total }} 条</template></template>
+        </p>
 
-      <div v-if="failed" class="ct-fail">
-        <p class="ct-fail-text">列表文件没有取到，可能是网络中断或缓存损坏。</p>
-        <button type="button" class="ct-more-btn" @click="loadCatalog">重试</button>
-      </div>
+        <div v-if="failed" class="ct-fail">
+          <p class="ct-fail-text">列表文件没有取到，可能是网络中断或缓存损坏。</p>
+          <button type="button" class="ct-more-btn" @click="loadCatalog">重试</button>
+        </div>
 
-      <ul v-else-if="loading" class="ct-list" aria-hidden="true">
-        <li v-for="n in 6" :key="n" class="ct-skel-row"><span class="ct-skel-line" /></li>
-      </ul>
-      <ul v-else class="ct-list">
-        <li v-for="c in paged" :key="c.slug">
-          <router-link :to="`/cocktails/${c.slug}`" class="ct-item">
-            <span class="ct-item-head">
-              <span class="ct-item-name">{{ c.nameZh || c.name }}</span>
-              <span v-if="c.nameZh" class="ct-item-alias">{{ c.name }}</span>
-              <span class="ct-item-base">{{ c.base }}</span>
-              <span v-if="c.curated" class="ct-item-pin">做过</span>
-            </span>
-            <span class="ct-item-meta">
-              <span>{{ c.method }}</span>
-              <span v-if="c.glass">{{ c.glass }}</span>
-              <span class="ct-item-tags">{{ (c.tags || []).slice(0, 3).join(' · ') }}</span>
-            </span>
-          </router-link>
-        </li>
-      </ul>
+        <ul v-else-if="loading" class="ct-list" aria-hidden="true">
+          <li v-for="n in 6" :key="n" class="ct-skel-row"><span class="ct-skel-line" /></li>
+        </ul>
+        <ul v-else class="ct-list">
+          <li v-for="c in paged" :key="c.slug">
+            <router-link :to="`/cocktails/${c.slug}`" class="ct-item">
+              <span class="ct-item-head">
+                <span class="ct-item-name">{{ c.nameZh || c.name }}</span>
+                <span v-if="c.nameZh" class="ct-item-alias">{{ c.name }}</span>
+                <span class="ct-item-base">{{ c.base }}</span>
+                <span v-if="c.curated" class="ct-item-pin">做过</span>
+              </span>
+              <span class="ct-item-meta">
+                <span>{{ c.method }}</span>
+                <span v-if="c.glass">{{ c.glass }}</span>
+                <span class="ct-item-tags">{{ (c.tags || []).slice(0, 3).join(' · ') }}</span>
+              </span>
+            </router-link>
+          </li>
+        </ul>
 
-      <div v-if="!loading && !failed && paged.length < filtered.length" class="ct-more">
-        <button type="button" class="ct-more-btn" @click="shown += PAGE">再加载 {{ Math.min(PAGE, filtered.length - paged.length) }} 条</button>
-      </div>
+        <div v-if="!loading && !failed && paged.length < filtered.length" class="ct-more">
+          <button type="button" class="ct-more-btn" @click="shown += PAGE">再加载 {{ Math.min(PAGE, filtered.length - paged.length) }} 条</button>
+        </div>
 
-      <p v-if="!loading && !failed && !filtered.length" class="ct-note">没有匹配的配方，换个词试试。</p>
+        <p v-if="!loading && !failed && !filtered.length" class="ct-note">没有匹配的配方，换个词试试。</p>
 
-      <p v-if="!loading" class="ct-note">
-        配方数据来自 <a href="https://www.thecocktaildb.com" target="_blank" rel="noopener noreferrer">TheCocktailDB</a>，中文做法为官方译文；
-        标「做过」的是我自己校订过比例与备注的。
-      </p>
-    </main>
+        <p v-if="!loading" class="ct-note">
+          配方数据来自 <a href="https://www.thecocktaildb.com" target="_blank" rel="noopener noreferrer">TheCocktailDB</a>，中文做法为官方译文；
+          标「做过」的是我自己校订过比例与备注的。
+        </p>
+      </main>
+    </template>
 
     <SiteFooter />
   </div>
@@ -146,6 +142,7 @@ import { computed, onMounted, ref, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import SiteNav from '../common/SiteNav.vue'
 import SiteFooter from '../common/SiteFooter.vue'
+import LogHeader from '../common/LogHeader.vue'
 import { cocktails as curated } from '../../data/cocktails.js'
 import { SITE } from '../../data/routeMeta.js'
 import { applyPageMeta } from '../../utils/seo.js'
@@ -201,6 +198,10 @@ const all = computed(() => {
 const bases = computed(() => [...new Set(all.value.map((c) => c.base))].filter(Boolean))
 const total = computed(() => all.value.length)
 const curatedCount = computed(() => curated.length)
+const listLead = computed(() => {
+  const mine = curatedCount.value ? `其中 ${curatedCount.value} 杯是自己做过的，写了备注；` : ''
+  return `收录 ${total.value} 杯：材料、用量、做法、杯型。${mine}其余来自公开配方库，做法为官方中文译文。`
+})
 
 // 按基酒统计，给索引页做一条横向分布图（点击即筛选）
 const distribution = computed(() => {
@@ -274,7 +275,7 @@ watchEffect(() => {
 .ct-search input {
   width: 100%; height: 40px; padding: 0 12px; font: inherit; font-size: 0.9375rem;
   color: var(--text); background: var(--bg-elevated);
-  border: 1px solid var(--border); border-radius: 12px;
+  border: 1px solid var(--border); border-radius: 0;
   transition: border-color var(--dur-hover) var(--ease-out);
 }
 .ct-search input::placeholder { color: var(--text-faint); }
@@ -284,11 +285,15 @@ watchEffect(() => {
 .ct-filter {
   height: 34px; padding: 0 12px; font: inherit; font-size: 0.8125rem;
   color: var(--text-secondary); background: none; border: 1px solid var(--border);
-  border-radius: 8px; cursor: pointer;
+  border-radius: 0; cursor: pointer;
   transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out);
 }
 .ct-filter:hover { color: var(--text-bright); border-color: var(--border-strong); }
-.ct-filter.active { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.ct-filter.active {
+  color: var(--signal);
+  background: color-mix(in srgb, var(--signal) 12%, transparent);
+  border-color: color-mix(in srgb, var(--signal) 55%, transparent);
+}
 .ct-filter:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .ct-count { margin: 16px 0 0; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--text-faint); }
@@ -297,27 +302,27 @@ watchEffect(() => {
 .ct-dist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 28px; margin: 20px 0 0; max-width: 660px; }
 .ct-dist-row {
   display: grid; grid-template-columns: 64px 1fr 40px; align-items: center; gap: 12px;
-  padding: 4px 6px; margin: 0 -6px; background: none; border: 0; border-radius: 8px;
+  padding: 4px 6px; margin: 0 -6px; background: none; border: 0; border-radius: 0;
   font: inherit; text-align: left; cursor: pointer; color: var(--text-secondary);
   transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
 }
 .ct-dist-row:hover { background: var(--surface-2); color: var(--text-bright); }
 .ct-dist-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ct-dist-name { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: .02em; }
-.ct-dist-track { height: 4px; border-radius: 4px; background: var(--border); overflow: hidden; }
-.ct-dist-fill { display: block; height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--text) 26%, transparent); transition: background-color var(--dur-hover) var(--ease-out); }
+.ct-dist-track { height: 4px; border-radius: 0; background: var(--border); overflow: hidden; }
+.ct-dist-fill { display: block; height: 100%; border-radius: 0; background: color-mix(in srgb, var(--text) 26%, transparent); transition: background-color var(--dur-hover) var(--ease-out); }
 .ct-dist-row.active .ct-dist-fill { background: var(--accent); }
 .ct-dist-row.active .ct-dist-name { color: var(--accent); }
 .ct-dist-num { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-faint); text-align: right; font-variant-numeric: tabular-nums; }
 
 /* 载入失败 */
-.ct-fail { margin: 20px 0 0; padding: 28px 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-elevated); }
+.ct-fail { margin: 20px 0 0; padding: 28px 24px; border: 1px solid var(--border); border-radius: 0; background: var(--panel); }
 .ct-fail-text { margin: 0 0 16px; font-size: 0.875rem; color: var(--text-secondary); }
 
 /* 载入骨架 */
 .ct-skel-row { padding: 16px 0; border-bottom: 1px solid var(--border); }
 .ct-skel-line {
-  display: block; height: 12px; width: 46%; border-radius: 4px;
+  display: block; height: 12px; width: 46%; border-radius: 0;
   background: linear-gradient(90deg, var(--bg-deeper) 25%, var(--surface-2) 50%, var(--bg-deeper) 75%);
   background-size: 200% 100%; animation: shimmer 1.5s infinite;
 }
@@ -342,7 +347,7 @@ watchEffect(() => {
 .ct-item-alias { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--text-dim); }
 .ct-item-base {
   font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary);
-  border: 1px solid var(--border-strong); border-radius: 4px; padding: 1px 6px; white-space: nowrap;
+  border: 1px solid var(--border-strong); border-radius: 0; padding: 1px 6px; white-space: nowrap;
 }
 .ct-item-pin { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); }
 .ct-item-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; margin-left: auto; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--text-faint); letter-spacing: .02em; }
@@ -352,7 +357,7 @@ watchEffect(() => {
 .ct-more-btn {
   height: 40px; padding: 0 20px; font: inherit; font-size: 0.875rem;
   color: var(--text-bright); background: none; border: 1px solid var(--border-strong);
-  border-radius: 12px; cursor: pointer; transition: border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out);
+  border-radius: 0; cursor: pointer; transition: border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out);
 }
 .ct-more-btn:hover { border-color: var(--text-bright); background: var(--surface-2); }
 .ct-note { margin: 24px 0 0; font-size: 0.875rem; line-height: 1.7; color: var(--text-faint); }
@@ -373,7 +378,7 @@ watchEffect(() => {
 .ct-steps li::marker { color: var(--text-faint); font-family: var(--font-mono); font-size: 0.8125rem; }
 .ct-notes { margin: 0; max-width: 38em; font-size: 0.9375rem; line-height: 1.8; color: var(--text-secondary); text-wrap: pretty; }
 .ct-tags { display: flex; gap: 8px; flex-wrap: wrap; margin: 28px 0 0; }
-.ct-tag { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; }
+.ct-tag { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); border: 1px solid var(--border); border-radius: 0; padding: 2px 8px; }
 
 .ct-next { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); }
 .ct-next-k { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: .08em; color: var(--text-faint); }
@@ -396,8 +401,6 @@ watchEffect(() => {
 /* 详情页：材料在左、做法在右。原来两段都缩在 545px 的窄栏里，
    旁边 800px 空着，页头却横贯整页，看起来像没排完。 */
 .ct-main--detail { max-width: 1060px; }
-/* 详情页背景图案再淡一档：这页是「读配方」，图纸只做纸纹 */
-.ct-page:has(.ct-main--detail) .page-wash::after { opacity: 0.075; }
 .ct-cols { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 56px; align-items: start; }
 .ct-cols .ct-sec { margin-top: 34px; }
 @media (max-width: 900px) {

@@ -12,7 +12,8 @@
     <!-- ====== 导航栏 ====== -->
     <header class="navbar">
       <div class="navbar-inner">
-        <router-link to="/blog" class="brand">
+        <router-link to="/blog" class="brand" title="woodwhite 的博客" aria-label="woodwhite 的博客，博客首页">
+          <span class="brand-mark-wrap" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
           <span class="brand-bracket">[</span>
           <span class="brand-text">woodwhite@blog</span>
           <span class="brand-bracket">]</span>
@@ -169,6 +170,7 @@ import { renderMarkdown } from '../../utils/markdown.js'
 import { stripMarkdown } from '../../utils/excerpt.js'
 import { useAuth, getToken } from '../../stores/auth.js'
 import SiteFooter from '../common/SiteFooter.vue'
+import PixelMark from '../common/PixelMark.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -179,15 +181,6 @@ const API_BASE = '/api'
 // ====== 模式判断 ======
 const isEditMode = computed(() => !!route.params.slug)
 const editSlug = computed(() => route.params.slug || '')
-
-// 从 URL query 读取默认 post_type（如 /editor?type=forum）
-if (route.query.type === 'forum') {
-  form.post_type = 'forum'
-}
-// 非管理员强制 forum
-if (!isAdmin.value) {
-  form.post_type = 'forum'
-}
 
 // ====== 状态 ======
 const saving = ref(false)
@@ -219,6 +212,15 @@ const form = reactive({
   status: 'draft',
   post_type: 'blog',  // 'blog' | 'forum' — 非管理员强制 forum
 })
+
+// 从 URL query 读取默认 post_type（如 /editor?type=forum）
+if (route.query.type === 'forum') {
+  form.post_type = 'forum'
+}
+// 非管理员强制 forum
+if (!isAdmin.value) {
+  form.post_type = 'forum'
+}
 
 const formSlug = ref('')
 const formTags = ref([])
@@ -815,9 +817,14 @@ watch(
 }
 
 .brand {
-  display: flex; align-items: baseline; gap: 4px;
+  display: flex; align-items: center; gap: 4px;
   text-decoration: none; font-size: 0.875rem; font-weight: 600;
 }
+.brand-mark-wrap {
+  display: inline-flex; width: 20px; height: 20px; align-items: center;
+  margin-right: 6px; overflow: hidden;
+}
+.brand-mark-wrap .brand-mark-img { width: 20px; height: 14px; }
 
 .brand-bracket { color: var(--text-muted); }
 .brand-text { color: var(--accent); }
@@ -1127,5 +1134,16 @@ watch(
   .preview-pane { max-height: 50vh; }
   .input-title { font-size: 1.25rem; }
   .btn-shortcut { display: none; }
+}
+@media (max-width: 720px) {
+  .navbar-inner {
+    height: auto;
+    min-height: 56px;
+    padding: 8px 16px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .brand-path { display: none; }
+  .nav-actions { width: 100%; justify-content: flex-end; gap: 8px; }
 }
 </style>

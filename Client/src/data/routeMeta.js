@@ -104,6 +104,21 @@ export const ROUTE_META = {
     description: '每天从 GitHub 抓取 AI 相关项目，按 24 小时 Star 增量排名，中文介绍由本地模型生成。',
     canonical: `${SITE.blog}/ai-daily`,
   },
+  '/login': {
+    title: '登录 — woodwhite 的博客',
+    description: '登录 woodwhite 的博客，继续阅读、评论或写文章。',
+    canonical: `${SITE.blog}/login`,
+  },
+  '/RegisterPage': {
+    title: '注册 — woodwhite 的博客',
+    description: '注册 woodwhite 的博客账号。',
+    canonical: `${SITE.blog}/RegisterPage`,
+  },
+  '/forgot-password': {
+    title: '找回密码 — woodwhite 的博客',
+    description: '输入注册邮箱，获取重置链接。',
+    canonical: `${SITE.blog}/forgot-password`,
+  },
 }
 
 /** 路径 → 元信息（去掉多余的尾斜杠；表里没有的返回 null） */

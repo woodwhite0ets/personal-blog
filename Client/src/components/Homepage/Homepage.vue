@@ -2,7 +2,7 @@
   <div
     ref="homeRef"
     class="blog-page bk-page bk-home"
-    :class="{ 'is-deck': deckOn }"
+    :class="{ 'is-deck': deckOn, 'is-motion-ready': motionReady }"
     :data-deck="deckOn ? 'on' : 'off'"
   >
     <!-- 星场只在页头出现一次：canvas 固定铺在视口底，页头以下落到区段外即地面色 -->
@@ -334,11 +334,20 @@ const SCREENS = [
 ]
 
 const deckOn = ref(false)
+const motionReady = ref(false)
 const activeScreen = ref(0)
 let mounted = false
 let syncRaf = 0
 let scrollRaf = 0
 let relayoutGuard = false
+let entranceIO = null
+const exitTimers = new Map()
+
+// 与公司首页同一套整屏翻页：累计滚轮 ≥26 翻一屏，翻页后锁 700ms 吃惯性。
+const WHEEL_MIN = 26
+let wheelAcc = 0
+let wheelLocked = false
+let lockTimer = 0
 
 function screensEls() {
   return homeRef.value ? Array.from(homeRef.value.querySelectorAll('.bk-screen')) : []
@@ -402,6 +411,10 @@ function setDeck(on) {
   root.classList.toggle('is-deck', on)
   deckOn.value = on
   document.documentElement.classList.toggle('bk-deck-on', on)
+  wheelAcc = 0
+  if (!on) wheelLocked = false
+  if (on) window.addEventListener('wheel', onWheel, { passive: false })
+  else window.removeEventListener('wheel', onWheel)
 
   if (on) {
     relayoutStarfield()
@@ -451,14 +464,11 @@ function scheduleSync() {
   })
 }
 
-function updateActive() {
+function idxNow() {
   const els = screensEls()
-  if (!els.length) return
+  if (!els.length) return 0
   const max = document.documentElement.scrollHeight - window.innerHeight
-  if (max > 0 && window.scrollY >= max - 2) {
-    activeScreen.value = els.length - 1
-    return
-  }
+  if (max > 0 && window.scrollY >= max - 2) return els.length - 1
   let best = 0
   let bd = Infinity
   for (let i = 0; i < els.length; i++) {
@@ -468,7 +478,11 @@ function updateActive() {
       best = i
     }
   }
-  activeScreen.value = best
+  return best
+}
+
+function updateActive() {
+  activeScreen.value = idxNow()
 }
 
 function onScroll() {
@@ -482,6 +496,9 @@ function onScroll() {
 function goScreen(i) {
   const el = screensEls()[i]
   if (!el) return
+  wheelLocked = true
+  clearTimeout(lockTimer)
+  lockTimer = window.setTimeout(() => { wheelLocked = false; wheelAcc = 0 }, 700)
   const top = el.getBoundingClientRect().top + window.scrollY
   window.scrollTo({
     top: Math.max(0, Math.round(top)),
@@ -490,39 +507,66 @@ function goScreen(i) {
   activeScreen.value = i
 }
 
+function onWheel(e) {
+  if (!deckOn.value) return
+  if (e.ctrlKey || e.metaKey) return
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+  const els = screensEls()
+  const idx = idxNow()
+  const el = els[idx]
+  // 这一屏内容比视口高：先在屏内滚，到底/到顶再翻页
+  if (el) {
+    const over = el.scrollHeight - el.clientHeight
+    if (over > 4) {
+      const top = el.getBoundingClientRect().top
+      const atTop = top >= -2
+      const atBottom = top <= -(over - 2)
+      if (!(e.deltaY > 0 ? atBottom : atTop)) return
+    }
+  }
+  // 边界不吞：首屏向上 / 末屏向下交还页面
+  if ((e.deltaY > 0 && idx >= els.length - 1) || (e.deltaY < 0 && idx <= 0)) {
+    wheelAcc = 0
+    return
+  }
+  e.preventDefault()
+  if (wheelLocked) return
+  wheelAcc += e.deltaY
+  if (Math.abs(wheelAcc) < WHEEL_MIN) return
+  const dir = wheelAcc > 0 ? 1 : -1
+  wheelAcc = 0
+  const next = Math.max(0, Math.min(idx + dir, els.length - 1))
+  if (next === idx) return
+  goScreen(next)
+}
+
 function isField(target) {
-  return !!(target instanceof Element && target.closest(
-    'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]',
+  return !!(target instanceof Element && (
+    target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]')
+    || target.isContentEditable
   ))
 }
 
 function onKeydown(e) {
   if (!deckOn.value) return
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
-  // 搜索展开时不翻屏；PageUp/PageDown 连浏览器默认滚动也拦掉。
-  // 输入框内的方向键、Home/End、空格属于编辑操作，一律不拦。
-  if (document.querySelector('.bk-search.active')) {
-    if (e.key === 'PageDown' || e.key === 'PageUp') e.preventDefault()
-    return
-  }
   const target = e.target instanceof Element ? e.target : null
   if (isField(target)) return
 
   const k = e.key
+  const idx = idxNow()
   let next = null
-  if (k === 'PageDown' || k === 'ArrowDown') next = activeScreen.value + 1
-  else if (k === 'PageUp' || k === 'ArrowUp') next = activeScreen.value - 1
-  else if (k === ' ' || k === 'Spacebar') {
-    // 焦点在按钮/链接上时，空格是激活它们，不是翻屏
-    if (target?.closest('button, a, [role="button"], summary')) return
-    next = activeScreen.value + (e.shiftKey ? -1 : 1)
-  } else if (k === 'Home') next = 0
+  if (k === 'PageDown' || k === 'ArrowDown' || (k === ' ' && !e.shiftKey)) next = idx + 1
+  else if (k === 'PageUp' || k === 'ArrowUp' || (k === ' ' && e.shiftKey)) next = idx - 1
+  else if (k === 'Home') next = 0
   else if (k === 'End') next = SCREENS.length - 1
   if (next === null) return
+  // 焦点在按钮/链接/摘要上时，空格是激活它们，不是翻屏
+  if (k === ' ' && target?.closest('button, a, [role="button"], summary')) return
 
   e.preventDefault()
   const n = Math.max(0, Math.min(SCREENS.length - 1, next))
-  if (n !== activeScreen.value) goScreen(n)
+  if (n !== idx) goScreen(n)
 }
 
 function hashTarget() {
@@ -563,6 +607,34 @@ function onAfterPrint() {
   scheduleSync()
 }
 
+// 屏内容进出场：首屏不参与；进入 12% 加 .is-in，离开 280ms 后摘掉。
+// 隐藏态只在 .is-motion-ready 下生效；无 JS/IO、减动效、?motion=off、打印都直接显示。
+function setupEntrance() {
+  if (typeof window === 'undefined' || !window.IntersectionObserver) return
+  if (reducedMotion()) return
+  const root = homeRef.value
+  if (!root) return
+  // 隐藏态只在 JS / IO 都可用且未减动效时加；否则内容一直可见
+  motionReady.value = true
+  entranceIO = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const el = entry.target
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.12) {
+        clearTimeout(exitTimers.get(el))
+        exitTimers.delete(el)
+        el.classList.add('is-in')
+      } else {
+        clearTimeout(exitTimers.get(el))
+        exitTimers.set(el, window.setTimeout(() => {
+          el.classList.remove('is-in')
+          exitTimers.delete(el)
+        }, 280))
+      }
+    }
+  }, { threshold: [0.12, 0.5] })
+  screensEls().forEach((el, i) => { if (i > 0) entranceIO.observe(el) })
+}
+
 let reducedMq = null
 
 onMounted(() => {
@@ -578,6 +650,7 @@ onMounted(() => {
     reducedMq.addEventListener?.('change', scheduleSync)
   } catch { /* 老浏览器没有 matchMedia */ }
   document.fonts?.ready?.then(() => { if (mounted) scheduleSync() })
+  setupEntrance()
   load()
 })
 
@@ -588,11 +661,18 @@ onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onResize)
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('wheel', onWheel)
   window.removeEventListener('hashchange', onHashChange)
   window.removeEventListener('beforeprint', onBeforePrint)
   window.removeEventListener('afterprint', onAfterPrint)
   reducedMq?.removeEventListener?.('change', scheduleSync)
-  homeRef.value?.classList.remove('is-deck', 'is-measuring')
+  entranceIO?.disconnect()
+  entranceIO = null
+  exitTimers.forEach((t) => clearTimeout(t))
+  exitTimers.clear()
+  clearTimeout(lockTimer)
+  homeRef.value?.classList.remove('is-deck', 'is-measuring', 'is-motion-ready')
+  motionReady.value = false
   document.documentElement.classList.remove('bk-deck-on')
 })
 

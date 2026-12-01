@@ -548,7 +548,7 @@ watch(username, () => {
   font-family: var(--font-sans);
   color: var(--text);
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 @keyframes scan {
