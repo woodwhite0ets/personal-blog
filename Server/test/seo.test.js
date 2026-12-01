@@ -7,7 +7,6 @@ const fs = require('fs');
 const path = require('path');
 const pool = require('../src/config/db');
 const { renderSeoHtml } = require('../src/injectSeo');
-const seo = require('../src/routes/seo');
 
 // 用真实的前端模板做基线，保证 meta 占位符与生产 dist/index.html 一致
 const template = fs.readFileSync(path.join(__dirname, '../../Client/index.html'), 'utf8');
@@ -96,36 +95,4 @@ test('数据库不可用：页面仍返回 meta，不注入 noscript', async () 
   assert.ok(!html.includes('<noscript'));
   assert.match(html, /<title>woodwhite 的博客<\/title>/);
   assert.ok(html.includes('<meta name="description"'));
-});
-
-test('sitemap：补全静态公开路由，文章条目带 lastmod', async () => {
-  pool.query = async () => [[
-    {
-      slug: 'older',
-      published_at: new Date('2023-12-31T00:00:00Z'),
-      updated_at: new Date('2024-02-02T00:00:00Z'),
-    },
-    {
-      slug: 'fresh',
-      published_at: new Date('2024-06-01T00:00:00Z'),
-      updated_at: null,
-    },
-  ]];
-
-  const xml = await seo.blogSitemapXml();
-
-  for (const p of ['/blog', '/forum', '/archive', '/tags', '/notes', '/now',
-    '/about', '/projects', '/tools', '/ai-daily', '/cocktails']) {
-    assert.ok(xml.includes(`<loc>https://blog.woodwhite.top${p}</loc>`), `缺少静态路由 ${p}`);
-  }
-  // 不存在列表页的路由不应出现
-  assert.ok(!xml.includes('https://blog.woodwhite.top/series</loc>'));
-  // 登录/后台不收录
-  for (const p of ['/login', '/editor', '/admin', '/RegisterPage']) {
-    assert.ok(!xml.includes(`https://blog.woodwhite.top${p}</loc>`), `不应收录 ${p}`);
-  }
-
-  assert.ok(xml.includes('<loc>https://blog.woodwhite.top/post/older</loc>'));
-  assert.ok(xml.includes('<lastmod>2024-02-02</lastmod>'), '更新时间应优先作为 lastmod');
-  assert.ok(xml.includes('<lastmod>2024-06-01</lastmod>'), '无更新时间应退回发布时间');
 });

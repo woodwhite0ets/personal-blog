@@ -1,7 +1,6 @@
 const express = require('express');
 const pool = require('../config/db');
 const { loadProjects, getSiteTitle } = require('../injectSeo');
-const { stripMd } = require('../utils/markdownText');
 
 const router = express.Router();
 
@@ -14,6 +13,30 @@ const isCompanyHost = (host = '') => host === 'woodwhite.top' || host === 'www.w
 // 安全包装 CDATA 内容：转义 ]]> 防止 CDATA 注入
 function cdata(text) {
   return String(text || '').replace(/\]\]>/g, ']]]]><![CDATA[>');
+}
+
+// Markdown 源码 → 纯文本摘要（RSS/SEO description 用，避免 ## ** 裸露）
+function stripMd(src) {
+  return String(src || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/~~~[\s\S]*?~~~/g, ' ')
+    .replace(/`[^`]*`/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/!\[[^\]]*\]?/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, '')
+    .replace(/^[ \t]{0,3}>[ \t]?/gm, '')
+    .replace(/^[ \t]{0,3}[-*+][ \t]+/gm, '')
+    .replace(/^[ \t]{0,3}\d+[.)][ \t]+/gm, '')
+    .replace(/(\*{1,3})([^*]+)\1/g, '$2')
+    .replace(/(_{1,3})([^_]+)\1/g, '$2')
+    .replace(/~~([^~]+)~~/g, '$1')
+    .replace(/[ \t]*\|[ \t]*/g, ' ')
+    .replace(/(^|\s)[#*_~`]+(?=\s|$)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 // ====== GET /feed.xml — RSS 2.0 ======
@@ -74,37 +97,6 @@ ${body}
 </urlset>`;
 }
 
-// 博客域要收录的固定公开页（routeMeta 里真实存在的路由；/series 只有详情页，
-// 没有列表页；/login、/editor、/admin、/registerpage 等不收录）
-const BLOG_STATIC_PATHS = [
-  '/blog', '/forum', '/archive', '/tags', '/notes', '/now',
-  '/about', '/projects', '/tools', '/ai-daily', '/cocktails',
-];
-
-// DATETIME → ISO 日期（YYYY-MM-DD）；非法/空值返回 null（不写 lastmod）
-function isoDate(value) {
-  if (!value) return null;
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? null : d.toISOString().split('T')[0];
-}
-
-function blogSitemapEntries(rows) {
-  return BLOG_STATIC_PATHS
-    .map((p) => ({ loc: SITE_URL + p }))
-    .concat(rows.map((p) => ({
-      loc: `${SITE_URL}/post/${p.slug}`,
-      // 有更新时间用更新时间，否则退回发布时间
-      lastmod: isoDate(p.updated_at) || isoDate(p.published_at),
-    })));
-}
-
-async function blogSitemapXml() {
-  const [rows] = await pool.query(
-    `SELECT slug, published_at, updated_at FROM posts WHERE status = 'published'`
-  );
-  return sitemapXml(blogSitemapEntries(rows));
-}
-
 router.get('/sitemap.xml', async (req, res) => {
   try {
     if (isCompanyHost(req.hostname)) {
@@ -117,8 +109,17 @@ router.get('/sitemap.xml', async (req, res) => {
       res.set('Content-Type', 'application/xml; charset=utf-8');
       return res.send(sitemapXml(entries));
     }
+    const [rows] = await pool.query(
+      `SELECT slug, published_at FROM posts WHERE status = 'published'`
+    );
+    const entries = ['/blog', '/archive', '/about', '/projects', '/tools', '/ai-daily', '/cocktails']
+      .map((p) => ({ loc: SITE_URL + p }))
+      .concat(rows.map((p) => ({
+        loc: `${SITE_URL}/post/${p.slug}`,
+        lastmod: p.published_at ? new Date(p.published_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+      })));
     res.set('Content-Type', 'application/xml; charset=utf-8');
-    res.send(await blogSitemapXml());
+    res.send(sitemapXml(entries));
   } catch (err) {
     console.error('sitemap error:', err);
     res.status(500).send('sitemap error');
@@ -156,7 +157,3 @@ Sitemap: ${base}/sitemap.xml
 });
 
 module.exports = router;
-// 供单元测试直接断言 sitemap 内容（路由仍按上面的 router 挂载）
-module.exports.blogSitemapXml = blogSitemapXml;
-module.exports.BLOG_STATIC_PATHS = BLOG_STATIC_PATHS;
-module.exports.SITE_URL = SITE_URL;
