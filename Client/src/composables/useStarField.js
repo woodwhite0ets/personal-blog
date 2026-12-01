@@ -133,8 +133,11 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
   let discX = 0, discY = 0, discR = 200
   let rafId = 0, last = 0, t = 0
   let resizeTimer = 0
-  let discObserver = null
-  let discWatchTimer = 0
+  // 页头锚点的实时跟踪：记录上次量到的元素，节点被路由替换时重新量。
+  let discEl = null
+  let anchorObserver = null
+  let anchorRaf = 0
+  let anchorSettleTimer = 0
   let scrollPending = false
   let enabled = false
   let mq
@@ -228,16 +231,17 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
     }
 
     const disc = getDisc()
-    if (disc) {
-      const d = disc.getBoundingClientRect()
+    const d = disc ? disc.getBoundingClientRect() : null
+    // 隐藏的锚点（display:none / 尺寸为 0）按缺失处理，否则会把标识画到左上角。
+    if (disc && d && d.width > 0 && d.height > 0) {
+      discEl = disc
       discX = d.left + d.width / 2
       discY = d.top + d.height / 2 + sy
       discR = Math.max(40, Math.min(d.width, d.height) / 2)
     } else {
+      discEl = disc || null
       // 没有页头圆盘（如工具详情）时不要在图左上角留一圈默认柔光
       discR = 0
-      // 文章页的页头是异步渲染的：锚点晚于本组件挂载出现，等它进 DOM 再量一次。
-      if (pageEmblem) watchDisc()
     }
 
     draw(t)
@@ -559,22 +563,32 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
     resizeTimer = window.setTimeout(layout, 120)
   }
 
-  // 博客文章页的 .bk-head-disc 随异步正文渲染才出现：等它进 DOM 后重排一次，
-  // 拿到锚点坐标再画像素标。找不到就 15 秒后自行收手，不影响其它页面。
-  function watchDisc() {
-    if (discObserver || typeof MutationObserver === 'undefined') return
-    if (getDisc()) return
-    discObserver = new MutationObserver(() => {
-      if (!getDisc()) return
-      discObserver.disconnect()
-      discObserver = null
-      clearTimeout(discWatchTimer)
+  // 站内跳转时 App 按 route.path 重挂本组件，但 out-in 过渡期间旧页还在 DOM：
+  // 挂载瞬间的 layout() 量到的可能是上一页的锚点；文章页的锚点又要等异步正文。
+  // 所以持续观察当前路由容器的节点替换，发现锚点元素换人了就重新量一次。
+  // 只在 rAF 里读布局，不在渲染期间同步读取。
+  function watchAnchor() {
+    if (!pageEmblem || anchorObserver || typeof MutationObserver === 'undefined') return
+    const scope = document.getElementById('main-content') || document.body
+    anchorObserver = new MutationObserver(scheduleAnchorCheck)
+    anchorObserver.observe(scope, { childList: true, subtree: true })
+  }
+
+  function scheduleAnchorCheck() {
+    if (anchorRaf) return
+    anchorRaf = requestAnimationFrame(() => {
+      anchorRaf = 0
+      const el = getDisc()
+      if (el === discEl) return
       layout()
+      // router-fade 入场在 320ms 内有 translateY(10px)：刚插入时量的 rect 偏低 10px，
+      // 过渡结束后再量一次终态，避免标识长期偏移。
+      clearTimeout(anchorSettleTimer)
+      anchorSettleTimer = window.setTimeout(() => {
+        anchorSettleTimer = 0
+        layout()
+      }, 420)
     })
-    discObserver.observe(document.body, { childList: true, subtree: true })
-    discWatchTimer = window.setTimeout(() => {
-      if (discObserver) { discObserver.disconnect(); discObserver = null }
-    }, 15000)
   }
 
   function onVisibility() {
@@ -597,6 +611,7 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
     } catch (e) { /* 老浏览器没有 media change，忽略 */ }
 
     layout()
+    watchAnchor()
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout)
 
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -613,8 +628,9 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
     enabled = false
     stop()
     clearTimeout(resizeTimer)
-    clearTimeout(discWatchTimer)
-    if (discObserver) { discObserver.disconnect(); discObserver = null }
+    clearTimeout(anchorSettleTimer)
+    if (anchorRaf) cancelAnimationFrame(anchorRaf)
+    if (anchorObserver) { anchorObserver.disconnect(); anchorObserver = null }
     if (interactive) {
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerleave', onPointerLeave)
