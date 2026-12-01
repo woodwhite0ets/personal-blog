@@ -57,6 +57,8 @@
 
       <article class="post-article">
         <header class="post-head">
+        <!-- 页头像素标锚点：全局星场按它画小号标识（正文阅读面保持不透明） -->
+        <div class="post-head-disc bk-head-disc" aria-hidden="true"></div>
         <p class="post-kicker">
           <router-link to="/forum">文章</router-link>
           <span class="pk-sep" aria-hidden="true">/</span>
@@ -739,9 +741,19 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
   max-width: 68ch;
   margin: 0 auto;
   padding: 52px 24px 0;
-  background: var(--ground);
+  /* 页头让星场透上来（像素标在正文之上可见），阅读面单独保底 */
+  background: transparent;
 }
-.post-head { margin-bottom: 34px; }
+.post-head { position: relative; margin-bottom: 34px; padding-right: 150px; }
+/* 与 LogHeader 的 .bk-head-disc 同一锚点：桌面右上、窄屏右下，不压标题与标签 */
+.post-head-disc {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  width: 150px;
+  height: 110px;
+  pointer-events: none;
+}
 .post-kicker {
   display: flex;
   align-items: baseline;
@@ -847,7 +859,7 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
 .font-btn:hover { color: var(--ink); }
 .font-btn.active { color: var(--ink); border-color: var(--line); }
 
-.post-content { margin: 0 0 48px; }
+.post-content { margin: 0 0 48px; background: var(--ground); }
 
 /* 图片灯箱 */
 .lightbox {
@@ -1081,6 +1093,8 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
 @media (max-width: 720px) {
   .read-progress { top: 56px; }
   .post-article { padding: 34px 20px 0; }
+  .post-head { padding-right: 100px; }
+  .post-head-disc { top: auto; bottom: 0; right: 0; width: 96px; height: 80px; }
   .cover-wrap { padding: 0 20px; margin-top: 28px; }
   .post-title { font-size: 32px; }
   .post-nav { gap: 0 16px; }

@@ -16,7 +16,8 @@
 
     <main class="px-deck">
       <!-- 01 封面：品牌标识 + 站名 + 一句定位。没有任何索引链接/按钮/统计条。 -->
-      <section id="cover" class="px-screen px-cover" aria-labelledby="px-h-cover">
+      <section id="cover" class="px-screen px-cover" data-pattern="halo" aria-labelledby="px-h-cover">
+        <div ref="discRef" class="bk-disc" aria-hidden="true"></div>
         <span class="px-screen-no px-meta" aria-hidden="true">01 / 02</span>
         <div class="bk-wrap px-cover-inner">
           <BrandMark class="px-cover-brand" />
@@ -134,6 +135,7 @@ import { useHomeData } from '../../composables/useHomeData.js'
 
 const homeRef = ref(null)
 const fieldRef = ref(null)
+const discRef = ref(null)
 
 const {
   articles, seriesCount, topicCount, modelCount, toolsCount, loading, error, load,
@@ -159,7 +161,8 @@ onMounted(async () => {
 })
 
 // 首页交互星场：透镜 + 涟漪保留；bounded=false 让星点铺满整页。
-useStarField(homeRef, fieldRef, null, { bounded: false })
+// 第三个参数是封面圆盘的锚点，首屏像素标以它为圆心画大号版本。
+useStarField(homeRef, fieldRef, discRef, { bounded: false })
 </script>
 
 <style scoped>
@@ -213,6 +216,17 @@ useStarField(homeRef, fieldRef, null, { bounded: false })
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+}
+/* 封面像素标锚点：只给 useStarField 圆心与柔光半径，本身不画内容。
+   桌面放在右上柔光区，避开左侧字标和右上 01/02 角标；窄屏缩到右下。 */
+.bk-disc {
+  position: absolute;
+  top: 148px;
+  right: max(var(--bk-pad), calc((100vw - var(--bk-w)) / 2));
+  width: 300px;
+  height: 300px;
+  z-index: 0;
+  pointer-events: none;
 }
 .px-cover-brand {
   margin-bottom: 30px;
@@ -394,9 +408,15 @@ useStarField(homeRef, fieldRef, null, { bounded: false })
 .px-dot:hover .px-dot-txt,
 .px-dot:focus-visible .px-dot-txt { opacity: 1; }
 
+@media (max-width: 1200px) {
+  .bk-disc { width: 240px; height: 240px; top: 136px; }
+}
+
 @media (max-width: 939px) {
   .px-screen { min-height: auto; padding: 88px 0 56px; }
   .px-cover { min-height: 86svh; }
+  /* 单栏后没有右侧柔光区，缩到封面右下角，仍避开正文 */
+  .bk-disc { top: auto; bottom: 32px; right: 20px; width: 180px; height: 180px; }
   .px-screen-no { top: 72px; }
   .px-cover-brand { width: 52px; height: 37px; margin-bottom: 24px; }
   .px-cover .px-cover-brand { width: 52px; height: 37px; }
@@ -410,6 +430,7 @@ useStarField(homeRef, fieldRef, null, { bounded: false })
 @media (max-width: 560px) {
   .px-screen { padding: 80px 0 48px; }
   .px-cover { min-height: 82svh; }
+  .bk-disc { bottom: 20px; right: 18px; width: 150px; height: 150px; }
   .px-cover .px-cover-brand { width: 44px; height: 31px; }
   .px-screen-no { top: 66px; }
   .px-row {
