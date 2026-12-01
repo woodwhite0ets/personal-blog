@@ -37,9 +37,9 @@ export const startupTiers = [
 const singleTier = startupTiers.find((t) => t.name === '单页')
 const yuan = (v) => `${String(v).replace(/\s*起$/, '')} 元`
 export const startupSummary = {
-  singleFrom: yuan(singleTier.from), // 499 元
-  singleFromQi: `${yuan(singleTier.from)}起`, // 499 元起
-  singleStudentQi: `在校 ${yuan(singleTier.student)}起`, // 在校 399 元起
+  singleFrom: yuan(singleTier.from), // 499 元（报头/对比表的「起步」列）
+  singleFromQi: `¥${yuan(singleTier.from)}起`, // ¥499 元起（业务卡片）
+  singleStudentQi: `在校 ¥${yuan(singleTier.student)}起`, // 在校 ¥399 元起
 }
 
 export const startupAddons = [
