@@ -29,6 +29,8 @@
 
         <!-- ============ 02 · 业务 ============ -->
         <section id="services" class="wb-sec wb-sec-biz" data-pattern="stripes">
+          <!-- 兼容旧锚点：页脚「合作方式」、业务页的 #pricing 都指到价目这一节 -->
+          <span id="pricing" aria-hidden="true" class="wb-anchor"></span>
           <div class="wb-wrap wb-sec-grid">
             <div class="wb-body">
               <p class="wb-org">业务</p>
@@ -72,9 +74,9 @@
               </article>
               <router-link class="wb-more" to="/work">全部案例 →</router-link>
               <div class="wb-stats">
-                <div><b data-count="5">5</b><span>在跑的项目</span></div>
-                <div><b data-count="95" data-suffix=" 天">95 天</b><span>未重启</span></div>
-                <div><b data-count="10" data-suffix=" 万+">10 万+</b><span>在线数据条数</span></div>
+                <div><b :data-count="projectCount">{{ projectCount }}</b><span>在跑的项目</span></div>
+                <div><b :data-count="runDays" data-suffix=" 天">{{ runDays }} 天</b><span>未重启</span></div>
+                <div><b :data-count="onlineDataNum" :data-suffix="onlineDataSuffix">{{ onlineData }}</b><span>在线数据条数</span></div>
               </div>
             </div>
           </div>
@@ -82,6 +84,8 @@
 
         <!-- ============ 04 · 交付 ============ -->
         <section id="delivery" class="wb-sec" data-pattern="dots">
+          <!-- 兼容旧锚点：页脚「定制交付」、业务页的 #scope 都指到这一节 -->
+          <span id="scope" aria-hidden="true" class="wb-anchor"></span>
           <div class="wb-wrap wb-sec-grid">
             <div class="wb-body">
               <h2 class="wb-split">交付的不是演示，<br>是一个能用的东西</h2>
@@ -193,6 +197,9 @@ const projectCount = projects.length
 const runDays = systemStatus.metrics.find((m) => m.key === '连续运行')?.value ?? 95
 // 10 万+ 出自乐清充电桩项目的档案；不在模板里另写一个出处不明的数
 const onlineData = projects.find((p) => p.slug === 'charging-map')?.result.match(/10\s*万\+/)?.[0] ?? '10 万+'
+// 计数动画要拆成「数字 + 单位」，单位直接取同一份字符串，别再维护第二处
+const onlineDataNum = Number(String(onlineData).match(/\d+/)?.[0] ?? 10)
+const onlineDataSuffix = String(onlineData).replace(/^\s*\d+/, '')
 
 // ---------- 价目：全部从数据文件读，不在这里写死 ----------
 const customDev = computed(() => pricing.find((p) => p.mode === '按项目') || {})

@@ -244,6 +244,7 @@ html.is-wb-home .co-page .co-foot { scroll-snap-align: start; }
 
 /* ---------- 分屏 ---------- */
 .wb-sec {
+  position: relative;
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
@@ -252,6 +253,19 @@ html.is-wb-home .co-page .co-foot { scroll-snap-align: start; }
   border-top: 1px solid var(--line);
   scroll-snap-align: start;
   scroll-snap-stop: always;
+}
+
+/* 兼容旧锚点：页脚「定制交付」→ #scope、页脚/业务页「合作方式」→ #pricing。
+   0 高度、绝对定位在节顶，不参与 flex 布局；路由的 hash 滚动沿用全局
+   HASH_OFFSET（84px），落点已避开 64px 固定顶栏。 */
+.wb-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 .wb-sec-grid {
   display: grid;
