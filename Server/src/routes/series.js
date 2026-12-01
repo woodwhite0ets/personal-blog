@@ -7,10 +7,9 @@ const router = express.Router();
 // ====== GET /api/series — 系列聚合（只读，无分页、无副作用） ======
 // 无参：全部已发布文章（blog + forum 都算）中，series 非空的系列；
 // type=owner_blog：站长已发布博客口径（与 /api/posts?type=owner_blog 完全一致）。
-// 响应：{ series: [{ name, post_count }], total, series_count, truncated }
-//   total        = 该口径下的文章总数（与 /api/posts?type=owner_blog 的 total 一致）
-//   series_count = 截断前（LIMIT 200 之前）的系列个数
-//   truncated    = series_count > 实际返回条数
+// 响应：{ series: [{ name, post_count }], total, truncated }
+//   total     = 该口径下的文章总数（与 /api/posts?type=owner_blog 的 total 一致）
+//   truncated = 截断（LIMIT 200）前系列数 > 实际返回条数（内部计算，不对外暴露该计数）
 router.get('/', async (req, res) => {
   try {
     const ownerBlog = req.query.type === 'owner_blog';
@@ -50,7 +49,6 @@ router.get('/', async (req, res) => {
     res.json({
       series,
       total: Number(totalRow.total) || 0,
-      series_count: seriesCount,
       truncated: seriesCount > series.length,
     });
   } catch (err) {
