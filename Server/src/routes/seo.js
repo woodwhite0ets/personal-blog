@@ -112,7 +112,10 @@ router.get('/sitemap.xml', async (req, res) => {
     const [rows] = await pool.query(
       `SELECT slug, published_at FROM posts WHERE status = 'published'`
     );
-    const entries = ['/blog', '/archive', '/about', '/projects', '/tools', '/ai-daily', '/cocktails']
+    // 博客域只列真实存在的公开页（200）。旧一级路由 /now /projects /tools /ai-daily
+    // 已由 Server/src/index.js 301（/ → 首页，/ai-daily /tools → /ai），
+    // 不能留在 sitemap 里；/series 列表页由前端 feat/blog-home-6point 提供。
+    const entries = ['/blog', '/forum', '/archive', '/tags', '/series', '/notes', '/ai', '/about', '/cocktails']
       .map((p) => ({ loc: SITE_URL + p }))
       .concat(rows.map((p) => ({
         loc: `${SITE_URL}/post/${p.slug}`,
