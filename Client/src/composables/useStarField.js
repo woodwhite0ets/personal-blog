@@ -109,6 +109,10 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
   // 博客子页的小号像素标：以 .bk-head-disc 为锚，STEP 3/4 画小一档；
   // 首页与公司站保持大号首屏版本（pat===0 且以圆盘直径决定大小）。
   const pageEmblem = options.emblemMode === 'page'
+  // 首页大版像素标相对圆盘直径的比例（0 = 沿用旧的两档 STEP 取整）。
+  // 传了比例后按圆盘尺寸等比取整到网格：1440（盘 560）→ 360px，
+  // 1200（盘 480）→ 约 306px，940（盘 380）→ 约 245px，都是网格整数倍。
+  const heroMarkRatio = Number(options.heroMarkRatio) > 0 ? Number(options.heroMarkRatio) : 0
   // 全局背景层：根节点取 document 内的容器，页头圆盘取当前页的 .bk-head-disc
   const getRoot = () => (typeof options.getRoot === 'function' ? options.getRoot() : rootRef?.value)
   const getDisc = () => (typeof options.getDisc === 'function' ? options.getDisc() : discRef?.value)
@@ -130,7 +134,7 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
   const LENS2 = 190 * 190
   const RW = 34
   let revealIdx = -1, revealT = -9
-  let discX = 0, discY = 0, discR = 200
+  let discX = 0, discY = 0, discR = 200, discSize = 0
   let rafId = 0, last = 0, t = 0
   let resizeTimer = 0
   // 页头锚点的实时跟踪：记录上次量到的元素，节点被路由替换时重新量。
@@ -237,11 +241,13 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
       discEl = disc
       discX = d.left + d.width / 2
       discY = d.top + d.height / 2 + sy
-      discR = Math.max(40, Math.min(d.width, d.height) / 2)
+      discSize = Math.min(d.width, d.height)
+      discR = Math.max(40, discSize / 2)
     } else {
       discEl = disc || null
       // 没有页头圆盘（如工具详情）时不要在图左上角留一圈默认柔光
       discR = 0
+      discSize = 0
     }
 
     draw(t)
@@ -330,16 +336,35 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
     }
 
     const hs = MARK_W * cell <= discR * 1.96 ? 1 : 2
-    const B = cell
-    const ew = Math.ceil(MARK_W / hs) * B
-    const eh = Math.ceil(MARK_H / hs) * B
+    const markBoxed = heroMarkRatio > 0 && discSize > 0
+    // 像素标按网格取整到圆盘尺寸：heroMarkRatio 模式算出 cols/rows，
+    // 旧路径按 hs 降采样。两种都在每个格子重算一次，常量开销可以忽略。
+    let cols, rows
+    if (markBoxed) {
+      // 按圆盘直径的比例取宽，再取整到网格：任意视口都能等比缩放，
+      // 不会只剩「整个」和「一半」两档。
+      cols = Math.max(1, Math.round((discSize * heroMarkRatio) / cell))
+      rows = Math.max(1, Math.round((cols * MARK_H) / MARK_W))
+    } else {
+      cols = Math.ceil(MARK_W / hs)
+      rows = Math.ceil(MARK_H / hs)
+    }
+    const ew = cols * cell
+    const eh = rows * cell
     const ox = discX - ew * 0.5
     const oy = discY - eh * 0.5
     const fx = Math.min(x - ox, ox + ew - x)
     const fy = Math.min(y - oy, oy + eh - y)
     if (fx <= 0 || fy <= 0) return
-    const lv = PIXEL_MARK[(((y - oy) / B) | 0) * hs]
-      .charCodeAt((((x - ox) / B) | 0) * hs) - 48
+    const gx = ((x - ox) / cell) | 0
+    const gy = ((y - oy) / cell) | 0
+    const col = markBoxed
+      ? Math.min(MARK_W - 1, ((gx * MARK_W) / cols) | 0)
+      : Math.min(MARK_W - 1, gx * hs)
+    const row = markBoxed
+      ? Math.min(MARK_H - 1, ((gy * MARK_H) / rows) | 0)
+      : Math.min(MARK_H - 1, gy * hs)
+    const lv = PIXEL_MARK[row].charCodeAt(col) - 48
     if (!lv) return
     emM = 1
     emT = MARK_T_HERO[lv]
