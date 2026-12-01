@@ -34,13 +34,13 @@ function codeBlockHtml(preInner, langLabel) {
 }
 
 // 把已消毒 HTML 中的 <pre><code> 替换为高亮后的代码块
-function enhanceCodeBlocks(html) {
+function enhanceCodeBlocks(html, dark) {
   return html.replace(
     /<pre><code(?: class="language-([\w+#.-]+)")?>([\s\S]*?)<\/code><\/pre>/g,
     (_m, lang, codeHtml) => {
       const code = decodeEntities(codeHtml)
       const label = normalizeLang(lang)
-      const highlighted = highlightToHtml(code, lang)
+      const highlighted = highlightToHtml(code, lang, { dark })
       const pre = highlighted || `<pre class="shiki"><code>${escapeHtml(code)}</code></pre>`
       return codeBlockHtml(pre, label)
     }
@@ -68,5 +68,5 @@ export function renderMarkdown(content, options = {}) {
   let out = clean.replace(/<img(?![^>]*\bloading=)/gi, '<img loading="lazy"')
   // 文章页：正文内 h1 降级为 h2，保证整页只有一个 H1（语义/SEO）
   if (options.demoteH1) out = out.replace(/<(\/?)h1(\s[^>]*)?>/gi, '<$1h2$2>')
-  return enhanceCodeBlocks(out)
+  return enhanceCodeBlocks(out, Boolean(options.dark))
 }

@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { getToken, isGuest } from '../stores/auth.js';
 import { isCompanyHost, isBlogHost } from '../utils/host.js';
 import { applyRouteMeta } from '../utils/seo.js'
+import { applyMotionMode } from '../utils/motion.js'
 import { applyRouteTheme } from '../utils/theme.js'
 
 // 安全解码 JWT payload（兼容 base64url 的 - _ 字符）
@@ -352,6 +353,7 @@ router.beforeResolve((to, from) => {
 router.afterEach((to) => {
   applyRouteMeta(to.path)
   applyRouteTheme(to.path)
+  applyMotionMode()
 });
 
 // ====== 路由守卫 ======

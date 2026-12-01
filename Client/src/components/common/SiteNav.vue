@@ -1,11 +1,15 @@
 <template>
-  <header class="navbar navbar--site">
+  <header class="navbar navbar--site" :class="isCompany ? 'navbar--company' : 'navbar--blog'">
     <div class="navbar-inner">
-      <router-link to="/" class="brand" title="回到木白 · 公司主页" aria-label="木白，公司主页">
+      <router-link v-if="isCompany" to="/" class="brand" title="回到木白 · 公司主页" aria-label="木白，公司主页">
         <img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" aria-hidden="true" />
-        <span class="brand-text">{{ isCompany ? 'woodwhite' : 'woodwhite@blog' }}</span>
+        <span class="brand-text">woodwhite</span>
       </router-link>
-      <router-link v-if="!isCompany" to="/" class="brand-back">← 木白</router-link>
+      <!-- 博客顶栏：细宋体「木白」+ 等宽小字「日志」，不挂图标 -->
+      <router-link v-else to="/" class="brand brand--log" title="木白智能 · 公司主页" aria-label="木白智能，公司主页">
+        <span class="brand-cn">木白</span>
+        <span class="brand-log">日志</span>
+      </router-link>
       <nav ref="navLinksRef" class="nav-links" :class="{ open: navOpen }" @click="navOpen = false">
         <router-link v-for="l in navLinks" :key="l.to" :to="l.to"> {{ l.label }}
         </router-link>
@@ -145,6 +149,41 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
 }
 .brand { display: flex; align-items: baseline; gap: 4px; flex-shrink: 0; text-decoration: none; font-size: 0.875rem; font-weight: 600; }
 .brand-text { font-family: var(--font-display); font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-bright); white-space: nowrap; }
+
+/* ---------- 博客顶栏：56px，细宋体品牌 + 等宽小字 ---------- */
+.navbar--blog { background: rgba(13, 15, 17, 0.72); border-bottom-color: rgba(255, 255, 255, 0.12); }
+.navbar--blog .navbar-inner { height: 56px; gap: 32px; max-width: 1120px; padding: 0 32px; }
+.brand--log { align-items: center; gap: 0; }
+.brand-cn {
+  font-family: 'WB Serif Log', 'WB Serif Page', 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', serif;
+  font-weight: 300;
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: var(--text-bright);
+  white-space: nowrap;
+}
+.brand-log {
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--text-faint);
+  line-height: 1.6;
+  align-self: center;
+}
+.navbar--blog .nav-links { gap: 26px; }
+.navbar--blog .nav-links a { font-size: 0.8125rem; font-weight: 400; letter-spacing: 0.02em; color: var(--text-secondary); }
+.navbar--blog .nav-links a:hover,
+.navbar--blog .nav-links a.router-link-active { color: var(--text-bright); }
+.navbar--blog .nav-links a::after { background: var(--accent); bottom: -6px; }
+.navbar--blog .btn-login { height: 34px; padding: 0 14px; border-radius: 0; font-size: 0.8125rem; border-color: var(--border); }
+.navbar--blog .btn-login:hover { background: transparent; color: var(--text-bright); border-color: var(--border-strong); }
+.navbar--blog .btn-write { height: 34px; padding: 0 16px; border-radius: 0; font-size: 0.8125rem; background: var(--text-bright); color: var(--bg); }
+.navbar--blog .btn-write:hover { background: #fff; color: var(--bg); }
+.navbar--blog .nav-toggle { border-radius: 0; }
 .nav-links { display: flex; gap: 32px; flex: 1; }
 .nav-links a { display: flex; align-items: center; gap: 6px; text-decoration: none; font-size: 0.9375rem; font-weight: 450; color: var(--text-secondary); transition: color var(--dur-hover) var(--ease-out); position: relative; white-space: nowrap; }
 .nav-links a:hover, .nav-links a.router-link-active { color: var(--text-bright); }

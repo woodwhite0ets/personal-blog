@@ -1,54 +1,32 @@
 <template>
-  <section class="post-list-section">
-    <!-- 分区标题 -->
-    <div class="section-head">
-      <h2 class="section-title">文章</h2>
-      <span class="section-count">{{ posts.length }} 篇</span>
-      <button v-if="emptyText" class="btn btn-secondary btn-sm btn-refresh" @click="$emit('refresh')" title="刷新">
-        ↻
-      </button>
+  <section class="bk-list">
+    <div v-if="loading" class="bk-index" aria-hidden="true">
+      <div v-for="n in 6" :key="n" class="bk-skeleton"><i></i><i></i></div>
     </div>
 
-    <!-- 加载状态 -->
-    <div v-if="loading" class="skeleton-wrap">
-      <div class="skeleton-card" v-for="n in 3" :key="n">
-        <div class="skel-line skel-tag"></div>
-        <div class="skel-line skel-title"></div>
-        <div class="skel-line skel-excerpt"></div>
-        <div class="skel-line skel-meta"></div>
-      </div>
+    <div v-else-if="error" class="bk-state bk-state-error" role="alert">
+      {{ error }}<button type="button" class="bk-retry" @click="$emit('refresh')">重试</button>
     </div>
 
-    <!-- 错误状态 -->
-    <div v-else-if="error" class="state-box error" role="alert">
-      <span class="err-prefix">错误!</span>
-      <span class="state-text">{{ error }}</span>
-      <button class="link-btn" @click="$emit('refresh')">重试</button>
-    </div>
+    <p v-else-if="!posts.length" class="bk-state">{{ emptyText || '暂无文章' }}</p>
 
-    <!-- 空状态 -->
-    <div v-else-if="posts.length === 0" class="state-box">
-      <span class="state-text">{{ emptyText || '暂无文章' }}</span>
-    </div>
-
-    <!-- 文章列表 -->
     <template v-else>
-      <div
-          v-for="(post, i) in posts"
-          :key="post.id"
-          v-reveal
-          :style="{ transitionDelay: (i % 5) * 70 + 'ms' }"
-        >
-          <PostCard :post="post" :index="i" />
-        </div>
+      <ul class="bk-index">
+        <li v-for="(p, i) in posts" :key="p.id" class="bk-index-item">
+          <router-link class="bk-row" :to="`/post/${p.slug || p.id}`">
+            <span class="bk-row-no">{{ archiveNo(startNo - i) }}</span>
+            <span class="bk-row-title">
+              {{ p.title }}<span v-if="p.is_pinned" class="bk-pin">置顶</span>
+            </span>
+            <span class="bk-row-topic">{{ topicOf(p) }}</span>
+            <span class="bk-row-meta">{{ metaLine(p) }}</span>
+            <span class="bk-row-sub">{{ metaLine(p) }}</span>
+          </router-link>
+        </li>
+      </ul>
 
-      <!-- 加载更多 -->
-      <div v-if="hasMore" class="load-more-wrap">
-        <button
-          @click="$emit('load-more')"
-          class="btn btn-secondary btn-load-more"
-          :disabled="loadingMore"
-        >
+      <div v-if="hasMore" class="bk-load-more">
+        <button type="button" class="bk-btn bk-btn-ghost" :disabled="loadingMore" @click="$emit('load-more')">
           {{ loadingMore ? '加载中…' : '更多文章' }}
         </button>
       </div>
@@ -57,156 +35,35 @@
 </template>
 
 <script setup>
-import PostCard from './views/PostCard.vue'
+import { archiveNo, metaLine, topicOf } from '../../utils/format.js'
 
 defineProps({
-  posts: {
-    type: Array,
-    default: () => [],
-  },
-  loading: {
-    type: Boolean,
-    default: false,
-  },
-  loadingMore: {
-    type: Boolean,
-    default: false,
-  },
-  error: {
-    type: String,
-    default: '',
-  },
-  hasMore: {
-    type: Boolean,
-    default: false,
-  },
-  emptyText: {
-    type: String,
-    default: '',
-  },
+  posts: { type: Array, default: () => [] },
+  loading: { type: Boolean, default: false },
+  loadingMore: { type: Boolean, default: false },
+  error: { type: String, default: '' },
+  hasMore: { type: Boolean, default: false },
+  emptyText: { type: String, default: '' },
+  // 列表第一篇的档案编号（按发布时间从新到旧倒序）
+  startNo: { type: Number, default: 0 },
 })
 
 defineEmits(['load-more', 'refresh'])
 </script>
 
 <style scoped>
-.post-list-section {
-  /* 容器 */
+.bk-load-more { padding: 28px 0 0; }
+.bk-load-more .bk-btn { width: 100%; }
+.bk-pin {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  font-family: var(--bk-mono);
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+  vertical-align: 2px;
 }
-
-/* ====== 分区标题 ====== */
-.section-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 28px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-
-.section-title {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text);
-  letter-spacing: 0.5px;
-}
-
-.section-count {
-  font-size: 0.6875rem;
-  color: var(--text-muted);
-  margin-left: auto;
-}
-
-.btn-refresh {
-  background: none;
-  font-size: 0.875rem;
-  border-radius: 4px;
-  padding: 2px 8px;
-}
-
-.btn-refresh:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-/* ====== 状态 ====== */
-.state-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 48px 20px;
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-}
-
-.state-box.error {
-  color: var(--err);
-  flex-direction: column;
-  gap: 8px;
-}
-
-.err-prefix {
-  font-weight: 700;
-  letter-spacing: 1px;
-  font-size: 0.75rem;
-}
-
-.state-text {
-  color: inherit;
-}
-
-.link-btn {
-  font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--accent);
-  background: none;
-  border: none;
-  cursor: pointer;
-  text-decoration: underline;
-  transition: color 0.2s;
-}
-
-.link-btn:hover {
-  color: var(--accent-hover);
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* ====== 加载更多 ====== */
-.load-more-wrap {
-  text-align: center;
-  padding: 36px 0 12px;
-}
-
-.btn-load-more {
-  background: none;
-  padding: 10px 28px;
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-}
-
-.btn-load-more:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-
-/* ====== 骨架屏 ====== */
-.skeleton-wrap { display: flex; flex-direction: column; gap: 0; }
-.skeleton-card { background-color: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 22px; }
-.skel-line { height: 12px; border-radius: 4px; background: linear-gradient(90deg, var(--bg-float) 25%, var(--bg-elevated) 50%, var(--bg-float) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; margin-bottom: 12px; }
-.skel-tag { width: 60px; height: 10px; }
-.skel-title { width: 70%; height: 16px; }
-.skel-excerpt { width: 90%; }
-.skel-meta { width: 40%; margin-bottom: 0; }
-
-/* 信笺风分区标题 */
-.section-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 8px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-.section-title { font-family: var(--font-hand); font-size: 1.5rem; font-weight: 400; color: var(--text-bright); margin: 0; }
-.section-count { font-size: 0.8125rem; color: var(--text-dim); }
-.btn-load-more { border-radius: 4px; }
 </style>
