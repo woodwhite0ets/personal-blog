@@ -124,17 +124,21 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
   let enabled = false
   let mq
 
-  // 系统减动效与站内 ?motion=off 是同一个口径：只画一帧，不起 rAF。
-  // （?motion=off 会被 CompanyShell 记进 localStorage，站内跳转后仍然生效。）
-  function motionOff() {
+  // 动效开关优先级：当前 URL 的 ?motion=on / ?motion=off 硬覆盖一切（含系统减动效），
+  // 都没有时才看 prefers-reduced-motion。不读 localStorage.co-motion：那个键是外壳
+  // 入场动效的持久化逃生开关，不应把背景星场永久冻住（子页跳转后星场照常动）。
+  function motionParam() {
     try {
-      const q = new URLSearchParams(window.location.search)
-      if (q.get('motion') === 'off') return true
-      if (q.get('motion') === 'on') return false
-      return localStorage.getItem('co-motion') === 'off'
-    } catch (e) { return false }
+      const m = new URLSearchParams(window.location.search).get('motion')
+      return m === 'off' || m === 'on' ? m : null
+    } catch (e) { return null }
   }
-  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || motionOff()
+  const reduced = () => {
+    const m = motionParam()
+    if (m === 'on') return false
+    if (m === 'off') return true
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }
 
   function levelOf(v, bav) {
     let ix = (v * (LUT_N - 1)) | 0
@@ -375,7 +379,9 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
 
     if (si !== revealIdx) { revealIdx = si; revealT = tt }
     const revAge = tt - revealT
-    const revOn = si === 0 && revAge < 0.85
+    // 减动效 / ?motion=off 只画一帧，那一帧必须是入场完成后的终态：
+    // 不进入扫描阶段，否则噪声会盖住标识且没有下一帧来收尾。
+    const revOn = !reduced() && si === 0 && revAge < 0.85
     const frontY = sy + (revAge / 0.85) * (H + 260) - 130
 
     // 长页（单个 pattern=none 区段、无指针透镜/涟漪、入场扫描已结束）：
