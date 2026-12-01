@@ -1,0 +1,655 @@
+/* ============================================================
+   木白智能 · 技术日志 — 深色档案系统
+   ------------------------------------------------------------
+   公司站是仪表盘，博客是同一片星场里的档案与日志：
+   同一套深色 token、同一支思源宋体、同样的发丝线。
+   装饰只在页头出现一次（星场 + 入场）；往下全部是排版——
+   编号、日期、行距、1px 线，没有卡片阴影、没有渐变按钮。
+
+   这套样式只挂在 html.blog-dark 下（由 utils/theme.js 与
+   public/theme-init.js 按路由打标），登录/后台/编辑器不受影响。
+   ============================================================ */
+
+/* 博客标题用字：从 Noto Serif CJK SC Light 单独裁的子集（约 300 个界面用字，
+   不含全量 CJK；文章标题是用户内容，走系统宋体兜底）。 */
+@font-face {
+  font-family: 'WB Serif Log';
+  src: url('/fonts/noto-serif-sc-300-blog.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+html.blog-dark {
+  color-scheme: dark;
+  background-color: #0d0f11;
+
+  /* 与 company-dark.css 同一份色阶，别在这之外新造颜色 */
+  --ground: #0d0f11;
+  --panel: #111518;
+  --deeper: #0a0c0e;
+  --code: #14191c;
+
+  --ink: #e8edee;
+  --ink-2: #d6dde0;
+  --muted: #a2adb0;
+  --faint: #8e999d;
+
+  --signal: #a9bcc3;
+  --signal-hover: #c9d7dc;
+
+  --line: rgba(255, 255, 255, 0.12);
+  --line-soft: rgba(255, 255, 255, 0.07);
+  --grid: rgba(255, 255, 255, 0.05);
+
+  /* 复用全局 token 名，让导航、页脚、旧组件一起变深 */
+  --bg: var(--ground);
+  --bg-elevated: var(--panel);
+  --bg-float: #171d21;
+  --bg-deeper: var(--deeper);
+  --bg-code: var(--code);
+
+  --text-bright: var(--ink);
+  --text: var(--ink-2);
+  --text-secondary: var(--muted);
+  --text-dim: #9aa5a8;
+  --text-muted: var(--faint);
+  --text-faint: var(--faint);
+  --text-hint: #7d888c;
+
+  --accent: var(--signal);
+  --accent-hover: var(--signal-hover);
+  --on-accent: var(--ground);
+
+  --border: var(--line);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --border-a30: rgba(255, 255, 255, 0.1);
+  --border-a50: rgba(255, 255, 255, 0.18);
+  --divider: rgba(255, 255, 255, 0.1);
+
+  --overlay-a1: rgba(255, 255, 255, 0.01);
+  --overlay-a15: rgba(255, 255, 255, 0.015);
+  --overlay-a2: rgba(255, 255, 255, 0.02);
+  --overlay-a3: rgba(255, 255, 255, 0.03);
+  --overlay-a4: rgba(255, 255, 255, 0.04);
+  --overlay-a5: rgba(255, 255, 255, 0.05);
+  --overlay-a8: rgba(255, 255, 255, 0.08);
+  --overlay-a10: rgba(255, 255, 255, 0.1);
+
+  --navbar-bg: rgba(13, 15, 17, 0.72);
+  --modal-overlay: rgba(0, 0, 0, 0.62);
+  --shadow: rgba(0, 0, 0, 0.5);
+  --shadow-soft: rgba(0, 0, 0, 0.45);
+  --shadow-card: none;
+
+  --err: #e08a76;
+  --ok: #7fcbb9;
+  --warn: #d8b26a;
+
+  --page-w: 1120px;
+  --page-pad: 32px;
+
+  /* 阅读页专用 */
+  --bk-w: 1120px;
+  --bk-pad: 32px;
+  --bk-serif: 'WB Serif Log', 'WB Serif Page', 'Noto Serif CJK SC', 'Noto Serif SC',
+    'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  --bk-sans: var(--font-sans);
+  --bk-mono: var(--font-mono);
+  --bk-measure: 68ch;
+}
+
+html.blog-dark,
+html.blog-dark body {
+  background-color: var(--ground);
+}
+
+html.blog-dark body {
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+html.blog-dark ::selection { background: rgba(169, 188, 195, 0.3); color: #fff; }
+html.blog-dark :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* 浅绿纸面时代的残留：底图与水印在深色下没有意义 */
+html.blog-dark .page-wash,
+html.blog-dark .edge-label { display: none; }
+
+/* 旧页面的 .btn 先兜住，避免这一批还没重排的页面出现浅色块；
+   重排过的页面用 .bk-btn / .bk-link。 */
+html.blog-dark .btn {
+  border-radius: 0;
+  border-color: var(--line);
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+  font-family: var(--font-sans);
+}
+html.blog-dark .btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-bright);
+}
+html.blog-dark .btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ground);
+}
+html.blog-dark .btn-primary:hover:not(:disabled) {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ground);
+}
+html.blog-dark input,
+html.blog-dark textarea,
+html.blog-dark select {
+  background-color: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+/* ============================================================
+   共用骨架
+   ============================================================ */
+.bk-page {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+/* 星场 canvas 是 position:fixed + z-index:0；普通流内容会被它（不透明底）盖住，
+   所以页面主体必须自成一个更高的层。页脚/顶栏组件本身已带 z-index。 */
+.bk-page > main { position: relative; z-index: 1; }
+.bk-wrap {
+  width: 100%;
+  max-width: var(--bk-w);
+  margin: 0 auto;
+  padding-left: var(--bk-pad);
+  padding-right: var(--bk-pad);
+}
+.bk-mono {
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.bk-serif {
+  font-family: var(--bk-serif);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+.bk-kicker {
+  margin: 0;
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.bk-h1 {
+  margin: 0;
+  font-family: var(--bk-serif);
+  font-weight: 300;
+  font-size: clamp(44px, 7vw, 84px);
+  line-height: 1.04;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.bk-h2 {
+  margin: 0;
+  font-family: var(--bk-serif);
+  font-weight: 300;
+  font-size: clamp(21px, 1.9vw, 27px);
+  line-height: 1.3;
+  letter-spacing: 0.015em;
+  color: var(--ink);
+}
+.bk-lead {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.9;
+  color: var(--text-secondary);
+  max-width: 30em;
+  text-wrap: pretty;
+}
+
+/* 章节：只有一条发丝线，没有底、没有影 */
+.bk-sec { padding: 48px 0; border-top: 1px solid var(--line); }
+.bk-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 10px;
+}
+.bk-sec-head .bk-h2 { flex: 1; }
+.bk-more {
+  font-family: var(--bk-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+  transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out);
+}
+.bk-more:hover { color: var(--ink); border-color: var(--ink); }
+
+/* ============================================================
+   索引行：编号｜标题｜主题｜日期 / 时长
+   hover 只做两件事：标题变亮 + 左侧 24px 短横线
+   ============================================================ */
+.bk-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.bk-index-item { margin: 0; padding: 0; }
+.bk-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 160px) 150px;
+  align-items: baseline;
+  gap: 0 20px;
+  min-height: 56px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--text);
+  transition: color var(--dur-hover) var(--ease-out);
+}
+.bk-row::before {
+  content: "";
+  position: absolute;
+  left: -32px;
+  top: 50%;
+  width: 24px;
+  height: 1px;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+.bk-row:hover::before { transform: scaleX(1); }
+.bk-row-no {
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  transition: color var(--dur-hover) var(--ease-out);
+}
+.bk-row-title {
+  margin: 0;
+  font-family: var(--bk-serif);
+  font-weight: 300;
+  font-size: 20px;
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+  color: var(--ink);
+  transition: color var(--dur-hover) var(--ease-out);
+}
+.bk-row-topic {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bk-row-meta {
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  text-align: right;
+  white-space: nowrap;
+}
+.bk-row-sub { display: none; }
+.bk-row:hover .bk-row-title,
+.bk-row:focus-visible .bk-row-title { color: var(--signal-hover); }
+.bk-row:hover .bk-row-no { color: var(--signal); }
+
+/* 390：编号退到第二行，标题可换行；整行仍是点击目标，高度 ≥44px */
+@media (max-width: 720px) {
+  .bk-row {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 2px 12px;
+    min-height: 64px;
+    padding: 14px 0;
+  }
+  .bk-row::before { display: none; }
+  .bk-row-no { grid-column: 1; grid-row: 1 / span 2; align-self: start; padding-top: 5px; }
+  .bk-row-title { grid-column: 2; grid-row: 1; font-size: 17px; line-height: 1.55; }
+  .bk-row-topic { display: none; }
+  .bk-row-meta { display: none; }
+  .bk-row-sub {
+    display: block;
+    grid-column: 2;
+    grid-row: 2;
+    margin: 4px 0 0;
+    font-family: var(--bk-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+  }
+}
+
+/* 顶栏搜索：按钮 + 展开输入，交互沿用旧版（点放大镜展开、Esc 收起、回车搜索） */
+.bk-search { display: flex; align-items: center; }
+.bk-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out);
+}
+.bk-search-btn:hover { color: var(--ink); border-color: var(--line); }
+.bk-search.active .bk-search-btn { border-color: var(--line); border-right: 0; color: var(--ink); }
+.bk-search-input {
+  width: 190px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-left: 0;
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  outline: none;
+}
+.bk-search-input::placeholder { color: var(--faint); }
+.bk-search-input:focus { border-color: var(--border-strong); }
+@media (max-width: 560px) {
+  .bk-search-input { width: 132px; }
+}
+
+/* ============================================================
+   按钮 / 链接
+   ============================================================ */
+.bk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--ground);
+  font: 400 14px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
+}
+.bk-btn:hover { background: #fff; border-color: #fff; }
+.bk-btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--text);
+}
+.bk-btn-ghost:hover { background: rgba(255, 255, 255, 0.04); border-color: var(--border-strong); color: var(--ink); }
+
+.bk-link {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out);
+}
+.bk-link:hover { color: var(--ink); border-color: var(--ink); }
+
+/* ============================================================
+   页头（列表 / 归档 / 标签 / 系列共用）
+   ------------------------------------------------------------
+   星场只画在这一段：useStarField 用视口坐标，页头以下
+   落在区段之外，canvas 画的就是地面色。
+   ============================================================ */
+.bk-head-field {
+  position: relative;
+  min-height: 300px;
+  display: flex;
+  align-items: flex-end;
+  padding: 96px 0 40px;
+  border-bottom: 1px solid var(--line);
+}
+.bk-head-field .bk-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.bk-head-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: end; }
+.bk-head-text { max-width: 46em; }
+.bk-head-title { margin: 10px 0 0; }
+.bk-head-sub { margin: 14px 0 0; }
+.bk-head-disc { width: 180px; height: 180px; align-self: end; }
+@media (max-width: 720px) {
+  .bk-head-field { min-height: 240px; padding: 80px 0 28px; }
+  .bk-head-inner { grid-template-columns: minmax(0, 1fr); }
+  /* 盘不能 display:none：useStarField 用它定位像素标，尺寸为 0 会把标识画到左上角 */
+  .bk-head-disc { position: absolute; right: 20px; bottom: 20px; width: 96px; height: 96px; }
+  .bk-head-text { padding-right: 108px; }
+  .bk-h1 { font-size: clamp(38px, 12vw, 56px); }
+}
+
+/* 空态 / 错误态：一行字，不做插画 */
+.bk-state {
+  padding: 48px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.bk-state-error { color: var(--err); }
+.bk-retry {
+  margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+}
+.bk-skeleton { padding: 15px 0; border-bottom: 1px solid var(--line); }
+.bk-skeleton i {
+  display: block;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  animation: bkPulse 1.4s ease-in-out infinite;
+}
+.bk-skeleton i + i { margin-top: 10px; width: 40%; }
+@keyframes bkPulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+/* ============================================================
+   正文（文章页 + 笔记共用）
+   ------------------------------------------------------------
+   阅读面纯 #0d0f11：不挂星场、不铺网格。衬线 17px / 1.95，
+   行宽 ≤68ch（中文约 38–42 字）。对比度 #d6dde0 on #0d0f11 ≈ 11:1。
+   ============================================================ */
+html.blog-dark .post-content.markdown-body {
+  font-family: var(--bk-serif);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.95;
+  letter-spacing: 0.012em;
+  color: var(--ink-2);
+  max-width: var(--bk-measure);
+  text-align: left;
+}
+html.blog-dark .post-content.markdown-body p { margin: 0 0 1.6em; }
+html.blog-dark .post-content.markdown-body h1,
+html.blog-dark .post-content.markdown-body h2,
+html.blog-dark .post-content.markdown-body h3,
+html.blog-dark .post-content.markdown-body h4,
+html.blog-dark .post-content.markdown-body h5,
+html.blog-dark .post-content.markdown-body h6 {
+  font-family: var(--bk-serif);
+  font-weight: 300;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+}
+html.blog-dark .post-content.markdown-body h2 {
+  margin: 2.2em 0 0.9em;
+  padding-bottom: 0.5em;
+  font-size: 1.55em;
+  border-bottom: 1px solid var(--line);
+}
+html.blog-dark .post-content.markdown-body h3 { margin: 1.9em 0 0.7em; font-size: 1.24em; }
+html.blog-dark .post-content.markdown-body h4 { margin: 1.6em 0 0.6em; font-size: 1.08em; color: var(--ink-2); }
+html.blog-dark .post-content.markdown-body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+  background: none;
+}
+html.blog-dark .post-content.markdown-body a:hover { color: var(--signal-hover); text-decoration-color: currentColor; }
+html.blog-dark .post-content.markdown-body strong { font-weight: 500; color: var(--ink); }
+html.blog-dark .post-content.markdown-body code {
+  font-family: var(--bk-mono);
+  font-size: 0.84em;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--code);
+  color: var(--signal-hover);
+}
+html.blog-dark .post-content.markdown-body pre {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--code);
+  padding: 18px 20px;
+  overflow-x: auto;
+  line-height: 1.65;
+  font-size: 13.5px;
+}
+html.blog-dark .post-content.markdown-body pre code {
+  border: 0;
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  color: inherit;
+}
+html.blog-dark .post-content.markdown-body blockquote {
+  margin: 1.8em 0;
+  padding: 2px 0 2px 20px;
+  border-left: 1px solid var(--signal);
+  color: var(--text-secondary);
+  font-style: normal;
+}
+html.blog-dark .post-content.markdown-body blockquote p { margin-bottom: 0.8em; }
+html.blog-dark .post-content.markdown-body blockquote p:last-child { margin-bottom: 0; }
+html.blog-dark .post-content.markdown-body hr {
+  height: 1px;
+  margin: 2.4em 0;
+  border: 0;
+  background: var(--line);
+}
+html.blog-dark .post-content.markdown-body img {
+  border: 1px solid var(--line);
+  background: var(--deeper);
+}
+html.blog-dark .post-content.markdown-body ul,
+html.blog-dark .post-content.markdown-body ol { margin: 0 0 1.6em; padding-left: 1.4em; }
+html.blog-dark .post-content.markdown-body li { margin: 0 0 0.4em; }
+html.blog-dark .post-content.markdown-body li::marker { color: var(--faint); }
+html.blog-dark .post-content.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.8em 0;
+  font-size: 0.92em;
+}
+html.blog-dark .post-content.markdown-body th,
+html.blog-dark .post-content.markdown-body td {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+html.blog-dark .post-content.markdown-body th {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--panel);
+}
+
+/* 代码块 chrome（语言标签 + 复制） */
+html.blog-dark .code-block {
+  margin: 1.8em 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--code);
+}
+html.blog-dark .code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--bk-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+html.blog-dark .code-copy {
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font-family: var(--bk-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+html.blog-dark .code-copy:hover { color: var(--ink); }
+
+/* 站级滚动进度（App.vue）：文章页用信号色一条细线 */
+html.blog-dark .scroll-progress { background: var(--signal); height: 1px; }
+html.blog-dark .back-to-top {
+  border-radius: 0;
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+/* 页脚：与公司站同一套信息与版式，深色下只用 token */
+html.blog-dark .footer { border-top-color: var(--line); }
+
+@media (max-width: 720px) {
+  html.blog-dark { --bk-pad: 20px; --page-pad: 20px; }
+  .bk-sec { padding: 36px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-row::before { transition: none; }
+  .bk-skeleton i { animation: none; }
+}
+
+/* ?motion=off 硬覆盖：外壳入场与骨架屏都走终态（星场的开关在 utils/motion.js） */
+html[data-motion="off"] .bk-rise { animation: none; opacity: 1; transform: none; }
+html[data-motion="off"] .bk-skeleton i { animation: none; }
+html[data-motion="off"] .bk-row::before { transition: none; }

@@ -1,231 +1,82 @@
 <template>
-  <div class="forum-page">
-    <div class="page-wash" aria-hidden="true"></div>
-
-    <span class="edge-label" aria-hidden="true">文章 · woodwhite@blog</span>
-
-    <!-- ====== 导航栏 ====== -->
+  <div class="blog-page bk-page">
     <SiteNav>
-  <template #search>
-<div class="search-wrap" :class="{ active: searchActive }">
-            <button class="btn btn-icon btn-search" type="button" aria-label="搜索文章" title="搜索" @click="toggleSearch">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/>
-                <path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              </svg>
-            </button>
-            <input
-              v-if="searchActive"
-              ref="searchInput"
-              v-model="searchQuery" name="search"
-              type="text"
-              class="search-input"
-              placeholder="搜索帖子…"
-              @keydown.escape="closeSearch"
-              @keydown.enter="doSearch"
-            />
-          </div>
-  </template>
-</SiteNav>
+      <template #search>
+        <LogSearch base-path="/forum" placeholder="搜索帖子…" />
+      </template>
+    </SiteNav>
 
-    <!-- ====== Hero：论坛介绍 ====== -->
-    <section class="ed-hero deco-hero">
-      <h1 class="ed-hero-title">文章</h1>
-      <p class="ed-hero-excerpt">写全栈开发、系统架构与开源实践，这里有全部文章。</p>
-    </section>
+    <LogHeader kicker="文章 · INDEX" title="文章" :sub="headSub" />
 
-    <!-- ====== 主体 ====== -->
-    <div class="main-layout">
-      <main class="forum-main">
-      <!-- 标签过滤提示 -->
-      <div v-if="activeTag" class="tag-filter-bar" >
-        
-        <span class="filter-label">筛选:</span>
-        <span class="filter-tag">#{{ activeTag }}</span>
-        <router-link :to="clearTagLink" class="filter-clear">× 清除</router-link>
-      </div>
+    <main class="bk-wrap bk-forum-main">
+      <!-- 筛选 / 排序：参数与旧版一致（?tag= ?search= ?sort=popular） -->
+      <div class="bk-toolbar">
+        <span class="bk-mono bk-total">共 {{ loading ? '…' : totalPosts }} 篇</span>
 
-      <!-- 搜索过滤提示 -->
-      <div v-if="activeSearch" class="tag-filter-bar" >
-        
-        <span class="filter-label">搜索:</span>
-        <span class="filter-tag">&quot;{{ activeSearch }}&quot;</span>
-        <router-link :to="clearSearchLink" class="filter-clear">× 清除</router-link>
-      </div>
+        <div class="bk-filter-row">
+          <span v-if="activeTag" class="bk-filter">
+            <span class="bk-filter-k">筛选</span>
+            <span class="bk-filter-v">#{{ activeTag }}</span>
+            <router-link :to="clearTagLink" class="bk-filter-x" aria-label="清除标签筛选">×</router-link>
+          </span>
+          <span v-if="activeSearch" class="bk-filter">
+            <span class="bk-filter-k">搜索</span>
+            <span class="bk-filter-v">“{{ activeSearch }}”</span>
+            <router-link :to="clearSearchLink" class="bk-filter-x" aria-label="清除搜索">×</router-link>
+          </span>
+        </div>
 
-      <!-- 排序切换 -->
-      <div class="sort-bar">
-        <span class="sort-count meta-mono">共 {{ totalPosts }} 篇</span>
-        <span class="sub-nav">
-          <router-link class="sub-nav-link meta-mono" to="/tags">按分类</router-link>
-          <router-link class="sub-nav-link meta-mono" to="/archive">按时间</router-link>
-        </span>
-        <div class="sort-group">
-          <span class="sort-label">排序</span>
+        <div class="bk-sort">
+          <router-link class="bk-sort-link" to="/tags">按主题</router-link>
+          <router-link class="bk-sort-link" to="/archive">按时间</router-link>
+          <span class="bk-sort-sep" aria-hidden="true"></span>
           <button
-            class="sort-btn"
+            type="button"
+            class="bk-sort-btn"
             :class="{ active: sortMode === 'latest' }"
+            :aria-pressed="sortMode === 'latest'"
             @click="switchSort('latest')"
           >最新</button>
           <button
-            class="sort-btn"
+            type="button"
+            class="bk-sort-btn"
             :class="{ active: sortMode === 'popular' }"
+            :aria-pressed="sortMode === 'popular'"
             @click="switchSort('popular')"
           >热门</button>
         </div>
       </div>
-        <!-- 编辑式条目列表 -->
-      <div v-if="loading" class="state-box" role="status" aria-live="polite">正在加载…</div>
-      <div v-else-if="error" class="state-box error" role="alert">{{ error }}</div>
-      <div v-else-if="!posts.length" class="state-box" aria-live="polite">暂无文章。</div>
-      <template v-else>
-        <article v-for="(p, i) in posts" :key="p.id" class="ed-entry" :class="{ 'is-featured': i === 0 && isDefaultView }">
-          <span class="deco-idx meta-mono">{{ String(i + 1).padStart(2, '0') }}</span>
-          <div class="ed-entry-body">
-            <h3 class="ed-entry-title">
-              <router-link :to="`/post/${p.slug || p.id}`" class="deco-link"><template
-                v-for="(seg, k) in hl(p.title)" :key="`t${k}`"
-              ><mark v-if="seg.m" class="hl-hit">{{ seg.t }}</mark><template v-else>{{ seg.t }}</template></template></router-link>
-            </h3>
-            <p class="ed-entry-excerpt"><template
-              v-for="(seg, k) in hl(excerptOf(p))" :key="`e${k}`"
-            ><mark v-if="seg.m" class="hl-hit">{{ seg.t }}</mark><template v-else>{{ seg.t }}</template></template></p>
-            <p class="ed-entry-meta"><time>{{ p.date }}</time><span class="meta-minor">{{ readLabel(p) }} · {{ p.views || 0 }} 次浏览</span></p>
-          </div>
-        </article>
-        <button v-if="hasMore" class="ed-more-btn" :disabled="loadingMore" @click="loadMore">
-          {{ loadingMore ? '加载中…' : '加载更多' }}
-        </button>
-      </template>
 
-      </main>
+      <PostList
+        :posts="posts"
+        :loading="loading"
+        :loading-more="loadingMore"
+        :error="error"
+        :has-more="hasMore"
+        :start-no="startNo"
+        :empty-text="emptyText"
+        @load-more="loadMore"
+        @refresh="fetchPosts(1)"
+      />
+    </main>
 
-      <!-- 侧边栏 -->
-      <aside class="sidebar">
-        <div v-if="contributors.length" class="sidebar-panel">
-          <div class="panel-bar">
-            <span class="panel-title deco-rule">作者</span>
-          </div>
-          <div class="panel-body">
-            <router-link
-              v-for="c in contributors"
-              :key="c.username"
-              :to="`/user/${c.username}`"
-              class="contributor-item"
-            >
-              <UserAvatar :src="c.avatar" :alt="c.username" size="xs" />
-              <span class="contributor-name">@{{ c.username }}</span>
-              <span class="contributor-count">{{ c.count }} 篇</span>
-            </router-link>
-          </div>
-        </div>
-
-        <div class="sidebar-panel">
-          <div class="panel-bar">
-            <span class="panel-title deco-rule">标签</span>
-          </div>
-          <div class="panel-body">
-            <div class="tag-cloud">
-              <router-link
-                v-for="tag in tags"
-                :key="tag.name"
-                :to="`/forum?tag=${encodeURIComponent(tag.name)}`"
-                class="tag" :class="[tag.size, { selected: activeTag === tag.name }]"
-              >
-                #{{ tag.name }}
-              </router-link>
-              <span v-if="!tags.length" class="no-tags">— 暂无标签</span>
-            </div>
-          </div>
-        </div>
-
-      </aside>
-      <span class="deco-end" aria-hidden="true" style="grid-column: 1 / -1"></span>
-    </div>
-
-    <SiteFooter command='echo "© 2026 woodwhite@blog — 社区论坛"' />
+    <SiteFooter />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { stripMarkdown } from '../../utils/excerpt.js'
 import SiteNav from '../common/SiteNav.vue'
 import SiteFooter from '../common/SiteFooter.vue'
-import UserAvatar from '../common/UserAvatar.vue'
-import { useAuth } from '../../stores/auth.js'
+import LogHeader from '../common/LogHeader.vue'
+import LogSearch from '../common/LogSearch.vue'
+import PostList from './PostList.vue'
+import { fetchBlogIndex } from '../../utils/blogApi.js'
 
 const route = useRoute()
-
-// 后端给的是 "2 min read" 这类英文，页面统一成中文
-// 摘要开头常常重复标题（文章第一段就是标题），按字符逐位比对后剥掉
-const excerptOf = (p) => {
-  const raw = String(stripMarkdown(p.excerpt, 180) || '')
-  const title = String(p.title || '').replace(/\s+/g, '')
-  let idx = 0
-  let matched = 0
-  while (idx < raw.length && matched < title.length) {
-    const ch = raw[idx]
-    if (!/\s/.test(ch)) {
-      if (ch !== title[matched]) break
-      matched += 1
-    }
-    idx += 1
-  }
-  const rest = matched === title.length && title.length > 0
-    ? raw.slice(idx).replace(/^[\s:：,，。—\-、]+/, '')
-    : raw
-  // 摘要里残留的双破折号换成逗号（正文存量数据里有）
-  return rest.replace(/——/g, '，').replace(/\s+/g, ' ').trim()
-}
-
-const readLabel = (p) => {
-  const m = String(p.read_time || '').match(/(\d+)/)
-  return m ? `${m[1]} 分钟` : '短读'
-}
 const router = useRouter()
-const { currentUser, isLoggedIn, isAdmin } = useAuth()
 
-// ====== 用户菜单 ======
-const showUserMenu = ref(false)
-const userMenuRef = ref(null)
-
-// ====== 搜索状态 ======
-const searchActive = ref(false)
-const searchQuery = ref('')
-
-// 搜索结果里把命中的词标出来（后端已在排序上让标题命中靠前，这里补可见性）
-function hl(text) {
-  const term = searchQuery.value.trim()
-  const src = String(text || '')
-  if (!term) return [{ t: src, m: false }]
-  const lower = src.toLowerCase()
-  const lt = term.toLowerCase()
-  const out = []
-  let i = 0
-  while (i < src.length) {
-    const j = lower.indexOf(lt, i)
-    if (j < 0) { out.push({ t: src.slice(i), m: false }); break }
-    if (j > i) out.push({ t: src.slice(i, j), m: false })
-    out.push({ t: src.slice(j, j + term.length), m: true })
-    i = j + term.length
-  }
-  return out.filter((x) => x.t)
-}
-const searchInput = ref(null)
-
-
-function handleClickOutside(e) {
-  if (userMenuRef.value && !userMenuRef.value.contains(e.target)) {
-    showUserMenu.value = false
-  }
-}
-
-onMounted(() => document.addEventListener('click', handleClickOutside))
-onUnmounted(() => document.removeEventListener('click', handleClickOutside))
-
-// ====== 数据 ======
 const posts = ref([])
 const loading = ref(false)
 const loadingMore = ref(false)
@@ -234,71 +85,47 @@ const currentPage = ref(1)
 const totalPages = ref(1)
 const totalPosts = ref(0)
 
-// ====== 从 API 获取全站标签 ======
-const tags = ref([])
+const activeTag = computed(() => String(route.query.tag || ''))
+const activeSearch = computed(() => String(route.query.search || ''))
+const sortMode = ref(route.query.sort === 'popular' ? 'popular' : 'latest')
 
-async function fetchTags() {
-  try {
-    const res = await fetch('/api/tags')
-    if (res.ok) {
-      const data = await res.json()
-      tags.value = (data.tags || []).map(t => ({
-        name: t.name,
-        size: t.post_count >= 5 ? 'lg' : t.post_count >= 3 ? 'md' : t.post_count >= 2 ? 'sm' : 'xs',
-      }))
-    }
-  } catch { /* ignore */ }
-}
-
-// ====== 论坛活跃用户 ======
-const contributors = ref([])
-
-async function fetchContributors() {
-  try {
-    const res = await fetch('/api/authors')
-    if (res.ok) {
-      const data = await res.json()
-      contributors.value = (data.authors || []).map(a => ({
-        username: a.username,
-        avatar: a.avatar || '',
-        count: a.post_count,
-      }))
-    }
-  } catch { /* ignore */ }
-}
-
-// ====== 计算属性 ======
 const hasMore = computed(() => currentPage.value < totalPages.value)
-const activeTag = computed(() => route.query.tag || '')
-const activeSearch = computed(() => route.query.search || '')
-// 默认视图（无筛选无搜索、按最新排序）才突出首篇
-const isDefaultView = computed(() => sortMode.value === 'latest' && !activeTag.value && !activeSearch.value)
+// 编号按「已发布总篇数」倒序，翻页后仍以第一篇为最大号，不因追加而整体重排
+const startNo = computed(() => totalPosts.value)
+
+const headSub = computed(() => {
+  if (activeTag.value) return `主题「${activeTag.value}」下的全部文章。`
+  if (activeSearch.value) return `「${activeSearch.value}」的搜索结果，按相关度排序。`
+  return '写系统、训模型、把 AI 落到具体业务里——按时间排的全部文章。'
+})
+
+const emptyText = computed(() => {
+  if (activeSearch.value) return `没有找到与「${activeSearch.value}」相关的文章。`
+  if (activeTag.value) return '这个主题下还没有文章。'
+  return '暂无文章。'
+})
 
 const clearTagLink = computed(() => {
   const query = { ...route.query }
   delete query.tag
   return { path: '/forum', query }
 })
-
 const clearSearchLink = computed(() => {
   const query = { ...route.query }
   delete query.search
   return { path: '/forum', query }
 })
 
-// 排序进 URL：?sort=popular 可分享、刷新不丢
-const sortMode = ref(route.query.sort === 'popular' ? 'popular' : 'latest')
-
 function switchSort(mode) {
   if (sortMode.value === mode) return
   sortMode.value = mode
   const query = { ...route.query }
-  if (mode === 'latest') delete query.sort; else query.sort = mode
+  if (mode === 'latest') delete query.sort
+  else query.sort = mode
   router.replace({ query })
   fetchPosts(1)
 }
 
-// ====== 请求序号守卫 ======
 let fetchSeq = 0
 
 async function fetchPosts(page = 1) {
@@ -307,32 +134,26 @@ async function fetchPosts(page = 1) {
   error.value = ''
 
   try {
-    const tagFilter = route.query.tag || ''
-    const searchFilter = route.query.search || ''
-    let url = `/api/posts?page=${page}&status=published&sort=${sortMode.value}`
-    if (tagFilter) url += `&tag=${encodeURIComponent(tagFilter)}`
-    if (searchFilter) url += `&search=${encodeURIComponent(searchFilter)}`
-
-    const res = await fetch(url)
-    const data = await res.json()
-
-    if (!res.ok) throw new Error(data.message || '请求失败')
-
+    const data = await fetchBlogIndex({
+      page,
+      perPage: 12,
+      sort: sortMode.value,
+      tag: activeTag.value,
+      search: activeSearch.value,
+    })
     if (mySeq !== fetchSeq) return
 
-    if (page === 1) {
-      posts.value = data.posts
-    } else {
-      if (mySeq !== fetchSeq) return
-      posts.value.push(...data.posts)
-    }
+    if (page === 1) posts.value = data.posts
+    else posts.value = posts.value.concat(data.posts)
 
     currentPage.value = data.page
     totalPages.value = data.totalPages
-    totalPosts.value = data.total
+    totalPosts.value = data.contract === 'owner_blog' || data.totalTrusted
+      ? data.total
+      : (page === 1 ? data.posts.length : totalPosts.value + data.posts.length)
   } catch (e) {
     if (mySeq !== fetchSeq) return
-    error.value = e.message || '获取帖子失败'
+    error.value = e?.message ? `获取文章失败：${e.message}` : '获取文章失败'
   } finally {
     if (mySeq === fetchSeq) {
       loading.value = false
@@ -341,287 +162,75 @@ async function fetchPosts(page = 1) {
   }
 }
 
-watch(() => route.query.tag, () => { fetchPosts(1) })
-watch(() => route.query.search, () => { fetchPosts(1) })
-
 async function loadMore() {
+  if (loadingMore.value) return
   loadingMore.value = true
   await fetchPosts(currentPage.value + 1)
 }
 
-// ====== 搜索 ======
-function toggleSearch() {
-  searchActive.value = !searchActive.value
-  if (searchActive.value) {
-    searchQuery.value = activeSearch.value
-    nextTick(() => searchInput.value?.focus())
-  }
-}
+watch(() => route.query.tag, () => fetchPosts(1))
+watch(() => route.query.search, () => fetchPosts(1))
 
-function closeSearch() {
-  searchActive.value = false
-  searchQuery.value = ''
-}
-
-function doSearch() {
-  const query = { ...route.query }
-  if (searchQuery.value.trim()) {
-    query.search = searchQuery.value.trim()
-  } else {
-    delete query.search
-  }
-  router.push({ path: '/forum', query })
-  searchActive.value = false
-}
-
-onMounted(() => { fetchPosts(); fetchTags(); fetchContributors() })
+onMounted(() => fetchPosts(1))
+onUnmounted(() => { fetchSeq++ })
 </script>
 
 <style scoped>
-:root { color-scheme: dark; }
+.bk-forum-main { padding-top: 34px; padding-bottom: 72px; }
 
-.forum-page {
-  min-height: 100dvh;
-  background-color: var(--bg);
-  font-family: var(--font-sans);
-  color: var(--text);
-  position: relative;
-  overflow-x: hidden;
+.bk-toolbar {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
 }
-
-@keyframes scan {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(4px); }
+.bk-total { color: var(--faint); }
+.bk-filter-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.bk-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--text-secondary);
 }
-
-.nav-links a:hover,
-.nav-links a.router-link-active { color: var(--text); }
-.nav-links a.router-link-active .nav-num { color: var(--accent); }
-.nav-toggle.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-.nav-toggle.open span:nth-child(2) { opacity: 0; }
-.nav-toggle.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-
-.btn-search {
-  border-color: var(--border-strong);
-  color: var(--text-dim);
-}
-
-.btn-search:hover { border-color: var(--accent); color: var(--accent); }
-
-.search-wrap {
-  display: flex; align-items: center; gap: 0;
-  position: relative;
-}
-
-.search-wrap.active .btn-search {
-  border-right: none;
-  border-radius: 8px 0 0 6px;
-  border-color: var(--accent); color: var(--accent);
-}
-
-.search-input {
-  width: 200px; height: 34px;
-  padding: 0 12px;
-  background-color: var(--bg-elevated); border: 1px solid var(--border-strong); border-left: none;
-  border-radius: 0 6px 6px 0;
-  color: var(--text);
-  font-family: inherit; font-size: 0.75rem;
-  caret-color: var(--accent);
-  outline: none;
-  animation: searchSlideIn 0.2s ease;
-}
-
-.search-input:focus { border-color: var(--accent); }
-
-.search-input::placeholder { color: var(--text-faint); }
-
-@keyframes searchSlideIn {
-  from { width: 0; opacity: 0; }
-  to { width: 200px; opacity: 1; }
-}
-
-.user-caret.open { transform: rotate(180deg); }
-
-/* ====== Hero ====== */
-.hero {
-  position: relative; z-index: 1;
-  border-bottom: 0;
-  background: transparent;
-}
-
-.hero-title {
-  font-size: 1.75rem; font-weight: 800; line-height: 1.3;
-  margin: 0 0 12px; letter-spacing: -0.5px;
-  color: var(--text-bright);
-}
-
-.hero-excerpt {
-  font-size: 0.875rem; color: var(--text-dim); line-height: 1.7;
-  margin: 0 auto 24px; max-width: 500px;
-}
-
-/* ====== 主体布局 ====== */
-.main-layout {
-  position: relative; z-index: 1;
-  max-width: 1060px; margin: 0 auto; padding: 56px 24px;
-  display: grid; grid-template-columns: 1fr 280px; gap: 56px;
-}
-
-/* ====== 侧边栏 ====== */
-.sidebar { display: flex; flex-direction: column; gap: 20px; }
-
-.sidebar-panel {
-  background-color: var(--bg-elevated); border: 1px solid var(--border);
-  border-radius: 8px; overflow: hidden;
-}
-
-.panel-bar {
-  display: flex; align-items: center; gap: 6px;
-  padding: 0 0 8px;
-  background: none;
-  border-bottom: 1px solid var(--border);
-}
-.dim { opacity: 0.3; }
-
-.panel-title {
-  flex: 1; font-size: 0.6875rem; font-weight: 600;
-  color: var(--text-secondary); text-align: left;
-  letter-spacing: .1em; text-transform: none;
-  font-family: var(--font-mono);
-}
-
-.panel-body { padding: 12px 0 0; }
-
-/* ====== 标签过滤提示 ====== */
-.tag-filter-bar {
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 16px; margin-bottom: 20px;
-  background: transparent;
-  border-bottom: 1px solid var(--border);
-  border-top: none; border-left: none; border-right: none;
-  border-radius: 8px; font-size: 0.75rem;
-}
-
-.sort-bar {
-  grid-column: 1 / -1;
-  display: flex; align-items: center; gap: 14px;
-  margin-bottom: 16px;
-  padding: 10px 16px;
-  background: transparent;
-  border-bottom: 1px solid var(--border);
-  border-top: none; border-left: none; border-right: none;
-  border-radius: 8px;
-}
-.sort-label {
-  font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 1px;
-  color: var(--text-muted);
-}
-.sort-btn {
-  padding: 4px 12px;
-  font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600; letter-spacing: .06em;
-  color: var(--text-dim); background: transparent;
-  border: 1px solid var(--border); border-radius: 4px;
-  cursor: pointer; transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out);
-}
-.sort-btn:hover { border-color: var(--border-strong); color: var(--text); }
-.sort-btn.active { color: var(--text-bright); border-color: var(--text-bright); background: transparent; }
-.filter-label { color: var(--text-muted); text-transform: uppercase; font-size: 0.6875rem; letter-spacing: 1px; }
-.filter-tag { color: var(--accent); font-weight: 600; }
-.filter-clear {
-  margin-left: auto;
-  color: var(--text-dim); text-decoration: none; font-weight: 600;
-  transition: color 0.2s;
-}
-.filter-clear:hover { color: var(--err); }
-
-.tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
-
-.tag {
-  font-size: 0.6875rem; padding: 4px 11px;
-  background: transparent;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  color: var(--text-secondary); cursor: pointer;
-  transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out);
+.bk-filter-k { font-family: var(--bk-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--faint); }
+.bk-filter-v { color: var(--text); }
+.bk-filter-x {
+  margin-left: 2px;
+  color: var(--faint);
   text-decoration: none;
+  font-size: 14px;
+  line-height: 1;
+  padding: 4px;
 }
+.bk-filter-x:hover { color: var(--ink); }
 
-.tag:hover { color: var(--text-bright); border-color: var(--text-bright); }
-.tag.selected { border-color: var(--text-bright); color: var(--text-bright); }
-.tag.lg { font-size: 0.8125rem; font-weight: 600; }
-.tag.md { font-size: 0.75rem; }
-.tag.sm { font-size: 0.6875rem; }
-.tag.xs { font-size: 0.6875rem; opacity: 0.7; }
-
-.contributor-item {
-  display: flex; align-items: center; gap: 8px;
-  padding: 5px 0; font-size: 0.6875rem;
-  color: var(--text-dim); text-decoration: none;
-  transition: color 0.2s;
+.bk-sort { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.bk-sort-link,
+.bk-sort-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  cursor: pointer;
 }
+.bk-sort-link:hover,
+.bk-sort-btn:hover { color: var(--ink); }
+.bk-sort-btn.active { color: var(--ink); border-bottom: 1px solid var(--accent); padding-bottom: 2px; }
+.bk-sort-sep { width: 1px; height: 12px; background: var(--line); }
 
-.contributor-item:hover { color: var(--accent); }
-
-.contributor-name { flex: 1; }
-
-.contributor-count {
-  font-size: 0.6875rem; color: var(--text-muted);
-  font-weight: 600;
-}
-
-.no-tags {
-  font-size: 0.6875rem; color: var(--text-muted);
-}
-
-/* ====== 响应式 ====== */
-@media (max-width: 800px) {
-  .main-layout { grid-template-columns: 1fr; gap: 48px; }
-  .search-input { width: 130px; }
-  .nav-links.open { display: flex; position: fixed; top: 0; right: 0; bottom: 0; width: min(78vw, 300px); flex-direction: column; align-items: stretch; gap: 0; background-color: var(--bg); border-left: 1px solid var(--border); padding: 72px 20px 24px; z-index: 95; box-shadow: -8px 0 24px var(--shadow-soft); }
-  .nav-links.open::before { content: ''; position: fixed; inset: 0; background: var(--modal-overlay); z-index: -1; }
-  .nav-links.open a { padding: 14px 6px; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
-  .hero-title { font-size: 1.375rem; }
-}
-
-/* 信笺统一：侧栏改为无卡片发丝线块（与首页右栏一致）*/
-.sidebar { gap: 0; }
-.sidebar-panel { background: transparent; border: none; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 0 0 24px; margin-bottom: 24px; }
-.sidebar-panel:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
-.panel-bar { border-bottom: none; background: transparent; padding: 0 0 12px; }
-.panel-body { padding: 0; }
-.panel-title { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600; letter-spacing: .1em; text-transform: none; color: var(--text-secondary); }
-
-/* 排序 / 筛选：去掉色块，改发丝线行 */
-.sort-bar { background: transparent; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 0 0 14px; margin-bottom: 24px; }
-.tag-filter-bar { background: transparent; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 0 0 12px; margin-bottom: 20px; }
-
-/* 列表页容器 1200：与 .ed-hero 同宽，标题与列表左边缘对齐 */
-.main-layout { max-width: 1200px; padding: 48px 24px 96px; grid-template-columns: minmax(0, 1fr) 288px; gap: 56px; }
-
-/* 单栏断点必须写在本规则之后：此前的同名媒体查询被它覆盖，
-   导致 ≤800px 仍是「118px 正文 + 288px 侧栏」的两栏布局。 */
-@media (max-width: 800px) {
-  .main-layout { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 40px 24px 72px; }
-  .deco-end { display: none; }
-}
-
-/* 统一：页面标题手写 40px */
-.hero-title { font-family: var(--font-hand); font-size: 2.5rem; font-weight: 400; }
-/* 排序工具栏：左侧计数 + 右侧排序组（2026-10-19） */
-.sort-bar {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 0 16px; margin-bottom: 20px;
-  border-bottom: 1px solid var(--border);
-}
-.sort-count { font-size: 0.8125rem; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-.sort-group { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-
-
-/* 搜索命中高亮 */
-.hl-hit {
-  background: color-mix(in srgb, var(--accent) 24%, transparent);
-  color: inherit;
-  padding: 0 1px;
-  border-radius: 4px;
+@media (max-width: 720px) {
+  .bk-forum-main { padding-top: 22px; }
+  .bk-toolbar { gap: 10px 16px; }
+  .bk-sort { margin-left: 0; width: 100%; justify-content: flex-start; gap: 16px; }
+  .bk-sort-btn, .bk-sort-link { min-height: 32px; display: inline-flex; align-items: center; }
 }
 </style>

@@ -1,52 +1,44 @@
 <template>
-  <div class="archive-page">
-    <div class="page-wash" aria-hidden="true"></div>
+  <div class="blog-page bk-page">
+    <SiteNav>
+      <template #search>
+        <LogSearch base-path="/blog" />
+      </template>
+    </SiteNav>
 
-    <span class="edge-label" aria-hidden="true">归档 · woodwhite@blog</span>
+    <LogHeader kicker="归档 · ARCHIVE" title="归档" :sub="sub" />
 
-    <SiteNav />
-
-    <div class="archive-main">
-      <header class="archive-header deco-hero">
-        <h1 class="archive-title">归档</h1>
-        <p class="archive-sub">共收录 {{ posts.length }} 篇文章，<router-link to="/tags" class="archive-tags-link">按分类浏览</router-link></p>
-      </header>
-
-      <div v-if="loading" class="state-box" role="status" aria-live="polite">
-        <span class="spinner" role="status" aria-label="加载中"></span>
-        <span>正在加载归档…</span>
+    <main class="bk-wrap bk-archive-main">
+      <div v-if="loading" class="bk-index" aria-hidden="true">
+        <div v-for="n in 8" :key="n" class="bk-skeleton"><i></i><i></i></div>
       </div>
 
-      <div v-else-if="error" class="state-box error" role="alert">
-        {{ error }}
+      <div v-else-if="error" class="bk-state bk-state-error" role="alert">
+        {{ error }}<button type="button" class="bk-retry" @click="load">重试</button>
       </div>
 
-      <div v-else-if="!posts.length" class="state-box" aria-live="polite">
-        暂无文章。
-      </div>
+      <p v-else-if="!posts.length" class="bk-state">还没有已发布的文章。</p>
 
-      <div v-else class="archive-list">
-        <div v-for="(group, year) in groupedPosts" :key="year" class="year-group">
-          <div class="year-head deco-rule">
-            <span class="year-num">{{ year }}</span>
-            <span class="year-count">{{ group.length }} 篇文章</span>
+      <template v-else>
+        <section v-for="group in grouped" :key="group.year" class="bk-year">
+          <div class="bk-year-side">
+            <span class="bk-year-num">{{ group.year }}</span>
+            <span class="bk-year-count">{{ group.items.length }} 篇</span>
           </div>
-          <div class="year-posts">
-            <router-link
-              v-for="p in group"
-              :key="p.id"
-              :to="`/post/${p.slug}`"
-              class="archive-item deco-link"
-            >
-              <span class="arch-date">{{ p.date }}</span>
-              <span class="arch-title">{{ p.title }}</span>
-              <span class="arch-tag" v-if="p.tag">{{ p.tag }}</span>
-            </router-link>
-          </div>
-        </div>
-      </div>
-      <span class="deco-end" aria-hidden="true"></span>
-    </div>
+          <ul class="bk-index bk-year-list">
+            <li v-for="p in group.items" :key="p.id" class="bk-index-item">
+              <router-link class="bk-row" :to="`/post/${p.slug || p.id}`">
+                <span class="bk-row-no">{{ archiveNo(total - p.idx) }}</span>
+                <span class="bk-row-title">{{ p.title }}</span>
+                <span class="bk-row-topic">{{ topicOf(p) }}</span>
+                <span class="bk-row-meta">{{ metaLine(p) }}</span>
+                <span class="bk-row-sub">{{ metaLine(p) }}</span>
+              </router-link>
+            </li>
+          </ul>
+        </section>
+      </template>
+    </main>
 
     <SiteFooter />
   </div>
@@ -56,109 +48,86 @@
 import { ref, computed, onMounted } from 'vue'
 import SiteNav from '../common/SiteNav.vue'
 import SiteFooter from '../common/SiteFooter.vue'
+import LogHeader from '../common/LogHeader.vue'
+import LogSearch from '../common/LogSearch.vue'
+import { fetchAllBlogPosts } from '../../utils/blogApi.js'
+import { archiveNo, metaLine, topicOf } from '../../utils/format.js'
 
 const posts = ref([])
+const total = ref(0)
 const loading = ref(true)
 const error = ref('')
 
-const groupedPosts = computed(() => {
-  const groups = {}
-  posts.value.forEach(p => {
-    const year = (p.date || '').slice(0, 4) || '未知'
-    if (!groups[year]) groups[year] = []
-    groups[year].push(p)
+const sub = computed(() => (loading.value ? '按年索引全部已发布文章。' : `按年索引，共 ${total.value} 篇。`))
+
+// 归档按发布时间倒序；编号 001 是最早一篇，最新一篇编号最大
+const grouped = computed(() => {
+  const sorted = [...posts.value].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+  const map = new Map()
+  sorted.forEach((p, idx) => {
+    const year = String(p.date || '').slice(0, 4) || '未知'
+    if (!map.has(year)) map.set(year, [])
+    map.get(year).push({ ...p, idx })
   })
-  // sort years desc
-  const sorted = {}
-  Object.keys(groups).sort((a, b) => b - a).forEach(y => { sorted[y] = groups[y] })
-  return sorted
+  return [...map.entries()]
+    .map(([year, items]) => ({ year, items }))
+    .sort((a, b) => String(b.year).localeCompare(String(a.year)))
 })
 
-onMounted(async () => {
+async function load() {
+  loading.value = true
+  error.value = ''
   try {
-    const res = await fetch('/api/posts?status=published&page=1')
-    const data = await res.json()
-    if (!res.ok) throw new Error(data.message || '加载失败')
-    // fetch all pages
-    posts.value.push(...data.posts)
-    for (let p = 2; p <= data.totalPages; p++) {
-      const r2 = await fetch(`/api/posts?status=published&page=${p}`)
-      const d2 = await r2.json()
-      if (r2.ok) posts.value.push(...d2.posts)
-    }
+    const data = await fetchAllBlogPosts({ force: true })
+    posts.value = data.posts
+    total.value = data.total || data.posts.length
   } catch (e) {
-    error.value = e.message
+    error.value = e?.message ? `归档没加载出来：${e.message}` : '归档没加载出来。'
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(load)
 </script>
 
 <style scoped>
-.archive-page {
-  min-height: 100dvh;
-  background-color: var(--bg);
-  font-family: var(--font-sans);
-  color: var(--text);
-  position: relative;
-  overflow-x: hidden;
+.bk-archive-main { padding-top: 40px; padding-bottom: 72px; }
+.bk-year {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  column-gap: 36px;
+  padding-bottom: 40px;
 }
+.bk-year-side {
+  position: sticky;
+  top: 84px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 15px;
+}
+.bk-year-num {
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.bk-year-count {
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+.bk-year-list { border-top: 1px solid var(--line); }
 
-/* 容器：契约 1000px / 左右 24px */
-.archive-main {
-  max-width: var(--page-w);
-  margin: 0 auto;
-  padding: 64px var(--page-pad) 104px;
+@media (max-width: 720px) {
+  .bk-year { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-bottom: 30px; }
+  .bk-year-side { position: static; flex-direction: row; align-items: baseline; gap: 12px; padding-top: 0; }
+  .bk-year-num { font-size: 20px; }
 }
-
-.archive-header { padding: 0 0 28px; }
-.archive-title {
-  margin: 0;
-  font-weight: 650;
-  letter-spacing: -0.038em;
-  line-height: 1.05;
-  color: var(--text-bright);
-  margin: 0;
-  text-wrap: balance;
-}
-.archive-sub { margin: 12px 0 0; font-size: 0.9375rem; color: var(--text-secondary); }
-.archive-tags-link { color: var(--text-secondary); text-decoration: none; }
-.archive-tags-link:hover { color: var(--text-bright); }
-
-.state-box { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 48px 20px; font-size: 0.8125rem; color: var(--text-muted); }
-.state-box.error { color: var(--err); }
-.spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* 时间轴：年份占左栏并吸顶，右侧条目挂一条点线竖轨 */
-.year-group {
-  display: grid; grid-template-columns: 96px minmax(0, 1fr);
-  column-gap: 36px; padding: 0 0 8px;
-}
-.year-head {
-  grid-column: 1; grid-row: 1;
-  position: sticky; top: 88px; align-self: start;
-  display: flex; flex-direction: column; gap: 6px;
-  margin: 22px 0 0; padding: 0;
-}
-.year-num {
-  font-family: var(--font-display);
-  font-size: 1.75rem; font-weight: 500; letter-spacing: -0.02em;
-  line-height: 1; color: var(--text-bright); font-variant-numeric: tabular-nums;
-}
-.year-count { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
-
-.year-posts {
-  grid-column: 2; grid-row: 1;
-  display: flex; flex-direction: column;
-  margin: 22px 0 0; padding-left: 24px;
-  border-left: 1px solid var(--border);
-}
-.archive-item { display: flex; align-items: baseline; gap: 24px; padding: 11px 4px; text-decoration: none; border-bottom: 1px solid var(--border); transition: background-color var(--dur-hover) var(--ease-out); }
-.archive-item:hover { background: var(--overlay-a2); }
-.archive-item:last-child { border-bottom: none; }
-.arch-date { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: .04em; color: var(--text-faint); min-width: 96px; font-variant-numeric: tabular-nums; }
-.arch-title { flex: 1; min-width: 0; font-size: 0.9375rem; color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.2s; }
-.archive-item:hover .arch-title { color: var(--text-bright); }
-.arch-tag { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--text-faint); }
 </style>

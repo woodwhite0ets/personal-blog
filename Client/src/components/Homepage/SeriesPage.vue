@@ -1,33 +1,25 @@
 <template>
-  <div class="series-page">
-    <div class="page-wash" aria-hidden="true"></div>
-    <SiteNav />
+  <div class="blog-page bk-page">
+    <SiteNav>
+      <template #search>
+        <LogSearch base-path="/blog" />
+      </template>
+    </SiteNav>
 
-    <main class="series-main">
-      <header class="series-head">
-        <p class="series-kicker">系列</p>
-        <h1 class="series-title">{{ name }}</h1>
-        <p class="series-meta">
-          <span v-if="!loading">{{ total }} 篇</span>
-          <span v-if="loading">加载中…</span>
-        </p>
-        <p class="series-desc">同一系列下的文章按发布时间排列，从最新开始读也行，从最早开始也行。</p>
-      </header>
+    <LogHeader kicker="系列 · SERIES" :title="name || '系列'" :sub="sub" />
 
+    <main class="bk-wrap bk-series-main">
       <PostList
         :posts="posts"
         :loading="loading"
         :loading-more="loadingMore"
         :error="error"
         :has-more="hasMore"
+        :start-no="total"
+        empty-text="这个系列下还没有文章。"
         @refresh="reload"
         @load-more="loadMore"
       />
-
-      <div v-if="!loading && !error && posts.length === 0" class="series-empty">
-        <p>这个系列下还没有文章。</p>
-        <router-link to="/forum" class="series-back">去文章列表</router-link>
-      </div>
     </main>
 
     <SiteFooter />
@@ -39,7 +31,12 @@ import { onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import SiteNav from '../common/SiteNav.vue'
 import SiteFooter from '../common/SiteFooter.vue'
+import LogHeader from '../common/LogHeader.vue'
+import LogSearch from '../common/LogSearch.vue'
 import PostList from './PostList.vue'
+import { fetchBlogIndex } from '../../utils/blogApi.js'
+import { applyPageMeta } from '../../utils/seo.js'
+import { SITE } from '../../data/routeMeta.js'
 
 const route = useRoute()
 const name = ref(String(route.params.name || ''))
@@ -51,11 +48,11 @@ const loading = ref(true)
 const loadingMore = ref(false)
 const error = ref('')
 
+const sub = ref('同一系列下的文章按发布时间排列。')
+
 async function fetchPage(target = 1) {
-  const params = new URLSearchParams({ series: name.value, status: 'published', page: String(target) })
-  const res = await fetch(`/api/posts?${params.toString()}`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+  const data = await fetchBlogIndex({ page: target, perPage: 12, series: name.value })
+  return data
 }
 
 async function reload() {
@@ -64,9 +61,17 @@ async function reload() {
   try {
     const data = await fetchPage(1)
     posts.value = data.posts || []
-    total.value = data.total ?? posts.value.length
+    total.value = data.contract === 'owner_blog' ? data.total : (data.posts || []).length
     page.value = 1
     hasMore.value = Boolean(data.totalPages && data.totalPages > 1)
+    sub.value = `共 ${total.value} 篇，按发布时间排列。`
+    if (name.value) {
+      applyPageMeta({
+        title: `${name.value} — 系列 — 木白智能 · 技术日志`,
+        description: `木白智能技术日志的「${name.value}」系列文章。`,
+        canonical: `${SITE.blog}/series/${encodeURIComponent(name.value)}`,
+      })
+    }
   } catch (err) {
     console.error('系列页加载失败:', err)
     error.value = '这个系列的文章没能加载出来，刷新页面试试。'
@@ -82,8 +87,7 @@ async function loadMore() {
   try {
     const next = page.value + 1
     const data = await fetchPage(next)
-    const batch = data.posts || []
-    posts.value = posts.value.concat(batch)
+    posts.value = posts.value.concat(data.posts || [])
     page.value = next
     hasMore.value = Boolean(data.totalPages && next < data.totalPages)
   } catch (err) {
@@ -102,20 +106,5 @@ onMounted(reload)
 </script>
 
 <style scoped>
-.series-page { min-height: 100dvh; background-color: var(--bg); color: var(--text); }
-.series-main { max-width: 1200px; margin: 0 auto; padding: 64px 24px 104px; }
-.series-head { padding-bottom: 24px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
-.series-kicker { margin: 0 0 8px; font-size: 0.75rem; letter-spacing: .08em; color: var(--text-dim); }
-.series-title {
-  margin: 0;
-  letter-spacing: -0.02em; color: var(--text-bright); text-wrap: balance;
-}
-.series-meta {
-  margin: 10px 0 0; font-size: 0.8125rem; color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-.series-desc { margin: 6px 0 0; max-width: 62ch; font-size: 0.875rem; line-height: 1.7; color: var(--text-dim); }
-.series-empty { padding: 40px 2px; font-size: 0.875rem; color: var(--text-dim); }
-.series-back { color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; }
-@media (max-width: 720px) { .series-main { padding: 40px 20px 72px; } }
+.bk-series-main { padding-top: 34px; padding-bottom: 72px; }
 </style>

@@ -2,8 +2,8 @@
   <footer class="footer">
     <div class="footer-cols">
       <div class="footer-brand-col">
-        <span class="footer-wordmark">woodwhite@blog</span>
-        <p class="footer-tagline">技术笔记与工程记录：全栈开发、系统运维、AI 工程化。</p>
+        <span class="footer-wordmark">木白智能 · 技术日志</span>
+        <p class="footer-tagline">做系统、训模型、把 AI 落到具体业务里。这里记录过程中的工程判断与踩过的坑。</p>
         <span class="footer-status-line">
           <span class="footer-dot" aria-hidden="true"></span>
           <span>站点持续更新</span>
@@ -37,7 +37,7 @@
     </div>
 
     <div class="footer-bottom">
-      <span class="footer-copy">© {{ year }} woodwhite@blog</span>
+      <span class="footer-copy">© {{ year }} 木白智能</span>
       <div class="footer-beian">
         <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="beian-link">浙ICP备2026059663号-1</a>
         <span class="beian-sep">|</span>
@@ -70,7 +70,7 @@ defineProps({ command: { type: String, required: false, default: '' } })
   gap: 32px;
 }
 .footer-brand-col { display: flex; flex-direction: column; gap: 8px; max-width: 34ch; }
-.footer-wordmark { font-family: var(--font-display); font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--text-bright); }
+.footer-wordmark { font-family: 'WB Serif Log', 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', serif; font-weight: 300; font-size: 1.125rem; letter-spacing: .06em; color: var(--text-bright); }
 .footer-tagline { margin: 0; font-size: 0.8125rem; line-height: 1.7; color: var(--text-secondary); }
 .footer-status-line {
   display: inline-flex; align-items: center; gap: 7px; margin-top: 4px;

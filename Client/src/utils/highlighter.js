@@ -1,4 +1,4 @@
-// 代码高亮（Shiki，JS 正则引擎免 WASM；只有浅色一套主题，颜色直接内联）
+// 代码高亮（Shiki，JS 正则引擎免 WASM；浅/深两套主题，颜色直接内联）
 // 设计：按需预热。只有真的可能出代码的页面（/post /notes /editor）才会加载
 // 15 个语言包；公司页/榜单这类纯展示页直接跳过，不再为它等 ~110KB gz 的 JS。
 // 渲染时同步取用（未就绪先输出纯文本），就绪后 highlighterReady 变化会让
@@ -42,9 +42,12 @@ async function initHighlighter() {
       import('shiki/langs/html.mjs'), import('shiki/langs/css.mjs'), import('shiki/langs/markdown.mjs'),
       import('shiki/langs/yaml.mjs'), import('shiki/langs/dockerfile.mjs'), import('shiki/langs/diff.mjs'),
     ])
-    const [{ default: light }] = await Promise.all([import('shiki/themes/github-light.mjs')])
+    const [{ default: light }, { default: dark }] = await Promise.all([
+      import('shiki/themes/github-light.mjs'),
+      import('shiki/themes/github-dark.mjs'),
+    ])
     hl = await createHighlighterCore({
-      themes: [light],
+      themes: [light, dark],
       langs: [js, ts, py, java, sql, bash, shell, json, html, css, md, yaml, dockerfile, diff],
       engine: createJavaScriptRegexEngine(),
     })
@@ -71,14 +74,14 @@ const stripPreBackground = {
   },
 }
 
-export function highlightToHtml(code, lang) {
+export function highlightToHtml(code, lang, { dark = false } = {}) {
   if (!enabled || !hl) return null
   const name = LANG_ALIAS[(lang || '').toLowerCase()] || (lang || '').toLowerCase()
   const useLang = name && hl.getLoadedLanguages().includes(name) ? name : 'text'
   try {
     return hl.codeToHtml(code, {
       lang: useLang,
-      theme: 'github-light',
+      theme: dark ? 'github-dark' : 'github-light',
       transformers: [stripPreBackground],
     })
   } catch {

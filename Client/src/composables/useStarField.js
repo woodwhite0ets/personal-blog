@@ -13,6 +13,7 @@
    - prefers-reduced-motion: reduce 时只画一帧，不起 rAF、不留透镜。
    ============================================================ */
 import { onMounted, onUnmounted } from 'vue'
+import { reducedMotion } from '../utils/motion.js'
 
 const LEVELS = 10
 const RAMP = ['#0d0f11', '#111518', '#171d21', '#1f262b', '#283137',
@@ -99,6 +100,9 @@ const HASH = (i, j) => {
 export function useStarField(rootRef, canvasRef, discRef, options = {}) {
   // 长滚动子页只要同一层底纹：不挂指针透镜、点击涟漪（首页才开）。
   const interactive = options.interactive !== false
+  // 博客的星场只给页头：区段以下一律画地面色，不跟着视口继续铺。
+  // 公司站默认 false（整页都有底纹，子页的合成区段覆盖全页）。
+  const bounded = options.bounded === true
   let canvas, ctx, grid, gctx
   let W = 0, H = 0, cols = 0, rows = 0, dpr = 1, cell = 6, gap = 1
   let img, img32
@@ -124,21 +128,10 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
   let enabled = false
   let mq
 
-  // 动效开关优先级：当前 URL 的 ?motion=on / ?motion=off 硬覆盖一切（含系统减动效），
-  // 都没有时才看 prefers-reduced-motion。不读 localStorage.co-motion：那个键是外壳
-  // 入场动效的持久化逃生开关，不应把背景星场永久冻住（子页跳转后星场照常动）。
-  function motionParam() {
-    try {
-      const m = new URLSearchParams(window.location.search).get('motion')
-      return m === 'off' || m === 'on' ? m : null
-    } catch (e) { return null }
-  }
-  const reduced = () => {
-    const m = motionParam()
-    if (m === 'on') return false
-    if (m === 'off') return true
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  }
+  // 动效开关统一由 utils/motion.js 判定：
+  //   URL ?motion=on / ?motion=off 硬覆盖（含系统减动效） > prefers-reduced-motion > 默认动
+  // 不读 localStorage.co-motion：那个键是外壳入场动效的持久化逃生开关，不应把背景星场永久冻住。
+  const reduced = () => reducedMotion()
 
   function levelOf(v, bav) {
     let ix = (v * (LUT_N - 1)) | 0
@@ -416,7 +409,7 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
       const s = SECT[si]
       const base = j * cols
       const rowOff = (j & 3) * 4
-      if (!s) {
+      if (!s || (bounded && docY > s.bot)) {
         for (let i = 0; i < cols; i++) img32[base + i] = u32[0]
         continue
       }

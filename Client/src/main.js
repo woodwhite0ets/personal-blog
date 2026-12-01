@@ -7,9 +7,12 @@ import './styles/brand.css'
 // 深色只属于公司首页 /：这套 token 常驻（首帧就要用），但只挂在
 // html[data-theme="dark"] 下，其余路由不受影响。
 import './styles/company-dark.css'
+// 博客阅读页的深色档案系统：只挂在 html.blog-dark 下（见 utils/theme.js）
+import './styles/blog.css'
 import App from './App.vue'
 import router from './router/index.js'
 import { applyRouteTheme } from './utils/theme.js'
+import { applyMotionMode, reducedMotion } from './utils/motion.js'
 import { initEnhance } from './utils/enhance.js'
 import { ensureHighlighter } from './utils/highlighter.js'
 
@@ -20,7 +23,7 @@ if (typeof history !== 'undefined' && 'scrollRestoration' in history) {
   // 关掉浏览器的原生恢复，避免"刷新后停在半页/页尾"
   history.scrollRestoration = 'manual'
 }
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const reduced = () => reducedMotion()
 
 // ===== 滚动揭示指令 v-reveal =====
 const reveal = {
@@ -136,6 +139,7 @@ app.use(router)
 if (typeof window !== 'undefined') {
   // 首屏已由 /theme-init.js 打好 data-theme；这里补一次，保证模块加载晚于解析时也一致。
   applyRouteTheme(window.location.pathname)
+  applyMotionMode()
   attachRipple()
   attachCodeCopy()
 }

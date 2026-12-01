@@ -1,72 +1,111 @@
 <template>
-  <div class="tags-page">
-    <div class="page-wash" aria-hidden="true"></div>
-    <span class="edge-label" aria-hidden="true">分类 · woodwhite@blog</span>
-    <SiteNav />
-    <div class="tags-main">
-      <header class="tags-header deco-hero">
-        <h1 class="tags-title">分类</h1>
-        <p class="tags-sub">共 {{ tags.length }} 个标签，{{ total }} 篇文章</p>
-      </header>
-      <div v-if="loading" class="state-box" role="status" aria-live="polite">正在加载…</div>
-      <div v-else-if="!tags.length" class="state-box">暂无标签。</div>
-      <ul v-else class="tag-grid">
-        <li v-for="(t, i) in tags" :key="t.name" :data-tier="t.post_count >= 5 ? 'high' : t.post_count >= 2 ? 'mid' : 'low'">
-          <router-link :to="`/forum?tag=${encodeURIComponent(t.name)}`" class="tag-row">
-            <span class="tag-name">{{ t.name }}</span>
-            <span class="tag-count">{{ t.post_count }}</span>
-          </router-link>
-        </li>
-      </ul>
-      <span class="deco-end" aria-hidden="true"></span>
-    </div>
+  <div class="blog-page bk-page">
+    <SiteNav>
+      <template #search>
+        <LogSearch base-path="/blog" />
+      </template>
+    </SiteNav>
+
+    <LogHeader kicker="主题 · TOPICS" title="主题" :sub="sub" />
+
+    <main class="bk-wrap bk-tags-main">
+      <div v-if="loading" class="bk-index" aria-hidden="true">
+        <div v-for="n in 6" :key="n" class="bk-skeleton"><i></i><i></i></div>
+      </div>
+
+      <div v-else-if="error" class="bk-state bk-state-error" role="alert">
+        {{ error }}<button type="button" class="bk-retry" @click="load">重试</button>
+      </div>
+
+      <p v-else-if="!tags.length" class="bk-state">还没有带主题的文章。</p>
+
+      <div v-else class="bk-topic-grid">
+        <router-link
+          v-for="t in tags"
+          :key="t.name"
+          class="bk-topic-row"
+          :to="`/forum?tag=${encodeURIComponent(t.name)}`"
+        >
+          <span class="bk-topic-name">{{ t.name }}</span>
+          <span class="bk-topic-count">{{ t.post_count }}</span>
+        </router-link>
+      </div>
+    </main>
+
     <SiteFooter />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import SiteNav from '../common/SiteNav.vue'
 import SiteFooter from '../common/SiteFooter.vue'
-const tags = ref([]); const total = ref(0); const loading = ref(true)
-onMounted(async () => {
+import LogHeader from '../common/LogHeader.vue'
+import LogSearch from '../common/LogSearch.vue'
+import { fetchAllBlogPosts, fetchPublishedTags } from '../../utils/blogApi.js'
+
+const tags = ref([])
+const total = ref(0)
+const loading = ref(true)
+const error = ref('')
+
+const sub = computed(() => (loading.value ? '按主题浏览全部文章。' : `共 ${tags.value.length} 个主题，${total.value} 篇文章。`))
+
+async function load() {
+  loading.value = true
+  error.value = ''
   try {
-    const r = await fetch('/api/tags'); const d = await r.json()
-    const all = d.tags || []
-    // 隐藏 0 帖标签，避免空分类
-    tags.value = all.filter(t => (t.post_count || 0) > 0)
-    total.value = tags.value.reduce((s, t) => s + (t.post_count || 0), 0)
-  } catch { tags.value = [] } finally { loading.value = false }
-})
+    // 主题计数与首页/归档同源：都来自 type=owner_blog 的已发布文章
+    const data = await fetchAllBlogPosts({ force: true })
+    total.value = data.total || data.posts.length
+    const res = await fetchPublishedTags(data.posts)
+    tags.value = res.tags
+  } catch (e) {
+    error.value = e?.message ? `主题没加载出来：${e.message}` : '主题没加载出来。'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(load)
 </script>
 
 <style scoped>
-.tags-page {
-  min-height: 100dvh;
-  background-color: var(--bg);
-  font-family: var(--font-sans);
+.bk-tags-main { padding-top: 40px; padding-bottom: 72px; }
+.bk-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 48px;
+  border-top: 1px solid var(--line);
+}
+.bk-topic-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 54px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+.bk-topic-name {
+  font-family: var(--bk-serif);
+  font-weight: 300;
+  font-size: 19px;
+  line-height: 1.5;
   color: var(--text);
+  transition: color var(--dur-hover) var(--ease-out);
 }
-
-/* 容器：契约 1000px / 左右 24px */
-.tags-main { max-width: var(--page-w); margin: 0 auto; padding: 64px var(--page-pad) 104px; }
-.tags-header { padding: 0 0 28px; }
-.tags-title { margin: 0; }
-.tags-sub { margin: 12px 0 0; font-size: 0.9375rem; color: var(--text-secondary); }
-
-.tag-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
-.tag-row {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
-  padding: 13px 4px; border-bottom: 1px solid var(--border); text-decoration: none;
-  transition: background-color var(--dur-hover) var(--ease-out);
-  border-radius: 4px;
+.bk-topic-count {
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--faint);
 }
-.tag-name { font-size: 1rem; color: var(--text); transition: color var(--dur-hover) var(--ease-out); }
-.tag-row:hover { background: var(--overlay-a2); }
-.tag-row:hover .tag-name { color: var(--text-bright); }
-.tag-count { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--text-faint); text-align: right; font-variant-numeric: tabular-nums; }
-.state-box { padding: 40px 0; color: var(--text-dim); }
-@media (max-width: 860px) { .tag-grid { grid-template-columns: 1fr; } }
-/* 页尾装饰双线残留下线 */
-.deco-end { display: none; }
+.bk-topic-row:hover .bk-topic-name { color: var(--signal-hover); }
+
+@media (max-width: 720px) {
+  .bk-topic-grid { grid-template-columns: minmax(0, 1fr); }
+  .bk-topic-name { font-size: 17px; }
+}
 </style>
