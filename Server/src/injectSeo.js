@@ -43,9 +43,11 @@ function injectNoscript(html, noscriptHtml) {
   return html.replace('</body>', `${noscriptHtml}</body>`);
 }
 
-// 列表/索引页：只有这些 routeMeta 真实存在的公开页才注入文章索引
+// 列表/索引页：只有这些 routeMeta 真实存在的公开页才注入文章索引。
+// /now、/projects 会被 #22 的重定向先拦到 / 与 /forum，不再在这里注入；
+// /series 是六点 PR 新增的列表页，合并后 routeMeta 有该项即自动生效。
 const INDEX_ROUTES = new Set([
-  '/blog', '/forum', '/archive', '/tags', '/notes', '/now', '/projects', '/cocktails',
+  '/blog', '/forum', '/archive', '/tags', '/notes', '/cocktails', '/series',
 ]);
 
 function postHref(slug) {

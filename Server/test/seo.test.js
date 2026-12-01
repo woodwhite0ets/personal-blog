@@ -5,11 +5,19 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const pool = require('../src/config/db');
 const { renderSeoHtml } = require('../src/injectSeo');
 
 // 用真实的前端模板做基线，保证 meta 占位符与生产 dist/index.html 一致
 const template = fs.readFileSync(path.join(__dirname, '../../Client/index.html'), 'utf8');
+
+// 站点标题不写死：直接读 routeMeta 的 /blog.title（前后端同一真源）
+const ROUTE_META_MODULE = path.join(__dirname, '../../Client/src/data/routeMeta.js');
+async function loadRouteMeta() {
+  const mod = await import(pathToFileURL(ROUTE_META_MODULE).href);
+  return mod.ROUTE_META || {};
+}
 
 const BASE = new Date('2024-01-02T00:00:00Z');
 
@@ -37,7 +45,8 @@ test('文章页：标题、去 Markdown 的 description、noscript 的 h1/正文
 
   const html = await renderSeoHtml({ path: '/post/hello' }, template);
 
-  assert.match(html, /<title>测试文章 — woodwhite 的博客<\/title>/);
+  const siteTitle = (await loadRouteMeta())['/blog'].title;
+  assert.ok(html.includes(`<title>测试文章 — ${siteTitle}</title>`), '文章页 <title> 未拼接站点标题');
 
   const desc = html.match(/<meta name="description" content="([^"]*)"/)[1];
   assert.ok(!/[*#`\[\]]/.test(desc), `description 仍含 Markdown 标记: ${desc}`);
@@ -64,13 +73,24 @@ test('列表/索引页：noscript 列出 owner_blog 口径的已发布文章', a
     return [rows];
   };
 
-  const routes = ['/blog', '/forum', '/archive', '/tags', '/notes', '/now', '/projects', '/cocktails'];
+  const ROUTE_META = await loadRouteMeta();
+  // 只测 routeMeta 里真实存在的索引页：/series 要等六点 PR 合并后才出现
+  const routes = ['/blog', '/forum', '/archive', '/tags', '/notes', '/cocktails', '/series']
+    .filter((r) => ROUTE_META[r]);
+  assert.ok(routes.length >= 6, `可测索引页过少: ${routes.join(',')}`);
   for (const route of routes) {
     const html = await renderSeoHtml({ path: route }, template);
     assert.ok(html.includes('<noscript><nav'), `${route} 缺少 noscript nav`);
     const links = html.match(/<a href="\/post\/[^"]*"/g) || [];
     assert.strictEqual(links.length, rows.length, `${route} 文章链接数`);
     assert.ok(!html.includes('/login'), `${route} 不应出现登录页`);
+  }
+
+  // /now、/projects 合并 #22 后会被 301 拦走，这里不再注入死代码
+  for (const retired of ['/now', '/projects']) {
+    if (!ROUTE_META[retired]) continue;
+    const html = await renderSeoHtml({ path: retired }, template);
+    assert.ok(!html.includes('<noscript'), `${retired} 不应再注入 noscript`);
   }
 
   // 口径必须是 owner_blog，而不是全部已发布
@@ -92,7 +112,8 @@ test('列表/索引页：noscript 列出 owner_blog 口径的已发布文章', a
 test('数据库不可用：页面仍返回 meta，不注入 noscript', async () => {
   pool.query = async () => { throw new Error('db down'); };
   const html = await renderSeoHtml({ path: '/blog' }, template);
+  const siteTitle = (await loadRouteMeta())['/blog'].title;
   assert.ok(!html.includes('<noscript'));
-  assert.match(html, /<title>woodwhite 的博客<\/title>/);
+  assert.ok(html.includes(`<title>${siteTitle}</title>`), '/blog 的 title 未随 routeMeta 更新');
   assert.ok(html.includes('<meta name="description"'));
 });
