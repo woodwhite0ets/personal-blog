@@ -10,7 +10,7 @@
 | 口径 | WHERE | 含义 |
 |---|---|---|
 | `owner_blog` | `p.status = 'published' AND p.post_type = 'blog' AND u.role = 'admin'`（`u` = posts.author_id 对应用户） | 站长已发布的博客。首页 / 归档 / 热门 / 「已发布 N 篇」/ 系列聚合 / 站点统计统一用这个 |
-| `generic` | 仅 `p.status = 'published'`，可再叠加 `p.post_type` | 全作者的已发布文章（含论坛帖）。旧接口默认行为，保持不变 |
+| `generic` | 仅 `p.status = 'published'`，可再叠加 `p.post_type` | 全作者的已发布文章（含论坛帖）。旧接口默认行为，保持不变。注意 `/api/tags` 单独传 `post_type` 时不限定状态（见 §3） |
 
 两者**不等价**：generic 会算进非站长（author/reader）发布的 blog 帖，也会算进站长的论坛帖；`owner_blog` 两者都排除。管理员把他人论坛帖改成 blog 时，generic 口径会偏，`owner_blog` 不会。
 
@@ -51,7 +51,7 @@
 ```
 
 - `type=owner_blog`：强制 `status=published`，忽略请求里的 `status` 参数；与 `/api/series`、`/api/stats`、`/api/tags` 的 owner_blog 同源。
-- 其它 `type`：`blog` / `forum` 按类型过滤；`owner` 是首页旧口径（站长的 blog + forum，不去论坛）；无参为全部已发布。
+- 其它 `type`：`blog` / `forum` 按类型过滤；`owner` 是首页旧口径（站长的 blog + forum，含论坛）；无参为全部已发布。
 - `perPage`：正整数 1–50，默认 10，非法值回落 10；`page>=1`。超界页返回空 `posts`，`total`/`totalPages` 不变。
 - `sort=popular`：`views DESC, published_at DESC`，置顶不前置；`is_pinned` 只作展示字段。`sort=latest`（默认）按 `is_pinned DESC, published_at DESC`。
 
@@ -132,6 +132,7 @@
 - `type=owner_blog` 优先于 `scope` / `post_type`（同时传入时按 owner_blog 处理）。
 - `post_type` 白名单只有 `blog` / `forum`；其它值忽略（不报错），保持旧行为。
 - `scope` 只认 `published`；其它值忽略。
+- `post_type` 单独使用（不带 `scope=published`）时**不限定状态**，按全部状态计数（含 draft/archived）；需要只统计已发布时必须同时带 `scope=published`。
 - `type=owner_blog` 用 `WHERE` 过滤，所以**只返回至少有一篇同口径文章的标签**；generic 分支用 `LEFT JOIN … AND`，所以**零计数标签也会返回**。这是有意的差异：首页标签云只应出现真实可点的写作方向。
 - 计数去重依靠 `post_tags` 主键（`post_id, tag_id`），同一文章同一标签不会重复计数。
 
