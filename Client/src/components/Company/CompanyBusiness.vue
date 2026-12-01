@@ -7,7 +7,7 @@
         :meta="[
           { k: '业务线', v: '2 条' },
           { k: '结算', v: '按范围 / 按档' },
-          { k: '起步', v: '499 元' },
+          { k: '起步', v: startupSummary.singleFrom },
         ]"
       />
 
@@ -37,7 +37,7 @@
           <tbody>
             <tr><td>适合</td><td>已有系统，或需求清楚的业务问题</td><td>刚注册的公司，缺一个能发出去的地址</td></tr>
             <tr><td>报价方式</td><td>按范围拆阶段，聊完给具体数字</td><td>按档固定价，写在下单页上</td></tr>
-            <tr><td>起步</td><td>3 万元</td><td>499 元</td></tr>
+            <tr><td>起步</td><td>3 万元</td><td>{{ startupSummary.singleFrom }}</td></tr>
             <tr><td>周期</td><td>按阶段推进，每段可验收</td><td>5–10 个工作日</td></tr>
             <tr><td>交付物</td><td>代码、部署脚本、监控与运行手册</td><td>站点本身，完整档另含源码</td></tr>
             <tr><td>售后</td><td>交付后两周内答疑，之后按次或按月</td><td>30 天保修，之后按次或按年</td></tr>
@@ -93,6 +93,7 @@ import CompanyShell from './CompanyShell.vue'
 import CompanyMasthead from './CompanyMasthead.vue'
 import CompanySecHead from './CompanySecHead.vue'
 import CompanyCta from './CompanyCta.vue'
+import { startupSummary } from '../../data/startup.js'
 
 const lines = [
   {
@@ -109,9 +110,9 @@ const lines = [
     name: '初创版官网',
     lead: '公司刚注册、产品刚出来，先要一个能发出去的地址。一页把你在做什么讲清楚。',
     fit: '缺地址，不改品牌视觉',
-    from: '499 元起',
+    from: startupSummary.singleFromQi,
     period: '5–10 个工作日',
-    student: '在校 399 元起',
+    student: startupSummary.singleStudentQi,
     deliver: '站点本身，完整档含源码',
     to: '/business/startup',
     cta: '看档位与流程',

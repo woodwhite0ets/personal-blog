@@ -7,7 +7,7 @@
         :meta="[
           { k: '交付', v: '5–10 个工作日' },
           { k: '归属', v: '域名与代码归你' },
-          { k: '起步', v: '499 元' },
+          { k: '起步', v: startupSummary.singleFrom },
         ]"
       />
 
@@ -237,6 +237,7 @@ import CompanySecHead from './CompanySecHead.vue'
 import CompanyCta from './CompanyCta.vue'
 import {
   startupTiers,
+  startupSummary,
   startupAddons,
   carePlan,
   tokenVoucher,

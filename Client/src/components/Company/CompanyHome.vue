@@ -214,7 +214,7 @@ const services = computed(() => [
   {
     title: '定制开发',
     desc: 'SaaS、内部系统、知识库检索、模型接入、本地推理——按你的流程做，接进已经在跑的业务。',
-    amount: customDev.value.from,
+    amount: `¥${customDev.value.from}`,
     notes: ['按范围报价', customDev.value.typical].filter(Boolean),
   },
   {

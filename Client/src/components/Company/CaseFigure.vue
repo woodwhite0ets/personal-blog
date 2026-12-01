@@ -128,7 +128,10 @@ defineProps({
 .co-page.co-anim .case-fig--lg.co-reveal {
   clip-path: inset(0 0 100% 0);
 }
-.co-page.co-anim .case-fig--lg.co-reveal svg > * {
+/* 只动画没有自带 opacity 的图元：SVG 里的 opacity=".08" 这类是图纸
+   本身的层次（网格、点、高亮块），CSS 的 opacity 会把它整段盖掉，
+   深色下高亮块会变成一整块实心亮面。 */
+.co-page.co-anim .case-fig--lg.co-reveal svg > *:not([opacity]) {
   opacity: 0;
   transform: translateY(6px) scale(0.97);
 }
@@ -136,7 +139,7 @@ defineProps({
   clip-path: inset(0 0 0 0);
   transition: clip-path 620ms var(--ease-out);
 }
-.co-page.co-anim .case-fig--lg.co-reveal.is-in svg > * {
+.co-page.co-anim .case-fig--lg.co-reveal.is-in svg > *:not([opacity]) {
   opacity: 1;
   transform: none;
   transition: opacity 380ms var(--ease-out), transform 460ms var(--ease-out);
@@ -152,7 +155,7 @@ defineProps({
 
 @media (prefers-reduced-motion: reduce) {
   .co-page.co-anim .case-fig--lg.co-reveal,
-  .co-page.co-anim .case-fig--lg.co-reveal svg > * {
+  .co-page.co-anim .case-fig--lg.co-reveal svg > *:not([opacity]) {
     clip-path: none;
     opacity: 1;
     transform: none;
