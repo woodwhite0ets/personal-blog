@@ -214,6 +214,16 @@ app.get('/api/hello', (req, res) => {
   res.json({ message: 'Hello from Express!' });
 });
 
+// 站点标签口径单一真源：标签必须能挂到「站长已发布博客」文章（owner_blog）。
+// /api/tags?type=owner_blog 与 /api/stats.tags 共用这段 FROM/WHERE，
+// 保证「能点进去的主题数」两处同源；全表 SELECT COUNT(*) FROM tags 不作为展示数字。
+// 口径细节见 docs/contracts/blog-home-api.md §2.4 / §3。
+const OWNER_BLOG_TAGS_SCOPE = `FROM tags t
+       LEFT JOIN post_tags pt ON t.id = pt.tag_id
+       LEFT JOIN posts p ON p.id = pt.post_id
+       LEFT JOIN users u ON p.author_id = u.id
+       WHERE ${OWNER_BLOG_CONDITION}`;
+
 // 标签列表（独立端点，供前端 tag cloud 和 autocomplete）
 // 三种用法（语义区别见 docs/contracts/blog-home-api.md）：
 //   /api/tags                                      无参：全部状态（旧行为，SQL 不变）
@@ -233,11 +243,7 @@ app.get('/api/tags', async (req, res) => {
       // 与 scope=published&post_type=blog 的区别：这里额外要求 u.role='admin'，
       // 非管理员发布的 blog 帖不计入（管理员把他人论坛帖改成 blog 时也不会偏）。
       sql = `SELECT t.name, t.slug, COUNT(p.id) AS post_count
-       FROM tags t
-       LEFT JOIN post_tags pt ON t.id = pt.tag_id
-       LEFT JOIN posts p ON p.id = pt.post_id
-       LEFT JOIN users u ON p.author_id = u.id
-       WHERE ${OWNER_BLOG_CONDITION}
+       ${OWNER_BLOG_TAGS_SCOPE}
        GROUP BY t.id
        ORDER BY post_count DESC, t.name ASC
        LIMIT 50`;
@@ -338,7 +344,12 @@ app.get('/api/stats', async (req, res) => {
         : "SELECT COUNT(*) AS c FROM comments c JOIN posts p ON p.id = c.post_id AND p.status = 'published'",
       ownerBlog ? OWNER_BLOG_PARAMS : []
     );
-    const [[tags]] = await pool.query("SELECT COUNT(*) AS c FROM tags");
+    // 标签数 = /api/tags?type=owner_blog 的行数口径（能点进去的主题数）。
+    // 与标签端点共用 OWNER_BLOG_TAGS_SCOPE，不按全表 tags 计数；线上当前为 7。
+    const [[tags]] = await pool.query(
+      `SELECT COUNT(DISTINCT t.id) AS c ${OWNER_BLOG_TAGS_SCOPE}`,
+      OWNER_BLOG_PARAMS
+    );
     const [byMonth] = await pool.query(
       "SELECT DATE_FORMAT(published_at,'%Y-%m') AS m, COUNT(*) AS c FROM posts WHERE status='published' GROUP BY m ORDER BY m"
     );
@@ -478,4 +489,8 @@ async function start() {
     console.log(`Uploads served at http://127.0.0.1:${PORT}/uploads`);
   });
 }
-start();
+
+// 直接运行（node src/index.js / pm2）时才启动；测试可 require app 并用假 pool 打桩。
+if (require.main === module) start();
+
+module.exports = app;
