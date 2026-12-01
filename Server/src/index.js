@@ -24,7 +24,7 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'sha256-RfqUO396B2r1srlatKcfrkhHM7EiQXCrisl+8BGupRE='"],  // 主题防闪烁内联脚本(Client/index.html)
+      scriptSrc: ["'self'"],  // 主题脚本已外置为 /theme-init.js，由 'self' 放行；将来若再加内联脚本必须同步补 hash
       styleSrc: ["'self'", "'unsafe-inline'"],   // 组件内联 style
       imgSrc: ["'self'", 'data:', 'blob:',
         'https://img.shields.io',           // 技术徽章
