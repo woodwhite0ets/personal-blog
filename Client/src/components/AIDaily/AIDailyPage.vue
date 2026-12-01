@@ -1,54 +1,52 @@
 <template>
-  <div class="ad-page">
-    <div class="page-wash" aria-hidden="true"></div>
+  <div class="blog-page bk-page">
     <SiteNav />
 
-    <main class="ad-main">
-      <header class="ad-head">
-        <h1 class="ad-title">AI 项目榜</h1>
-        <p class="ad-desc">
-          每天从 GitHub 抓约 200 个候选，按 24 小时 Star 增量排出今日榜；再按相对增速分出潜力与极客两池，中文简介由本机模型生成。
-        </p>
+    <LogHeader
+      kicker="榜单 · DAILY"
+      title="AI 项目榜"
+      sub="每天从 GitHub 抓约 200 个候选，按 24 小时 Star 增量排出今日榜；再按相对增速分出潜力与极客两池，中文简介由本机模型生成。"
+    />
 
-        <dl class="ad-overview">
-          <div class="ad-stat">
-            <dt>今日收录</dt>
-            <dd>{{ todayLoaded ? items.length : '—' }}</dd>
-          </div>
-          <div class="ad-stat">
-            <dt>近 7 日项目</dt>
-            <dd>{{ overview.fresh ?? '—' }}</dd>
-          </div>
-          <div class="ad-stat">
-            <dt>极客池</dt>
-            <dd>{{ geek.poolSize || '—' }}</dd>
-          </div>
-          <div class="ad-stat">
-            <dt>harness 在榜</dt>
-            <dd>{{ harness.stats.total ? formatNumber(harness.stats.total) : '—' }}</dd>
-          </div>
-        </dl>
-
-        <nav class="ad-tabs" role="tablist" aria-label="榜单视图">
-          <button
-            v-for="tab in tabs" :key="tab.key" type="button" role="tab" class="ad-tab"
-            :class="{ active: view === tab.key }" :aria-selected="view === tab.key"
-            @click="switchView(tab.key)"
-          >{{ tab.label }}</button>
-        </nav>
-
-        <div v-if="view === 'today'" class="ad-meta">
-          <label class="ad-date-label" for="ad-date">榜单日期</label>
-          <select
-            id="ad-date" class="ad-select" :value="activeDate"
-            :disabled="dates.length === 0" @change="onDateChange"
-          >
-            <option v-if="dates.length === 0" value="">暂无数据</option>
-            <option v-for="d in dates" :key="d.date" :value="d.date">{{ d.date }} · {{ d.count }} 个</option>
-          </select>
-          <span v-if="updatedAtText" class="ad-updated">更新于 {{ updatedAtText }}</span>
+    <main class="bk-wrap ad-main">
+      <dl class="ad-overview">
+        <div class="ad-stat">
+          <dt>今日收录</dt>
+          <dd>{{ todayLoaded ? items.length : '—' }}</dd>
         </div>
-      </header>
+        <div class="ad-stat">
+          <dt>近 7 日项目</dt>
+          <dd>{{ overview.fresh ?? '—' }}</dd>
+        </div>
+        <div class="ad-stat">
+          <dt>极客池</dt>
+          <dd>{{ geek.poolSize || '—' }}</dd>
+        </div>
+        <div class="ad-stat">
+          <dt>harness 在榜</dt>
+          <dd>{{ harness.stats.total ? formatNumber(harness.stats.total) : '—' }}</dd>
+        </div>
+      </dl>
+
+      <nav class="ad-tabs" role="tablist" aria-label="榜单视图">
+        <button
+          v-for="tab in tabs" :key="tab.key" type="button" role="tab" class="ad-tab"
+          :class="{ active: view === tab.key }" :aria-selected="view === tab.key"
+          @click="switchView(tab.key)"
+        >{{ tab.label }}</button>
+      </nav>
+
+      <div v-if="view === 'today'" class="ad-meta">
+        <label class="ad-date-label" for="ad-date">榜单日期</label>
+        <select
+          id="ad-date" class="ad-select" :value="activeDate"
+          :disabled="dates.length === 0" @change="onDateChange"
+        >
+          <option v-if="dates.length === 0" value="">暂无数据</option>
+          <option v-for="d in dates" :key="d.date" :value="d.date">{{ d.date }} · {{ d.count }} 个</option>
+        </select>
+        <span v-if="updatedAtText" class="ad-updated">更新于 {{ updatedAtText }}</span>
+      </div>
 
       <!-- ==================== 今日 ==================== -->
       <section v-if="view === 'today'" class="ad-view-body">
@@ -306,6 +304,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { RouterLink } from 'vue-router'
 import SiteNav from '../common/SiteNav.vue'
 import SiteFooter from '../common/SiteFooter.vue'
+import LogHeader from '../common/LogHeader.vue'
 
 const tabs = [
   { key: 'today', label: '今日' },
@@ -729,4 +728,56 @@ onMounted(async () => {
 @media (prefers-reduced-motion: reduce) {
   .ad-tab { transition: none; }
 }
+
+/* ---------- 深色档案体系的覆盖：页头由 LogHeader 承担，这里只保留内容 ---------- */
+.ad-main { max-width: var(--bk-w); margin: 0 auto; padding: 34px var(--bk-pad) 80px; }
+.ad-overview {
+  gap: 18px 44px; margin: 0 0 22px; padding: 14px 0;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.ad-stat dt { font-family: var(--bk-mono); font-size: 10px; letter-spacing: .1em; color: var(--faint); }
+.ad-stat dd { font-family: var(--bk-serif); font-weight: 300; font-size: 26px; color: var(--ink); }
+.ad-tabs { gap: 0 20px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.ad-tab {
+  border: 0; border-bottom: 1px solid transparent; border-radius: 0;
+  padding: 8px 0; font-size: 13px; color: var(--text-secondary);
+}
+.ad-tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+.ad-meta { margin-top: 14px; }
+.ad-date-label { font-family: var(--bk-mono); font-size: 10px; letter-spacing: .1em; color: var(--faint); }
+.ad-select { border-radius: 0; border-color: var(--line); background: transparent; color: var(--text); font-size: 12px; }
+.ad-view-body { padding-top: 22px; }
+.ad-h2 { font-family: var(--bk-mono); font-size: 10px; letter-spacing: .12em; border-bottom-color: var(--line); color: var(--text-secondary); }
+.ad-h2 em { font-size: 10px; color: var(--faint); }
+.ad-row {
+  grid-template-columns: 44px minmax(0, 1fr); gap: 0 20px;
+  padding: 16px 0; border-bottom-color: var(--line); transition: none;
+}
+.ad-row:hover { background: none; }
+.ad-row:hover .ad-name { color: var(--signal-hover); }
+.ad-rank { font-size: 11px; padding-top: 6px; }
+.ad-name { font-family: var(--bk-serif); font-weight: 300; font-size: 19px; line-height: 1.5; color: var(--ink); }
+.ad-name:hover { text-decoration: none; }
+.ad-lang { border: 1px solid var(--line); border-radius: 0; color: var(--faint); font-size: 10px; }
+.ad-stats { font-family: var(--bk-mono); font-size: 11px; color: var(--faint); }
+.ad-new { border: 1px solid var(--line); border-radius: 0; }
+.ad-summary { font-size: 13px; line-height: 1.75; color: var(--text-secondary); }
+.ad-topics { font-family: var(--bk-mono); font-size: 10px; color: var(--faint); }
+.ad-tool-link { border-bottom-color: var(--line); color: var(--faint); font-size: 11px; }
+.ad-bars { gap: 11px; }
+.ad-bar-track { border-left-color: var(--line); }
+.ad-bar-fill { background: var(--signal); }
+.ad-pill { border-radius: 0; border-color: var(--line); }
+.ad-state { border-top-color: var(--line); }
+.ad-retry { border-radius: 0; border-color: var(--line); }
+.ad-note { border-left-color: var(--signal); }
+.ad-harness-mine { border-radius: 0; }
+@media (max-width: 720px) {
+  .ad-main { padding-top: 22px; }
+  .ad-overview { gap: 14px 28px; }
+  .ad-stats { margin-left: 0; width: 100%; }
+  .ad-bar-row { grid-template-columns: 1fr auto; }
+  .ad-bar-track { display: none; }
+}
+
 </style>

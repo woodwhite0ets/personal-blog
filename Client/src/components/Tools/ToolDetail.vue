@@ -1,19 +1,22 @@
 <template>
-  <div class="td-page">
-    <div class="page-wash" aria-hidden="true"></div>
+  <div class="blog-page bk-page">
     <SiteNav />
 
-    <main class="td-main">
-      <p class="td-back"><RouterLink to="/tools">← 工具库</RouterLink></p>
+    <main class="bk-wrap td-main">
+      <p class="td-back">
+        <RouterLink class="bk-link" to="/tools">← 工具库</RouterLink>
+      </p>
 
-      <p v-if="loading" class="td-status" role="status" aria-live="polite">加载中…</p>
-      <div v-else-if="error" class="td-status">
-        <p>{{ error }}</p>
-        <RouterLink class="td-back-link" to="/tools">回工具库</RouterLink>
+      <p v-if="loading" class="bk-state" role="status" aria-live="polite">加载中…</p>
+
+      <div v-else-if="error" class="bk-state bk-state-error">
+        {{ error }}
+        <RouterLink class="bk-link td-back-inline" to="/tools">回工具库</RouterLink>
       </div>
 
       <template v-else-if="tool">
         <header class="td-head">
+          <p class="bk-kicker">工具 · TOOL</p>
           <h1 class="td-title">{{ tool.name }}</h1>
           <p class="td-tagline">{{ tool.tagline_zh || tool.desc_en }}</p>
           <p v-if="tool.note_zh" class="td-note">{{ tool.note_zh }}</p>
@@ -33,20 +36,25 @@
         </p>
 
         <p class="td-links">
-          <a :href="tool.url" target="_blank" rel="noopener">打开主页</a>
-          <a v-if="tool.repo" :href="`https://github.com/${tool.repo}`" target="_blank" rel="noopener">源码仓库</a>
+          <a class="bk-btn bk-btn-ghost" :href="tool.url" target="_blank" rel="noopener">打开主页 ↗</a>
+          <a v-if="tool.repo" class="bk-btn bk-btn-ghost" :href="`https://github.com/${tool.repo}`" target="_blank" rel="noopener">源码仓库 ↗</a>
         </p>
 
-        <section v-if="tool.on_board.length" class="td-board">
-          <h2>上过每日 AI 榜</h2>
+        <section v-if="tool.on_board.length" class="bk-sec td-board">
+          <p class="bk-kicker">上榜记录</p>
           <ul>
-            <li v-for="b in tool.on_board" :key="b.date">{{ b.date }} · 第 {{ b.rank }} 位</li>
+            <li v-for="b in tool.on_board" :key="b.date">
+              <span class="td-board-date">{{ b.date }}</span>
+              <span class="td-board-rank">第 {{ b.rank }} 位</span>
+            </li>
           </ul>
         </section>
 
         <p v-if="tool.desc_en" class="td-desc-en">{{ tool.desc_en }}</p>
       </template>
     </main>
+
+    <SiteFooter />
   </div>
 </template>
 
@@ -54,6 +62,7 @@
 import { onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import SiteNav from '../common/SiteNav.vue'
+import SiteFooter from '../common/SiteFooter.vue'
 import { applyPageMeta } from '../../utils/seo.js'
 import { SITE } from '../../data/routeMeta.js'
 
@@ -97,49 +106,103 @@ watch(() => route.params.slug, load)
 </script>
 
 <style scoped>
-.td-page { min-height: 100dvh; background-color: var(--bg); color: var(--text); }
-.td-main { max-width: 820px; margin: 0 auto; padding: 64px var(--page-pad) 104px; }
+.td-main { padding-top: 40px; padding-bottom: 80px; max-width: 820px; }
 
-.td-back { margin: 0 0 22px; font-size: 0.8125rem; }
-.td-back a { color: var(--text-dim); text-decoration: none; }
-.td-back a:hover { color: var(--accent); }
-.td-back a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.td-back { margin: 0 0 28px; font-size: 13px; }
+.td-back-inline { margin-left: 12px; }
 
-.td-status { font-size: 0.875rem; color: var(--text-dim); line-height: 1.8; }
-.td-back-link { color: var(--accent); }
-
-.td-head { padding-bottom: 18px; border-bottom: 1px solid var(--border); }
-.td-title { margin: 0 0 10px; letter-spacing: -.01em; text-wrap: balance; }
-.td-tagline { margin: 0; font-size: 1rem; line-height: 1.7; color: var(--text-bright); max-width: 60ch; }
+.td-head { padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.td-title {
+  margin: 12px 0 0;
+  font-family: var(--bk-serif);
+  font-weight: 300;
+  font-size: clamp(34px, 4vw, 46px);
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.td-tagline {
+  margin: 16px 0 0;
+  max-width: 60ch;
+  font-family: var(--bk-serif);
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
 .td-note {
-  margin: 14px 0 0; padding-left: 12px; border-left: 2px solid var(--border-strong);
-  font-size: 0.875rem; line-height: 1.7; color: var(--text-dim);
+  margin: 16px 0 0;
+  padding-left: 14px;
+  border-left: 1px solid var(--signal);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-secondary);
 }
 
 .td-facts {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px 24px;
-  margin: 22px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
 }
-.td-facts > div { display: flex; flex-direction: column; gap: 3px; }
-.td-facts dt { font-size: 0.75rem; color: var(--text-faint); }
-.td-facts dd { margin: 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-.td-gain { color: var(--ok); font-size: 0.75rem; }
+.td-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.td-facts dt {
+  font-family: var(--bk-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+}
+.td-facts dd {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.td-gain { color: var(--signal); font-size: 11px; }
 
-.td-tags { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; font-size: 0.8125rem; color: var(--text-dim); }
-.td-tag::first-letter { color: var(--text-faint); }
+.td-tags { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 0; font-size: 12px; color: var(--faint); }
 
-.td-links { display: flex; gap: 18px; margin: 22px 0 0; font-size: 0.875rem; }
-.td-links a { color: var(--accent); text-decoration: none; }
-.td-links a:hover { color: var(--accent-hover); }
-.td-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.td-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 0; }
 
-.td-board { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--border); }
-.td-board h2 { margin: 0 0 10px; font-size: 0.8125rem; font-weight: 500; color: var(--text-dim); }
-.td-board ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.8125rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.td-board { padding: 28px 0 0; }
+.td-board ul {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.td-board li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--bk-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+.td-board-date { color: var(--faint); }
 
-.td-desc-en { margin: 30px 0 0; font-size: 0.8125rem; line-height: 1.7; color: var(--text-faint); overflow-wrap: anywhere; }
+.td-desc-en {
+  margin: 32px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
 
-@media (max-width: 640px) {
-  .td-main { padding: 56px 16px 88px; }
+@media (max-width: 720px) {
+  .td-main { padding-top: 24px; }
+  .td-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>

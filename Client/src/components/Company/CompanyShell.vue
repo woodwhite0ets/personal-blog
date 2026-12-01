@@ -28,6 +28,7 @@ import SiteNav from '../common/SiteNav.vue'
 import CompanyFooter from './CompanyFooter.vue'
 import { isCompanyDarkPath, isCompanyHomePath } from '../../utils/theme.js'
 import { useStarField } from '../../composables/useStarField.js'
+import { reducedMotion } from '../../utils/motion.js'
 
 const route = useRoute()
 
@@ -120,20 +121,9 @@ function restoreThemeColor() {
 
 onMounted(() => {
   setThemeColor()
-  // ?motion=on 可强制开启动效，用于系统级「减少动态效果」打开时的验证与演示
-  // ?motion=off 是逃生开关：不加 .co-anim、不挂观察器，所有内容直接可见
-  let motionOff = false
-  try {
-    const q = new URLSearchParams(window.location.search)
-    if (q.get('motion') === 'off') {
-      motionOff = true
-      localStorage.setItem('co-motion', 'off')
-    } else if (q.get('motion') === 'on') {
-      localStorage.removeItem('co-motion')
-    } else if (localStorage.getItem('co-motion') === 'off') {
-      motionOff = true
-    }
-  } catch (e) { /* 隐私模式下 localStorage 不可用，忽略 */ }
+  // 动效判定与星场 / 外壳一致：URL ?motion=on|off > 系统减动效 > 默认开启。
+  // ?motion=off 时不加 .co-anim、不挂观察器，所有内容直接可见。
+  const motionOff = reducedMotion()
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onScroll, { passive: true })
   onScroll()
