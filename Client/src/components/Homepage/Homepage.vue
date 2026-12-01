@@ -1,5 +1,10 @@
 <template>
-  <div ref="homeRef" class="blog-page bk-page bk-home">
+  <div
+    ref="homeRef"
+    class="blog-page bk-page bk-home"
+    :class="{ 'is-deck': deckOn }"
+    :data-deck="deckOn ? 'on' : 'off'"
+  >
     <!-- 星场只在页头出现一次：canvas 固定铺在视口底，页头以下落到区段外即地面色 -->
     <canvas ref="fieldRef" class="bk-field" aria-hidden="true"></canvas>
 
@@ -9,15 +14,16 @@
       </template>
     </SiteNav>
 
-    <main>
-      <!-- ============ 页头：星场 + 入场，只此一次 ============ -->
-      <section class="bk-hero" data-pattern="halo">
+    <main class="bk-deck">
+      <!-- 01 · 页头：星场 + 品牌 + 最新一篇 -->
+      <section id="top" class="bk-screen bk-screen-hero bk-hero" data-pattern="halo" aria-labelledby="bk-h-top">
+        <span class="bk-screen-no" aria-hidden="true">01 / 07</span>
         <div class="bk-wrap">
           <div class="bk-hero-grid">
             <div class="bk-hero-text">
               <p class="bk-kicker bk-rise">观测日志 · {{ year }}</p>
               <p class="bk-hero-brand bk-rise">woodwhite</p>
-              <h1 class="bk-h1 bk-rise" aria-label="woodwhite 的博客">的博客</h1>
+              <h1 id="bk-h-top" class="bk-h1 bk-rise" aria-label="woodwhite 的博客">的博客</h1>
               <p class="bk-lead bk-rise">做系统、训模型、把 AI 落到具体业务里。</p>
             </div>
             <div ref="discRef" class="bk-disc" aria-hidden="true"></div>
@@ -56,137 +62,196 @@
         </div>
       </section>
 
-      <!-- 页头以下：纯排版，不再有星场/网格 -->
-      <div class="bk-below">
+      <!-- 02 · 最近 -->
+      <section id="latest" class="bk-screen bk-sec" aria-labelledby="bk-h-latest">
+        <span class="bk-screen-no" aria-hidden="true">02 / 07</span>
         <div class="bk-wrap">
-          <!-- ============ 最近 ============ -->
-          <section class="bk-sec" aria-labelledby="bk-recent">
-            <div class="bk-sec-head">
-              <p id="bk-recent" class="bk-kicker">最近</p>
-              <router-link class="bk-more" to="/forum">全部文章 →</router-link>
-            </div>
-            <div v-if="loading" class="bk-index" aria-hidden="true">
-              <div v-for="n in 6" :key="n" class="bk-skeleton"><i></i><i></i></div>
-            </div>
-            <div v-else-if="error" class="bk-state bk-state-error">
-              {{ error }}<button type="button" class="bk-retry" @click="load">重试</button>
-            </div>
-            <ul v-else-if="recent.length" class="bk-index">
-              <li v-for="(p, i) in recent" :key="p.id" class="bk-index-item">
-                <router-link class="bk-row" :to="`/post/${p.slug || p.id}`">
-                  <span class="bk-row-no">{{ archiveNo(total - i) }}</span>
-                  <span class="bk-row-title">{{ p.title }}<span v-if="p.is_pinned" class="bk-pin">置顶</span></span>
-                  <span class="bk-row-topic">{{ topicOf(p) }}</span>
-                  <span class="bk-row-meta">{{ metaLine(p) }}</span>
-                  <span class="bk-row-sub">{{ metaLine(p) }}</span>
-                </router-link>
-              </li>
-            </ul>
-            <p v-else class="bk-state">还没有已发布的文章。</p>
-          </section>
-
-          <!-- ============ 系列 ============ -->
-          <section v-if="series.length" class="bk-sec" aria-labelledby="bk-series">
-            <div class="bk-sec-head">
-              <p id="bk-series" class="bk-kicker">系列</p>
-            </div>
-            <ul class="bk-index">
-              <li v-for="s in series" :key="s.name" class="bk-index-item">
-                <router-link class="bk-row bk-row--series" :to="`/series/${encodeURIComponent(s.name)}`">
-                  <span class="bk-row-no">{{ String(s.post_count).padStart(2, '0') }}</span>
-                  <span class="bk-row-title">{{ s.name }}</span>
-                  <span class="bk-row-topic">{{ s.post_count }} 篇</span>
-                  <span class="bk-row-meta">查看 →</span>
-                  <span class="bk-row-sub">{{ s.post_count }} 篇 · 系列</span>
-                </router-link>
-              </li>
-            </ul>
-          </section>
-
-          <!-- ============ 主题 ============ -->
-          <section v-if="tags.length" class="bk-sec" aria-labelledby="bk-topics">
-            <div class="bk-sec-head">
-              <p id="bk-topics" class="bk-kicker">主题</p>
-              <router-link class="bk-more" to="/tags">全部主题 →</router-link>
-            </div>
-            <div class="bk-topics">
-              <router-link
-                v-for="t in tags"
-                :key="t.name"
-                class="bk-topic"
-                :to="`/forum?tag=${encodeURIComponent(t.name)}`"
-              >
-                <span class="bk-topic-name">{{ t.name }}</span>
-                <span class="bk-topic-n">{{ t.post_count }}</span>
+          <div class="bk-sec-head">
+            <h2 id="bk-h-latest" class="bk-kicker">最近</h2>
+            <router-link class="bk-more" to="/forum">全部文章 →</router-link>
+          </div>
+          <div v-if="loading" class="bk-index" aria-hidden="true">
+            <div v-for="n in 6" :key="n" class="bk-skeleton"><i></i><i></i></div>
+          </div>
+          <div v-else-if="error" class="bk-state bk-state-error">
+            {{ error }}<button type="button" class="bk-retry" @click="load">重试</button>
+          </div>
+          <ul v-else-if="recent.length" class="bk-index">
+            <li v-for="(p, i) in recent" :key="p.id" class="bk-index-item">
+              <router-link class="bk-row" :to="`/post/${p.slug || p.id}`">
+                <span class="bk-row-no">{{ archiveNo(total - i) }}</span>
+                <span class="bk-row-title">{{ p.title }}<span v-if="p.is_pinned" class="bk-pin">置顶</span></span>
+                <span class="bk-row-topic">{{ topicOf(p) }}</span>
+                <span class="bk-row-meta">{{ metaLine(p) }}</span>
+                <span class="bk-row-sub">{{ metaLine(p) }}</span>
               </router-link>
-            </div>
-          </section>
-
-          <!-- ============ 今日 AI 榜单（无数据整块隐藏） ============ -->
-          <section v-if="daily.items.length" class="bk-sec" aria-labelledby="bk-daily">
-            <div class="bk-sec-head">
-              <p id="bk-daily" class="bk-kicker">今日 AI 榜单</p>
-              <router-link class="bk-more" to="/ai-daily">完整榜单 →</router-link>
-            </div>
-            <AiDailySnippet :items="daily.items" :date="daily.date" />
-          </section>
-
-          <!-- ============ 工具精选 ============ -->
-          <section class="bk-sec" aria-labelledby="bk-tools">
-            <div class="bk-sec-head">
-              <p id="bk-tools" class="bk-kicker">工具精选</p>
-              <router-link class="bk-more" to="/tools">全部工具 →</router-link>
-            </div>
-            <ul class="bk-tool-list">
-              <li v-for="(t, i) in toolSlots" :key="t?.slug || `slot-${i}`">
-                <router-link v-if="t" class="bk-tool" :to="`/tools/${t.slug}`">
-                  <span class="bk-tool-no">{{ String(i + 1).padStart(2, '0') }}</span>
-                  <span class="bk-tool-name">{{ t.name }}</span>
-                  <span class="bk-tool-cat">{{ t.category_label || t.category || '' }}</span>
-                </router-link>
-                <span v-else class="bk-tool bk-tool--empty">
-                  <span class="bk-tool-no">{{ String(i + 1).padStart(2, '0') }}</span>
-                  <span class="bk-tool-name">待收录</span>
-                  <span class="bk-tool-cat">—</span>
-                </span>
-              </li>
-            </ul>
-          </section>
-
-          <!-- ============ 运行事实 ============ -->
-          <section class="bk-sec bk-facts" aria-label="运行事实">
-            <span class="bk-fact"><span class="bk-fact-k">{{ stats.scoped ? '文章' : '全站文章' }}</span><span class="bk-fact-v">{{ stats.scoped ? total : stats.posts }}</span></span>
-            <span class="bk-fact"><span class="bk-fact-k">{{ stats.scoped ? '阅读' : '全站阅读' }}</span><span class="bk-fact-v">{{ fmtNum(stats.views) }}</span></span>
-            <span class="bk-fact"><span class="bk-fact-k">主机已运行</span><span class="bk-fact-v">{{ stats.uptimeDays || '—' }} 天</span></span>
-            <span class="bk-fact"><span class="bk-fact-k">上次采集</span><span class="bk-fact-v">{{ stats.lastDaily || '—' }}</span></span>
-          </section>
-
-          <!-- ============ 关于 ============ -->
-          <section class="bk-sec bk-about" aria-labelledby="bk-about">
-            <p id="bk-about" class="bk-kicker">关于</p>
-            <div class="bk-about-row">
-              <p class="bk-about-text">
-                woodwhite，一个人的技术博客。这份日志记录做系统、训模型与把 AI
-                接进业务时的工程判断，不写产品软文。
-              </p>
-              <router-link class="bk-more" to="/about">关于 →</router-link>
-            </div>
-          </section>
+            </li>
+          </ul>
+          <p v-else class="bk-state">还没有已发布的文章。</p>
         </div>
-      </div>
+      </section>
+
+      <!-- 03 · 系列 + 主题（deck 两栏，长页上下堆叠） -->
+      <section id="series" class="bk-screen bk-sec bk-screen-duo" aria-labelledby="bk-h-series">
+        <span class="bk-screen-no" aria-hidden="true">03 / 07</span>
+        <div class="bk-wrap">
+          <div class="bk-duo">
+            <div class="bk-duo-col bk-duo-series">
+              <div class="bk-sec-head">
+                <h2 id="bk-h-series" class="bk-kicker">系列</h2>
+              </div>
+              <p v-if="loading" class="bk-state">加载中…</p>
+              <ul v-else-if="series.length" class="bk-index">
+                <li v-for="s in series" :key="s.name" class="bk-index-item">
+                  <router-link class="bk-row bk-row--series" :to="`/series/${encodeURIComponent(s.name)}`">
+                    <span class="bk-row-no">{{ String(s.post_count).padStart(2, '0') }}</span>
+                    <span class="bk-row-title">{{ s.name }}</span>
+                    <span class="bk-row-topic">{{ s.post_count }} 篇</span>
+                    <span class="bk-row-meta">查看 →</span>
+                    <span class="bk-row-sub">{{ s.post_count }} 篇 · 系列</span>
+                  </router-link>
+                </li>
+              </ul>
+              <p v-else class="bk-state">还没有系列。</p>
+            </div>
+
+            <div id="topics" class="bk-duo-col bk-duo-topics" aria-labelledby="bk-h-topics">
+              <div class="bk-sec-head">
+                <h2 id="bk-h-topics" class="bk-kicker">主题</h2>
+                <router-link class="bk-more" to="/tags">全部主题 →</router-link>
+              </div>
+              <p v-if="loading" class="bk-state">加载中…</p>
+              <div v-else-if="tags.length" class="bk-topics">
+                <router-link
+                  v-for="t in tags"
+                  :key="t.name"
+                  class="bk-topic"
+                  :to="`/forum?tag=${encodeURIComponent(t.name)}`"
+                >
+                  <span class="bk-topic-name">{{ t.name }}</span>
+                  <span class="bk-topic-n">{{ t.post_count }}</span>
+                </router-link>
+              </div>
+              <p v-else class="bk-state">还没有主题。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 · 今日 AI 榜单 -->
+      <section id="daily" class="bk-screen bk-sec" aria-labelledby="bk-h-daily">
+        <span class="bk-screen-no" aria-hidden="true">04 / 07</span>
+        <div class="bk-wrap">
+          <div class="bk-sec-head">
+            <h2 id="bk-h-daily" class="bk-kicker">今日 AI 榜单</h2>
+            <router-link class="bk-more" to="/ai-daily">完整榜单 →</router-link>
+          </div>
+          <p v-if="loading" class="bk-state">加载中…</p>
+          <AiDailySnippet v-else-if="daily.items.length" :items="daily.items" :date="daily.date" />
+          <p v-else class="bk-state">今天还没有榜单数据。</p>
+        </div>
+      </section>
+
+      <!-- 06 · 工具精选 -->
+      <section id="tools" class="bk-screen bk-sec" aria-labelledby="bk-h-tools">
+        <span class="bk-screen-no" aria-hidden="true">05 / 07</span>
+        <div class="bk-wrap">
+          <div class="bk-sec-head">
+            <h2 id="bk-h-tools" class="bk-kicker">工具精选</h2>
+            <router-link class="bk-more" to="/tools">全部工具 →</router-link>
+          </div>
+          <ul class="bk-tool-list">
+            <li v-for="(t, i) in toolSlots" :key="t?.slug || `slot-${i}`">
+              <router-link v-if="t" class="bk-tool" :to="`/tools/${t.slug}`">
+                <span class="bk-tool-no">{{ String(i + 1).padStart(2, '0') }}</span>
+                <span class="bk-tool-name">{{ t.name }}</span>
+                <span class="bk-tool-cat">{{ t.category_label || t.category || '' }}</span>
+              </router-link>
+              <span v-else class="bk-tool bk-tool--empty">
+                <span class="bk-tool-no">{{ String(i + 1).padStart(2, '0') }}</span>
+                <span class="bk-tool-name">待收录</span>
+                <span class="bk-tool-cat">—</span>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 07 · 运行事实 -->
+      <section id="facts" class="bk-screen bk-sec" aria-labelledby="bk-h-facts">
+        <span class="bk-screen-no" aria-hidden="true">06 / 07</span>
+        <div class="bk-wrap">
+          <div class="bk-sec-head">
+            <h2 id="bk-h-facts" class="bk-kicker">运行事实</h2>
+          </div>
+          <dl class="bk-facts-grid">
+            <div class="bk-fact-item">
+              <dt>{{ stats.scoped ? '文章' : '全站文章' }}</dt>
+              <dd>{{ stats.scoped ? total : stats.posts }}</dd>
+            </div>
+            <div class="bk-fact-item">
+              <dt>{{ stats.scoped ? '阅读' : '全站阅读' }}</dt>
+              <dd>{{ fmtNum(stats.views) }}</dd>
+            </div>
+            <div class="bk-fact-item">
+              <dt>主机已运行</dt>
+              <dd>{{ stats.uptimeDays || '—' }} 天</dd>
+            </div>
+            <div class="bk-fact-item">
+              <dt>上次采集</dt>
+              <dd>{{ stats.lastDaily || '—' }}</dd>
+            </div>
+          </dl>
+          <p class="bk-facts-note">数字来自站点接口，按博客已发布口径统计。</p>
+        </div>
+      </section>
+
+      <!-- 07 · 关于 + 页脚 -->
+      <section id="about" class="bk-screen bk-screen-end" aria-labelledby="bk-h-about">
+        <span class="bk-screen-no" aria-hidden="true">07 / 07</span>
+        <div class="bk-wrap bk-sec bk-about-screen">
+          <h2 id="bk-h-about" class="bk-kicker">关于</h2>
+          <div class="bk-about-row">
+            <p class="bk-about-text">
+              woodwhite，一个人的技术博客。这份日志记录做系统、训模型与把 AI
+              接进业务时的工程判断，不写产品软文。
+            </p>
+            <router-link class="bk-more" to="/about">关于 →</router-link>
+          </div>
+        </div>
+
+        <SiteFooter />
+      </section>
     </main>
 
-    <SiteFooter />
+    <!-- 右侧页码点：只在吸附启用后出现，点击跳屏，不抢焦点 -->
+    <nav v-if="deckOn" class="bk-dots" aria-label="首页分屏">
+      <button
+        v-for="(s, i) in SCREENS"
+        :key="s.id"
+        type="button"
+        class="bk-dot"
+        :class="{ active: activeScreen === i }"
+        :aria-label="s.label"
+        :aria-current="activeScreen === i ? 'true' : undefined"
+        @click="goScreen(i)"
+      >
+        <span class="bk-dot-mark" aria-hidden="true"></span>
+        <span class="bk-dot-txt" aria-hidden="true">{{ s.label }}</span>
+      </button>
+    </nav>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import SiteNav from '../common/SiteNav.vue'
 import SiteFooter from '../common/SiteFooter.vue'
 import LogSearch from '../common/LogSearch.vue'
 import AiDailySnippet from './AiDailySnippet.vue'
 import { useStarField } from '../../composables/useStarField.js'
+import { reducedMotion } from '../../utils/motion.js'
 import {
   fetchAllBlogPosts, fetchPublishedTags, fetchStats, fetchFeaturedTools,
   fetchSeries, fetchDailyTop,
@@ -194,6 +259,7 @@ import {
 import { fmtNum, metaLine, archiveNo, topicOf } from '../../utils/format.js'
 
 const year = new Date().getFullYear()
+const route = useRoute()
 
 const posts = ref([])
 const tags = ref([])
@@ -234,7 +300,6 @@ async function load() {
       fetchFeaturedTools(6).catch(() => []),
     ])
     tags.value = (tagRes.tags || []).slice(0, 8)
-    // 系列是数据门控：接口拿不到 / 系列为空就整块不渲染
     series.value = seriesRes?.series || []
     daily.value = dailyRes || { items: [], date: '' }
     if (statRes) stats.value = statRes
@@ -244,6 +309,8 @@ async function load() {
   } finally {
     loading.value = false
   }
+  // 数据落 DOM 后（含字体）再量屏；量完才允许开吸附
+  await settleDeck()
 }
 
 // ====== 星场（首页交互版：透镜 + 涟漪） ======
@@ -252,7 +319,288 @@ const fieldRef = ref(null)
 const discRef = ref(null)
 useStarField(homeRef, fieldRef, discRef, { bounded: true })
 
-onMounted(load)
+// ====== 八屏活页 ======
+// 宽 ≥940 且高 ≥700、且未减动效时才考虑吸附；是否真的开还要等数据到齐后量屏。
+// 先按长页渲染，量完所有屏且都不溢出才加 is-deck / html.bk-deck-on；
+// 任一屏 scrollHeight > clientHeight 就整页退回长页，绝不裁内容。
+const SCREENS = [
+  { id: 'top', label: '顶部' },
+  { id: 'latest', label: '最近' },
+  { id: 'series', label: '系列与主题' },
+  { id: 'daily', label: '今日榜单' },
+  { id: 'tools', label: '工具' },
+  { id: 'facts', label: '运行事实' },
+  { id: 'about', label: '关于' },
+]
+
+const deckOn = ref(false)
+const activeScreen = ref(0)
+let mounted = false
+let syncRaf = 0
+let scrollRaf = 0
+let relayoutGuard = false
+
+function screensEls() {
+  return homeRef.value ? Array.from(homeRef.value.querySelectorAll('.bk-screen')) : []
+}
+
+function mediaAllowsDeck() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false
+  if (reducedMotion()) return false
+  if (window.matchMedia('print').matches) return false
+  return window.matchMedia('(min-width: 940px) and (min-height: 700px)').matches
+}
+
+function fontsReady() {
+  if (typeof document === 'undefined' || !document.fonts?.ready) return Promise.resolve()
+  return Promise.race([
+    document.fonts.ready,
+    new Promise((resolve) => setTimeout(resolve, 800)),
+  ])
+}
+
+// 量屏：临时套上与吸附时完全相同的几何（100svh），量完在同一个任务里摘掉。
+// 浏览器在两帧之间不会绘制，所以用户看不到这次测量。
+function measureFits() {
+  const root = homeRef.value
+  if (!root) return false
+  const els = screensEls()
+  if (els.length !== SCREENS.length) return false
+  const alreadyDeck = root.classList.contains('is-deck')
+  if (!alreadyDeck) root.classList.add('is-measuring')
+  let fits = true
+  try {
+    void els[0].offsetHeight
+    for (const el of els) {
+      if (el.scrollHeight - el.clientHeight > 1) {
+        fits = false
+        break
+      }
+    }
+  } finally {
+    if (!alreadyDeck) root.classList.remove('is-measuring')
+  }
+  return fits
+}
+
+// 星场在 layout 时记下 hero 的上下边界；首屏从长页高度变成 100svh 后让它重算一次。
+function relayoutStarfield() {
+  relayoutGuard = true
+  window.dispatchEvent(new Event('resize'))
+  relayoutGuard = false
+}
+
+function setDeck(on) {
+  const root = homeRef.value
+  if (!root) return
+  const wasOn = root.classList.contains('is-deck')
+  if (on === wasOn && deckOn.value === on) {
+    document.documentElement.classList.toggle('bk-deck-on', on)
+    return
+  }
+  const y = window.scrollY
+  root.classList.toggle('is-deck', on)
+  deckOn.value = on
+  document.documentElement.classList.toggle('bk-deck-on', on)
+
+  if (on) {
+    relayoutStarfield()
+    updateActive()
+    return
+  }
+
+  // 降级时保留当前滚动位置：先量长页新高度，再把同一个 y 放回去（超出就夹到底部）
+  if (wasOn) {
+    void document.documentElement.offsetHeight
+    const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+    window.scrollTo({ top: Math.min(y, max), behavior: 'auto' })
+    relayoutStarfield()
+  }
+  activeScreen.value = 0
+}
+
+function syncDeck() {
+  if (!mounted || !homeRef.value) return
+  if (!mediaAllowsDeck() || error.value) {
+    setDeck(false)
+    return
+  }
+  // 数据没到齐不开吸附；数据回来（loading 落回 false）后必须重测。
+  if (deckOn.value) {
+    setDeck(measureFits())
+    return
+  }
+  if (loading.value) return
+  if (measureFits()) setDeck(true)
+}
+
+async function settleDeck() {
+  await nextTick()
+  await fontsReady()
+  if (!mounted) return
+  syncDeck()
+  await nextTick()
+  if (mounted) alignHash()
+}
+
+function scheduleSync() {
+  if (syncRaf) return
+  syncRaf = requestAnimationFrame(() => {
+    syncRaf = 0
+    syncDeck()
+  })
+}
+
+function updateActive() {
+  const els = screensEls()
+  if (!els.length) return
+  const max = document.documentElement.scrollHeight - window.innerHeight
+  if (max > 0 && window.scrollY >= max - 2) {
+    activeScreen.value = els.length - 1
+    return
+  }
+  let best = 0
+  let bd = Infinity
+  for (let i = 0; i < els.length; i++) {
+    const d = Math.abs(els[i].getBoundingClientRect().top)
+    if (d < bd) {
+      bd = d
+      best = i
+    }
+  }
+  activeScreen.value = best
+}
+
+function onScroll() {
+  if (!deckOn.value || scrollRaf) return
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0
+    if (deckOn.value) updateActive()
+  })
+}
+
+function goScreen(i) {
+  const el = screensEls()[i]
+  if (!el) return
+  const top = el.getBoundingClientRect().top + window.scrollY
+  window.scrollTo({
+    top: Math.max(0, Math.round(top)),
+    behavior: reducedMotion() ? 'auto' : 'smooth',
+  })
+  activeScreen.value = i
+}
+
+function isField(target) {
+  return !!(target instanceof Element && target.closest(
+    'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]',
+  ))
+}
+
+function onKeydown(e) {
+  if (!deckOn.value) return
+  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
+  // 搜索展开时不翻屏；PageUp/PageDown 连浏览器默认滚动也拦掉。
+  // 输入框内的方向键、Home/End、空格属于编辑操作，一律不拦。
+  if (document.querySelector('.bk-search.active')) {
+    if (e.key === 'PageDown' || e.key === 'PageUp') e.preventDefault()
+    return
+  }
+  const target = e.target instanceof Element ? e.target : null
+  if (isField(target)) return
+
+  const k = e.key
+  let next = null
+  if (k === 'PageDown' || k === 'ArrowDown') next = activeScreen.value + 1
+  else if (k === 'PageUp' || k === 'ArrowUp') next = activeScreen.value - 1
+  else if (k === ' ' || k === 'Spacebar') {
+    // 焦点在按钮/链接上时，空格是激活它们，不是翻屏
+    if (target?.closest('button, a, [role="button"], summary')) return
+    next = activeScreen.value + (e.shiftKey ? -1 : 1)
+  } else if (k === 'Home') next = 0
+  else if (k === 'End') next = SCREENS.length - 1
+  if (next === null) return
+
+  e.preventDefault()
+  const n = Math.max(0, Math.min(SCREENS.length - 1, next))
+  if (n !== activeScreen.value) goScreen(n)
+}
+
+function hashTarget() {
+  if (!route.hash) return null
+  try {
+    return document.querySelector(route.hash)
+  } catch {
+    return null
+  }
+}
+
+// 吸附后每屏位置会变，深链锚点要在开屏之后重新对一次
+function alignHash() {
+  if (!deckOn.value) return
+  const hit = hashTarget()
+  if (!hit) return
+  // #topics 与 #series 同屏：deck 下都落到这一屏的屏顶，避免停在屏中间
+  const el = hit.closest('.bk-screen') || hit
+  const top = el.getBoundingClientRect().top + window.scrollY
+  window.scrollTo({ top: Math.max(0, Math.round(top)), behavior: 'auto' })
+  updateActive()
+}
+
+function onHashChange() {
+  if (deckOn.value) alignHash()
+}
+
+function onResize() {
+  if (relayoutGuard) return
+  scheduleSync()
+}
+
+function onBeforePrint() {
+  setDeck(false)
+}
+
+function onAfterPrint() {
+  scheduleSync()
+}
+
+let reducedMq = null
+
+onMounted(() => {
+  mounted = true
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onResize, { passive: true })
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('hashchange', onHashChange)
+  window.addEventListener('beforeprint', onBeforePrint)
+  window.addEventListener('afterprint', onAfterPrint)
+  try {
+    reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    reducedMq.addEventListener?.('change', scheduleSync)
+  } catch { /* 老浏览器没有 matchMedia */ }
+  document.fonts?.ready?.then(() => { if (mounted) scheduleSync() })
+  load()
+})
+
+onUnmounted(() => {
+  mounted = false
+  if (syncRaf) cancelAnimationFrame(syncRaf)
+  if (scrollRaf) cancelAnimationFrame(scrollRaf)
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('resize', onResize)
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('hashchange', onHashChange)
+  window.removeEventListener('beforeprint', onBeforePrint)
+  window.removeEventListener('afterprint', onAfterPrint)
+  reducedMq?.removeEventListener?.('change', scheduleSync)
+  homeRef.value?.classList.remove('is-deck', 'is-measuring')
+  document.documentElement.classList.remove('bk-deck-on')
+})
+
+watch(() => route.hash, async () => {
+  if (!deckOn.value) return
+  await nextTick()
+  requestAnimationFrame(alignHash)
+})
 </script>
 
 <style scoped>
@@ -353,11 +701,16 @@ onMounted(load)
 }
 .bk-facts-line i { width: 1px; height: 10px; background: var(--line); }
 
-/* 页头以下不透明，星场自然止步于此 */
-.bk-below { position: relative; z-index: 1; background: var(--ground); padding-bottom: 24px; }
-
 /* ---------- 系列行 ---------- */
 .bk-row--series .bk-row-no { color: var(--faint); }
+
+/* 系列 + 主题并成一屏：长页仍上下堆叠，deck 下改两栏 */
+.bk-duo { display: block; }
+.bk-duo-col + .bk-duo-col {
+  margin-top: 36px;
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+}
 
 /* ---------- 主题 ---------- */
 .bk-topics {
@@ -437,15 +790,40 @@ onMounted(load)
 .bk-tool--empty .bk-tool-name { color: var(--text-hint); }
 
 /* ---------- 运行事实 ---------- */
-.bk-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px 48px;
-  padding: 26px 0;
+.bk-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 18px 0 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
 }
-.bk-fact { display: flex; align-items: baseline; gap: 10px; }
-.bk-fact-k { font-family: var(--bk-mono); font-size: 10.5px; letter-spacing: 0.1em; color: var(--faint); }
-.bk-fact-v { font-family: var(--bk-mono); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--text); }
+.bk-fact-item {
+  padding: 22px 20px 20px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.bk-fact-item dt {
+  margin: 0;
+  font-family: var(--bk-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+}
+.bk-fact-item dd {
+  margin: 10px 0 0;
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(22px, 2.6vw, 34px);
+  line-height: 1.2;
+  color: var(--ink);
+}
+.bk-facts-note {
+  margin: 18px 0 0;
+  font-family: var(--bk-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
 
 /* ---------- 关于 ---------- */
 .bk-about-row {
@@ -485,7 +863,274 @@ onMounted(load)
 html[data-motion="on"] .bk-rise { animation: bkRise 0.7s var(--ease-out) both !important; }
 html[data-motion="off"] .bk-rise { animation: none; opacity: 1; transform: none; }
 
-/* ---------- 响应式 ---------- */
+/* ============================================================
+   八屏活页：先量后开（is-measuring → is-deck）
+   ------------------------------------------------------------
+   两套类共用同一份几何，量屏和真正吸附时每屏高度完全一致。
+   宽 <940 / 高 <700 / 减动效 / ?motion=off / 打印时不会加类，
+   页面保持普通长页，屏高 auto、不吸附。
+   ============================================================ */
+.bk-home:is(.is-deck, .is-measuring) .bk-screen {
+  position: relative;
+  height: 100svh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  padding: 84px 0 32px;
+  border-top: 1px solid var(--line);
+  background: var(--ground);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scroll-margin-top: 0;
+}
+.bk-home:is(.is-deck, .is-measuring) .bk-screen-hero {
+  border-top: 0;
+  background: transparent;
+}
+.bk-home:is(.is-deck, .is-measuring) .bk-screen-end {
+  justify-content: space-between;
+}
+.bk-home:is(.is-deck, .is-measuring) .bk-screen > .bk-wrap {
+  width: 100%;
+  /* 给右侧页码点留出空间，940 宽时也不压到正文 */
+  padding-right: calc(var(--bk-pad) + 36px);
+}
+
+.bk-home:is(.is-deck, .is-measuring) .bk-hero-grid { min-height: 0; }
+.bk-home:is(.is-deck, .is-measuring) .bk-latest { margin-top: clamp(20px, 4svh, 44px); }
+.bk-home:is(.is-deck, .is-measuring) .bk-about-screen { padding-top: 0; padding-bottom: 0; border-top: 0; }
+.bk-home:is(.is-deck, .is-measuring) .bk-screen-end .footer { margin-top: 0; }
+
+/* ============================================================
+   deck 尺度：只在吸附/量屏时放大
+   ------------------------------------------------------------
+   长页（窄屏、矮屏、reduce、?motion=off）完全不受这一段影响。
+   列表行高与字号用 svh + clamp，700 高也装得下，900 高占屏大半。
+   ============================================================ */
+.bk-home:is(.is-deck, .is-measuring) .bk-kicker { font-size: 14px; letter-spacing: .18em; }
+.bk-home:is(.is-deck, .is-measuring) .bk-sec-head { margin-bottom: 22px; }
+.bk-home:is(.is-deck, .is-measuring) .bk-more { font-size: 12px; }
+.bk-home:is(.is-deck, .is-measuring) .bk-state { font-size: 16px; }
+
+/* hero：字、留白与最新一篇一起放大 */
+.bk-home:is(.is-deck, .is-measuring) .bk-hero-grid { min-height: clamp(300px, 42svh, 400px); }
+.bk-home:is(.is-deck, .is-measuring) .bk-hero-brand { margin-top: 40px; font-size: 20px; }
+.bk-home:is(.is-deck, .is-measuring) .bk-hero-text .bk-h1 { font-size: clamp(56px, 7.4vw, 94px); }
+.bk-home:is(.is-deck, .is-measuring) .bk-lead { font-size: 19px; }
+.bk-home:is(.is-deck, .is-measuring) .bk-latest { margin-top: clamp(26px, 5svh, 52px); padding: 26px 0 28px; }
+.bk-home:is(.is-deck, .is-measuring) .bk-latest-title { font-size: clamp(24px, 2.4vw, 28px); }
+.bk-home:is(.is-deck, .is-measuring) .bk-latest-meta { font-size: 13px; }
+.bk-home:is(.is-deck, .is-measuring) .bk-facts-line { margin-top: 22px; font-size: 12px; }
+
+/* 最近：六行铺满，标题 24 */
+.bk-home:is(.is-deck, .is-measuring) #latest .bk-row {
+  grid-template-columns: 56px minmax(0, 1fr) minmax(0, 210px) 190px;
+  gap: 0 28px;
+  min-height: clamp(64px, 9svh, 82px);
+  padding: 18px 0;
+}
+.bk-home:is(.is-deck, .is-measuring) #latest .bk-row-title { font-size: clamp(21px, 1.75vw, 24px); line-height: 1.4; }
+.bk-home:is(.is-deck, .is-measuring) #latest .bk-row-no { font-size: 12px; }
+.bk-home:is(.is-deck, .is-measuring) #latest .bk-row-topic { font-size: 14px; }
+.bk-home:is(.is-deck, .is-measuring) #latest .bk-row-meta { font-size: 12.5px; }
+
+/* 系列 + 主题：deck 两栏，主题单列七行撑起高度 */
+.bk-home:is(.is-deck, .is-measuring) .bk-duo {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: stretch;
+}
+.bk-home:is(.is-deck, .is-measuring) .bk-duo-col + .bk-duo-col {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.bk-home:is(.is-deck, .is-measuring) .bk-duo-series {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: clamp(32px, 4vw, 64px);
+  border-right: 1px solid var(--line);
+}
+.bk-home:is(.is-deck, .is-measuring) .bk-duo-topics { padding-left: clamp(32px, 4vw, 64px); }
+.bk-home:is(.is-deck, .is-measuring) .bk-duo-series .bk-row {
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  min-height: clamp(88px, 12svh, 116px);
+  padding: 16px 0;
+  align-items: center;
+}
+.bk-home:is(.is-deck, .is-measuring) .bk-duo-series .bk-row-topic { display: none; }
+.bk-home:is(.is-deck, .is-measuring) .bk-duo-series .bk-row-title { font-size: clamp(22px, 2vw, 28px); }
+.bk-home:is(.is-deck, .is-measuring) .bk-duo-series .bk-row-no { font-size: 12px; }
+.bk-home:is(.is-deck, .is-measuring) .bk-duo-series .bk-row-meta { font-size: 12px; }
+.bk-home:is(.is-deck, .is-measuring) .bk-duo-topics .bk-topics { grid-template-columns: minmax(0, 1fr); }
+.bk-home:is(.is-deck, .is-measuring) .bk-duo-topics .bk-topic {
+  min-height: clamp(58px, 8.1svh, 76px);
+  padding: 0;
+  align-items: center;
+}
+.bk-home:is(.is-deck, .is-measuring) .bk-duo-topics .bk-topic-name { font-size: clamp(19px, 1.7vw, 24px); }
+.bk-home:is(.is-deck, .is-measuring) .bk-duo-topics .bk-topic-n { font-size: 13px; }
+
+/* 今日 AI 榜单：三个条目拉高，首条继续做峰值 */
+.bk-home:is(.is-deck, .is-measuring) #daily :deep(.ai-snip-sub) { margin-bottom: 12px; font-size: 13px; }
+.bk-home:is(.is-deck, .is-measuring) #daily :deep(.ai-snip-item) {
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 0 22px;
+  min-height: clamp(106px, 16svh, 146px);
+  padding: 20px 0;
+  align-items: center;
+}
+.bk-home:is(.is-deck, .is-measuring) #daily :deep(.ai-snip-rank) { font-size: 13px; }
+.bk-home:is(.is-deck, .is-measuring) #daily :deep(.ai-snip-name) { font-size: clamp(17px, 1.5vw, 20px); }
+.bk-home:is(.is-deck, .is-measuring) #daily :deep(.ai-snip-desc) { margin-top: 6px; font-size: 14.5px; line-height: 1.7; -webkit-line-clamp: 2; line-clamp: 2; }
+.bk-home:is(.is-deck, .is-measuring) #daily :deep(.ai-snip-stat) { font-size: 15px; }
+.bk-home:is(.is-deck, .is-measuring) #daily :deep(.ai-snip-item.lead) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: clamp(160px, 22svh, 200px);
+  padding: 28px 0 32px;
+}
+.bk-home:is(.is-deck, .is-measuring) #daily :deep(.ai-snip-item.lead .ai-snip-name) { font-size: clamp(26px, 2.6vw, 34px); }
+.bk-home:is(.is-deck, .is-measuring) #daily :deep(.ai-snip-item.lead .ai-snip-desc) { font-size: 16px; line-height: 1.7; }
+.bk-home:is(.is-deck, .is-measuring) #daily :deep(.ai-snip-item.lead .ai-snip-stat) { font-size: 16px; }
+
+/* 工具精选：deck 改单列六行，不再缩成两列三行 */
+.bk-home:is(.is-deck, .is-measuring) #tools .bk-tool-list { grid-template-columns: minmax(0, 1fr); }
+.bk-home:is(.is-deck, .is-measuring) #tools .bk-tool {
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 0 24px;
+  min-height: clamp(64px, 9.6svh, 88px);
+  padding: 0;
+  align-items: center;
+}
+.bk-home:is(.is-deck, .is-measuring) #tools .bk-tool-no { font-size: 12px; }
+.bk-home:is(.is-deck, .is-measuring) #tools .bk-tool-name { font-size: clamp(20px, 1.9vw, 26px); }
+.bk-home:is(.is-deck, .is-measuring) #tools .bk-tool-cat { font-size: 12px; }
+
+/* 运行事实：2×2 大格子，数字放大 */
+.bk-home:is(.is-deck, .is-measuring) #facts .bk-facts-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: clamp(310px, 54svh, 486px);
+  margin-top: 22px;
+}
+.bk-home:is(.is-deck, .is-measuring) #facts .bk-fact-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(20px, 3svh, 34px) 26px;
+}
+.bk-home:is(.is-deck, .is-measuring) #facts .bk-fact-item dt { font-size: 12px; }
+.bk-home:is(.is-deck, .is-measuring) #facts .bk-fact-item dd { margin-top: 14px; font-size: clamp(34px, 4.2vw, 56px); }
+.bk-home:is(.is-deck, .is-measuring) #facts .bk-facts-note { margin-top: 20px; font-size: 12px; }
+
+/* 关于 + 页脚：正文与页脚一起放大，第 7 屏占满 */
+.bk-home:is(.is-deck, .is-measuring) .bk-about-screen .bk-kicker { font-size: 14px; }
+.bk-home:is(.is-deck, .is-measuring) .bk-about-row { margin-top: 20px; }
+.bk-home:is(.is-deck, .is-measuring) .bk-about-text { max-width: 56ch; font-size: clamp(19px, 1.6vw, 22px); line-height: 1.85; }
+.bk-home:is(.is-deck, .is-measuring) .bk-screen-end :deep(.footer) {
+  max-width: var(--bk-w);
+  padding: clamp(40px, 5svh, 58px) 24px 24px;
+}
+.bk-home:is(.is-deck, .is-measuring) .bk-screen-end :deep(.footer-cols) { gap: clamp(28px, 3vw, 44px); }
+.bk-home:is(.is-deck, .is-measuring) .bk-screen-end :deep(.footer-wordmark) { font-size: 1.35rem; }
+.bk-home:is(.is-deck, .is-measuring) .bk-screen-end :deep(.footer-tagline) { font-size: 0.9375rem; line-height: 1.75; }
+.bk-home:is(.is-deck, .is-measuring) .bk-screen-end :deep(.footer-col) { gap: 12px; }
+.bk-home:is(.is-deck, .is-measuring) .bk-screen-end :deep(.footer-col h3) { font-size: 0.75rem; }
+.bk-home:is(.is-deck, .is-measuring) .bk-screen-end :deep(.footer-col a) { font-size: 0.9375rem; }
+.bk-home:is(.is-deck, .is-measuring) .bk-screen-end :deep(.footer-bottom) {
+  margin-top: 36px;
+  padding-top: 18px;
+  font-size: 0.75rem;
+}
+
+/* 屏号：只在吸附时出现 */
+.bk-screen-no { display: none; }
+.bk-home.is-deck .bk-screen-no {
+  display: block;
+  position: absolute;
+  top: 76px;
+  right: clamp(28px, 4vw, 52px);
+  z-index: 2;
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+/* ---------- 右侧页码点：无外框，44px 热区 ---------- */
+.bk-dots {
+  position: fixed;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  z-index: 140;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+}
+.bk-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.bk-dot-mark {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--text-faint);
+  border-radius: 50%;
+  background: transparent;
+  transition: background-color .18s var(--ease-out), border-color .18s var(--ease-out), transform .18s var(--ease-out);
+}
+.bk-dot:hover .bk-dot-mark { border-color: var(--ink); }
+.bk-dot.active .bk-dot-mark {
+  background: var(--signal);
+  border-color: var(--signal);
+  transform: scale(1.1);
+}
+.bk-dot:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.bk-dot-txt {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  background: var(--ground);
+  font-family: var(--bk-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s var(--ease-out);
+}
+.bk-dot:hover .bk-dot-txt,
+.bk-dot:focus-visible .bk-dot-txt { opacity: 1; }
+
+/* ---------- 高度临界：700 也要装得下 ---------- */
+@media (max-height: 760px) {
+  .bk-home:is(.is-deck, .is-measuring) .bk-screen { padding-top: 72px; padding-bottom: 20px; }
+  .bk-home:is(.is-deck, .is-measuring) .bk-hero-grid { gap: 32px; }
+  .bk-home:is(.is-deck, .is-measuring) .bk-latest { margin-top: 20px; padding: 16px 0 18px; }
+  .bk-home:is(.is-deck, .is-measuring) .bk-facts-line { margin-top: 12px; }
+  .bk-home:is(.is-deck, .is-measuring) .bk-h1 { font-size: clamp(44px, 6vw, 76px); }
+}
+
+/* ---------- 响应式（长页） ---------- */
 @media (max-width: 1200px) {
   .bk-hero-grid { grid-template-columns: minmax(0, 1fr) 240px; }
   .bk-disc { width: 240px; height: 240px; }
@@ -499,6 +1144,7 @@ html[data-motion="off"] .bk-rise { animation: none; opacity: 1; transform: none;
   .bk-latest { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
   .bk-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bk-tool-list { grid-template-columns: minmax(0, 1fr); }
+  .bk-facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
   .bk-home { --bk-hero-pad: 72px; }
@@ -510,5 +1156,6 @@ html[data-motion="off"] .bk-rise { animation: none; opacity: 1; transform: none;
   .bk-topic-name { font-size: 15px; }
   .bk-about-row { flex-direction: column; align-items: flex-start; gap: 16px; }
   .bk-search-input { width: 132px; }
+  .bk-facts-grid { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

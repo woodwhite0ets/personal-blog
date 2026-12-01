@@ -178,6 +178,7 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
   color: var(--text-faint);
   line-height: 1.6;
   align-self: center;
+  white-space: nowrap;
 }
 .navbar--blog .nav-links { gap: 26px; }
 .navbar--blog .nav-links a { font-size: 0.8125rem; font-weight: 400; letter-spacing: 0.02em; color: var(--text-secondary); }
