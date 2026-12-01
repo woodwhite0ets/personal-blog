@@ -98,9 +98,10 @@ ${body}
 router.get('/sitemap.xml', async (req, res) => {
   try {
     if (isCompanyHost(req.hostname)) {
-      // 四个固定页 + 每个案例详情（slug 来自项目档案，和页面用同一份数据）
+      // 七个固定公开页 + 每个案例详情（slug 来自项目档案，和页面用同一份数据）
+      // /startup 是 /business/startup 的 302 跳转，/solutions 跳首页，都不单独收录
       const cases = (await loadProjects()).map((p) => ({ loc: `${COMPANY_URL}/work/${encodeURIComponent(p.slug)}` }));
-      const entries = ['/', '/work', '/stack', '/contact']
+      const entries = ['/', '/work', '/business', '/business/startup', '/stack', '/contact', '/privacy']
         .map((p) => ({ loc: COMPANY_URL + p }))
         .concat(cases);
       res.set('Content-Type', 'application/xml; charset=utf-8');
