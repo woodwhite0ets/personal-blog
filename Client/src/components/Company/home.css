@@ -57,7 +57,7 @@ html.is-wb-home {
 html.is-wb-home .co-page .co-foot { scroll-snap-align: start; }
 
 @media (prefers-reduced-motion: reduce) {
-  html.is-wb-home { scroll-snap-type: none; scroll-behavior: auto; }
+  html.is-wb-home:not([data-motion="on"]) { scroll-snap-type: none; scroll-behavior: auto; }
 }
 
 .wb-home *,
@@ -718,19 +718,30 @@ html.is-wb-home .co-page .co-foot { scroll-snap-align: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wb-mo .wb-ch,
-  .wb-mo :is(.wb-org, .wb-lead, .wb-about-text, .wb-actions, .wb-facts, .wb-note,
+  html:not([data-motion="on"]) .wb-mo .wb-ch,
+  html:not([data-motion="on"]) .wb-mo :is(.wb-org, .wb-lead, .wb-about-text, .wb-actions, .wb-facts, .wb-note,
     .wb-services li, .wb-deliver li, .wb-steps li, .wb-ab-facts li, .wb-stats > div, .wb-case, .wb-more) {
     opacity: 1;
     transform: none;
   }
   .wb-hint::after { animation: none; }
-  .wb-home *,
-  .wb-home *::before,
-  .wb-home *::after {
+  html:not([data-motion="on"]) .wb-home *,
+  html:not([data-motion="on"]) .wb-home *::before,
+  html:not([data-motion="on"]) .wb-home *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+
+  /* ?motion=on 时把首页入场过渡还回来（style.css 的 * !important 需要同权重覆盖） */
+  html[data-motion="on"] .is-in .wb-ch {
+    transition: opacity 0.3s steps(3, end), transform 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) !important;
+    transition-delay: calc(var(--i, 0) * 11ms) !important;
+  }
+  html[data-motion="on"] .is-in :is(.wb-org, .wb-lead, .wb-about-text, .wb-actions, .wb-facts, .wb-note,
+    .wb-services li, .wb-deliver li, .wb-steps li, .wb-ab-facts li, .wb-stats > div, .wb-case, .wb-more) {
+    transition: opacity 0.66s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.66s cubic-bezier(0.2, 0.7, 0.2, 1) !important;
+    transition-delay: var(--d, 0ms) !important;
   }
 }
 

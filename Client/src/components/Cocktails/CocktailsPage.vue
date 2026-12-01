@@ -236,13 +236,13 @@ watchEffect(() => {
     const c = current.value
     const ings = (c.ingredients || []).map((i) => `${i[0]} ${i[1] || ''}`.trim()).join('、')
     applyPageMeta({
-      title: `${c.nameZh || c.name}${c.nameZh ? `（${c.name}）` : ''} — 调酒 · 木白`,
+      title: `${c.nameZh || c.name}${c.nameZh ? `（${c.name}）` : ''} — 调酒 — woodwhite 的博客`,
       description: `${c.nameZh || c.name}的做法：${ings}。${c.method}，${c.glass || '杯型不限'}。`,
       canonical: `${SITE.blog}/cocktails/${c.slug}`,
     })
   } else if (route.params.slug && !loading.value) {
     applyPageMeta({
-      title: '没有这杯 — 调酒 · 木白',
+      title: '没有这杯 — 调酒 — woodwhite 的博客',
       description: '这个配方还没有收录。',
       canonical: `${SITE.blog}/cocktails`,
     })

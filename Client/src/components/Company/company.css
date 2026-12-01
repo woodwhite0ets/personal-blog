@@ -1754,12 +1754,13 @@
 
 /* 减少动态效果：位移与擦出全取消，只保留透明度；交错延迟也归零 */
 @media (prefers-reduced-motion: reduce) {
-  .co-page.co-anim .co-reveal,
-  .co-page.co-anim .co-h2.co-reveal,
-  .co-page.co-anim .co-mast-item.co-reveal,
-  .co-page.co-anim .co-std.co-reveal,
-  .co-page.co-anim .co-svc.co-reveal,
-  .co-page.co-anim .co-lib-card.co-reveal {
+  /* ?motion=on 时保留完整出场：以下降级规则只对「真正要减动效」的访问生效 */
+  html:not([data-motion="on"]) .co-page.co-anim .co-reveal,
+  html:not([data-motion="on"]) .co-page.co-anim .co-h2.co-reveal,
+  html:not([data-motion="on"]) .co-page.co-anim .co-mast-item.co-reveal,
+  html:not([data-motion="on"]) .co-page.co-anim .co-std.co-reveal,
+  html:not([data-motion="on"]) .co-page.co-anim .co-svc.co-reveal,
+  html:not([data-motion="on"]) .co-page.co-anim .co-lib-card.co-reveal {
     opacity: 1;
     transform: none;
     clip-path: none;
@@ -1775,12 +1776,21 @@
   .mkt-price::after { display: none; }
   .mkt-steps::after { transform: scaleX(1); animation: none; }
   .mkt-steps > li::after { opacity: 1; transform: scale(1); transition: none; }
-  .co-page.co-anim .co-h2.co-reveal .co-h2-idx { opacity: 1; transform: translateY(-100%); transition: none; }
+  html:not([data-motion="on"]) .co-page.co-anim .co-h2.co-reveal .co-h2-idx { opacity: 1; transform: translateY(-100%); transition: none; }
   .co-h2-ruler { transform: scaleX(1); transition: none; }
   .co-meter-bar i { transform: scaleX(var(--v, 1)); transition: none; }
   .co-lib-card::after { display: none; }
   .co-rail { display: none; }
   .co-lib-card .case-fig { transition: none; filter: none; }
+
+  /* style.css 的 * { transition: none !important } 会压掉过渡，这里用同优先级 + !important 还原 */
+  html[data-motion="on"] .co-page.co-anim .co-reveal.is-in {
+    transition: opacity 240ms var(--ease-out), transform 440ms var(--ease-out),
+      clip-path 460ms var(--ease-out) !important;
+  }
+  html[data-motion="on"] .co-page.co-anim .co-h2.is-in .co-h2-idx {
+    transition: opacity 200ms var(--ease-out), transform 340ms var(--ease-out) !important;
+  }
 }
 
 /* ============================================================

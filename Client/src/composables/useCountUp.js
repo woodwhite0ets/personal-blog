@@ -6,6 +6,7 @@
 // - 小数位按目标值自己判断（1.8 → 一位小数），不会出现 1.7999999；
 // - rAF 被节流（后台标签页）时用定时器兜底落定，绝不把读数停在 0。
 import { ref, onMounted, onUnmounted } from 'vue'
+import { reducedMotion } from '../utils/motion.js'
 
 function decimalsOf(v) {
   const s = String(v)
@@ -31,7 +32,7 @@ export function useCountUp(targets, { duration = 700, delay = 0 } = {}) {
 
   onMounted(() => {
     if (typeof window === 'undefined') return
-    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const calm = reducedMotion()
     if (calm) { settle(); return }
 
     const start = () => {
