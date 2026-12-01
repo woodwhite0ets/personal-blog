@@ -41,6 +41,7 @@
    JS 只做三件事：切启用条件、算当前页、页码栏跳转与键盘。
    屏内的出场动画由 CSS 的 :target / .is-in 驱动，见 company.css 的 DECK 段。 */
 import { ref, onMounted, onUnmounted } from 'vue'
+import { reducedMotion } from '../../utils/motion.js'
 
 const rootEl = ref(null)
 const screens = ref([])
@@ -65,7 +66,7 @@ const QUERY = '(min-width: 940px) and (min-height: 700px)'
 const ROOT = document.documentElement
 
 function reduced() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return reducedMotion()
 }
 
 function collect() {

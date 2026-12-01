@@ -1,17 +1,18 @@
 <template>
-  <div class="tl-page">
-    <div class="page-wash" aria-hidden="true"></div>
+  <div class="blog-page bk-page">
     <SiteNav />
 
-    <main class="tl-main">
-      <header class="tl-head">
-        <h1 class="tl-title">工具库</h1>
-        <p class="tl-desc">
-          按用途收的 AI 工具，一条一句话说清能干什么。默认列全部，标了「站长精选」的是我自己在用的。
-        </p>
+    <LogHeader
+      kicker="工具 · TOOLS"
+      title="工具库"
+      :sub="'按用途收的 AI 工具，一条一句话说清能干什么。标「精选」的是我在用的。'"
+    />
 
+    <main class="bk-wrap tl-main">
+      <!-- 搜索 / 分类 / 过滤：交互沿用旧版，参数仍写回 URL -->
+      <div class="tl-toolbar">
         <div class="tl-search-row">
-          <label class="tl-search-label" for="tools-q">搜索工具</label>
+          <label class="tl-search-label" for="tools-q">搜索</label>
           <input
             id="tools-q"
             v-model="q" name="q"
@@ -34,7 +35,7 @@
             v-for="c in categories"
             :key="c.key"
             type="button"
-            class="tl-cat" :data-cat="c.key"
+            class="tl-cat"
             :class="{ active: category === c.key }"
             :aria-pressed="category === c.key"
             @click="pickCategory(c.key)"
@@ -62,60 +63,47 @@
             :class="{ active: mode === 'all' }"
             :aria-pressed="mode === 'all'"
             @click="toggleMode"
-          >{{ mode === 'all' ? '只看站长精选' : '看全部' }}</button>
+          >{{ mode === 'all' ? '只看精选' : '看全部' }}</button>
         </div>
-      </header>
+      </div>
 
-      <p v-if="loading || total > 0" class="tl-status" role="status" aria-live="polite">
+      <p class="tl-status" role="status" aria-live="polite">
         {{ loading ? '加载中…' : `共 ${total} 个工具` }}
       </p>
 
-      <div v-if="!loading && items.length === 0" class="tl-empty">
-        <p v-if="mode === 'featured'">这个组合下还没点亮过精选。</p>
-        <p v-else>这个组合下没有工具，换个分类或去掉几个勾选试试。</p>
-        <button v-if="mode === 'featured'" type="button" class="tl-empty-btn" @click="toggleMode">
-          看全部
-        </button>
+      <div v-if="!loading && items.length === 0" class="bk-state">
+        <template v-if="mode === 'featured'">这个组合下还没点亮过精选。</template>
+        <template v-else>这个组合下没有工具，换个分类或去掉几个勾选试试。</template>
+        <button v-if="mode === 'featured'" type="button" class="bk-retry" @click="toggleMode">看全部</button>
       </div>
 
-      <ul v-else class="tl-grid" :class="{ 'is-first': animateGrid }">
-        <li v-for="(it, idx) in items" :key="it.slug" class="tl-card" :data-cat="it.category" :style="{ '--i': idx }">
-          <div class="tl-card-top">
-            <RouterLink class="tl-name" :to="`/tools/${it.slug}`">{{ it.name }}</RouterLink>
-            <span v-if="it.featured" class="tl-badge on">站长精选</span>
-            <span class="tl-stars" :title="`GitHub ${it.stars} stars`">
-              ★ {{ formatStars(it.stars) }}
-              <span v-if="it.star_gain_7d > 0" class="tl-gain">+{{ formatStars(it.star_gain_7d) }}</span>
+      <ul v-else class="bk-index tl-list">
+        <li v-for="(it, idx) in items" :key="it.slug" class="bk-index-item">
+          <RouterLink class="bk-row tl-row" :to="`/tools/${it.slug}`">
+            <span class="bk-row-no">{{ String(idx + 1).padStart(3, '0') }}</span>
+            <span class="bk-row-title">
+              {{ it.name }}<span v-if="it.featured" class="bk-pin">精选</span>
+              <span class="tl-row-tag">{{ it.tagline_zh || it.desc_en || '暂无简介' }}</span>
             </span>
-          </div>
-
-          <p class="tl-tagline">{{ it.tagline_zh || it.desc_en || '暂无简介' }}</p>
-
-          <p v-if="it.note_zh" class="tl-note">{{ it.note_zh }}</p>
-
-          <div class="tl-meta">
-            <span class="tl-cat-tag">{{ it.category_label }}</span>
-            <span v-for="t in tagsOf(it)" :key="t" class="tl-tag">{{ t }}</span>
-          </div>
-
-          <p class="tl-facts">
-            {{ formLabel(it.form) }}<template v-if="it.pricing !== 'free'"> · {{ pricingLabel(it.pricing) }}</template>
-            <template v-if="it.needs_key"> · 需自备 key</template>
-            <template v-if="it.zh_ui"> · 中文界面</template>
-          </p>
-
-          <div class="tl-links">
-            <a :href="it.url" target="_blank" rel="noopener">主页</a>
-            <a v-if="it.repo" :href="`https://github.com/${it.repo}`" target="_blank" rel="noopener">仓库</a>
-            <RouterLink :to="`/tools/${it.slug}`">详情</RouterLink>
-          </div>
+            <span class="bk-row-topic">{{ it.category_label }}</span>
+            <span class="bk-row-meta">
+              ★ {{ formatStars(it.stars) }}<template v-if="it.star_gain_7d > 0"> · +{{ formatStars(it.star_gain_7d) }}</template>
+            </span>
+            <span class="bk-row-sub">
+              {{ it.category_label }} · {{ formLabel(it.form) }}<template v-if="it.pricing !== 'free'"> · {{ pricingLabel(it.pricing) }}</template><template v-if="it.needs_key"> · 需 key</template><template v-if="it.zh_ui"> · 中文</template> · ★ {{ formatStars(it.stars) }}
+            </span>
+          </RouterLink>
         </li>
       </ul>
 
       <div v-if="items.length < total" class="tl-more-wrap">
-        <button type="button" class="tl-more" :disabled="loading" @click="loadMore">加载更多</button>
+        <button type="button" class="bk-btn bk-btn-ghost tl-more" :disabled="loading" @click="loadMore">
+          {{ loading ? '加载中…' : '加载更多' }}
+        </button>
       </div>
     </main>
+
+    <SiteFooter />
   </div>
 </template>
 
@@ -123,6 +111,8 @@
 import { onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import SiteNav from '../common/SiteNav.vue'
+import SiteFooter from '../common/SiteFooter.vue'
+import LogHeader from '../common/LogHeader.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -142,14 +132,12 @@ const freeOnly = ref(route.query.free === '1')
 const noKey = ref(route.query.no_key === '1')
 const zhUi = ref(route.query.zh_ui === '1')
 const page = ref(1)
-const animateGrid = ref(true)   // 只在首屏编排，加载更多时不再重播
 const LIMIT = 24
 
 const FORMS = { web: '网页', desktop: '桌面', cli: '命令行', library: '开发库', model: '模型', plugin: '插件' }
 const PRICING = { freemium: '免费额度', paid: '付费', api: '只卖 API', free: '免费' }
 const formLabel = (f) => FORMS[f] || f
 const pricingLabel = (p) => PRICING[p] || p
-const tagsOf = (it) => it.tags.filter((t) => t !== it.category_label).slice(0, 3)
 
 const formatStars = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n))
 
@@ -205,7 +193,6 @@ function reload() {
 
 function loadMore() {
   page.value += 1
-  animateGrid.value = false
   load(true)
 }
 
@@ -229,142 +216,132 @@ onMounted(reload)
 </script>
 
 <style scoped>
-.tl-page { min-height: 100dvh; background-color: var(--bg); color: var(--text); }
-.tl-main { max-width: var(--page-w); margin: 0 auto; padding: 64px var(--page-pad) 104px; }
+.tl-main { padding-top: 34px; padding-bottom: 72px; }
 
-.tl-head { padding-bottom: 18px; border-bottom: 1px solid var(--border); }
-.tl-title {
-  margin: 0 0 10px;
-  letter-spacing: -.015em; text-wrap: balance;
+.tl-toolbar {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
 }
-.tl-desc { margin: 0 0 20px; max-width: 62ch; font-size: 0.875rem; line-height: 1.75; color: var(--text-dim); }
-
-.tl-search-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-.tl-search-label { font-size: 0.8125rem; color: var(--text-dim); white-space: nowrap; }
+.tl-search-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.tl-search-label {
+  font-family: var(--bk-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+}
 .tl-search {
-  flex: 1; min-width: 0; font: inherit; font-size: 0.875rem; padding: 8px 12px; border-radius: 8px;
-  border: 1px solid var(--border); background-color: var(--bg-elevated); color: var(--text);
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
 }
-.tl-search::placeholder { color: var(--text-faint); }
-.tl-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.tl-search::placeholder { color: var(--faint); }
+.tl-search:focus { border-color: var(--border-strong); }
 
-.tl-cats { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
+.tl-cats { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
 .tl-cat {
-  appearance: none; background: none; border: 1px solid transparent; border-radius: 8px;
-  padding: 5px 11px 5px 20px; font: inherit; font-size: 0.8125rem; color: var(--text-dim); cursor: pointer;
-  transition: color .12s ease, border-color .12s ease;
+  appearance: none;
+  padding: 3px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
 }
-.tl-cat:hover { color: var(--text); }
-.tl-cat.active { color: var(--text); border-color: var(--border-strong); }
-.tl-cat:not([data-cat]) { padding-left: 11px; }
-.tl-cat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tl-cat-n { margin-left: 6px; font-size: 0.75rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.tl-cat:hover { color: var(--ink); }
+.tl-cat.active { color: var(--ink); border-bottom-color: var(--accent); }
+.tl-cat-n { margin-left: 6px; font-family: var(--bk-mono); font-size: 10px; color: var(--faint); }
 
-.tl-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.tl-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; color: var(--text-secondary); cursor: pointer; }
+.tl-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.tl-check { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
 .tl-check input { accent-color: var(--accent); }
-.tl-check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tl-spacer { flex: 1; }
-.tl-sort-label { font-size: 0.8125rem; color: var(--text-dim); }
+.tl-sort-label { font-size: 12px; color: var(--faint); }
 .tl-sort {
-  font: inherit; font-size: 0.8125rem; padding: 5px 8px; border-radius: 8px;
-  border: 1px solid var(--border); background: transparent; color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
 }
-.tl-sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tl-mode {
-  appearance: none; font: inherit; font-size: 0.8125rem; padding: 5px 12px; border-radius: 8px;
-  border: 1px solid var(--border); background: none; color: var(--text-dim); cursor: pointer;
-  transition: color .12s ease, border-color .12s ease;
+  appearance: none;
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
 }
-.tl-mode:hover { color: var(--text); }
-.tl-mode.active { color: var(--text); border-color: var(--border-strong); }
-.tl-mode:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tl-mode:hover { color: var(--ink); }
+.tl-mode.active { color: var(--ink); border-bottom-color: var(--accent); }
 
-.tl-status { margin: 18px 0 14px; font-size: 0.75rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
-
-.tl-empty { padding: 40px 0; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 0.875rem; line-height: 1.8; }
-.tl-empty p { margin: 0 0 12px; }
-.tl-empty-btn {
-  appearance: none; font: inherit; font-size: 0.8125rem; padding: 7px 14px; border-radius: 8px;
-  border: 1px solid var(--border-strong); background: none; color: var(--text); cursor: pointer;
-}
-.tl-empty-btn:hover { border-color: var(--accent); color: var(--accent); }
-.tl-empty-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-.tl-grid {
-  list-style: none; margin: 0; padding: 0; display: grid; gap: 1px;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
-}
-.tl-card {
-  display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 16px;
-  background-color: var(--bg); min-width: 0;
-  transition: background-color .12s ease;
-}
-.tl-card:hover { background-color: var(--bg-elevated); }
-
-/* 首屏卡片编排：45ms 一张、最多延迟到第 12 张，总时长压在 0.8s 内 */
-.tl-grid.is-first .tl-card {
-  animation: tlCardIn .3s var(--ease-out) both;
-  animation-delay: calc(min(var(--i, 0), 11) * 45ms);
-}
-@keyframes tlCardIn { from { opacity: 0; transform: translateY(6px); } }
-
-.tl-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.tl-name {
-  font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); text-decoration: none;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
-}
-.tl-name:hover { color: var(--text-bright); }
-.tl-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tl-stars { flex: none; font-family: var(--font-mono); font-size: 0.6875rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
-.tl-gain { color: var(--ok); margin-left: 2px; }
-
-.tl-tagline {
-  margin: 0; font-family: var(--font-display); font-size: 1.0625rem; line-height: 1.55; color: var(--text-bright);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  text-wrap: pretty;
-}
-.tl-note {
-  margin: 0; padding-left: 10px; border-left: 2px solid var(--border-strong);
-  font-size: 0.8125rem; line-height: 1.6; color: var(--text-dim);
+.tl-status {
+  margin: 16px 0 10px;
+  font-family: var(--bk-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--faint);
 }
 
-.tl-badge {
-  flex: none; font-size: 0.6875rem; padding: 1px 6px; border-radius: 4px;
-  border: 1px solid var(--border-strong); color: var(--text-faint);
+.tl-row { align-items: start; }
+.tl-row .bk-row-title { display: block; }
+.tl-row-tag {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.tl-badge.on { border-color: var(--accent); color: var(--accent); }
-.tl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.75rem; color: var(--text-faint); }
-.tl-cat-tag { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: .06em; color: var(--text-faint); }
-.tl-tag::before { content: "#"; opacity: .5; }
-.tl-facts { margin: 0; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: .04em; color: var(--text-faint); }
-
-.tl-links { display: flex; gap: 14px; margin-top: 2px; font-size: 0.75rem; }
-.tl-links a { color: var(--text-dim); text-decoration: none; }
-.tl-links a:hover { color: var(--accent); }
-.tl-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-.tl-more-wrap { display: flex; justify-content: center; margin-top: 28px; }
-.tl-more {
-  appearance: none; font: inherit; font-size: 0.8125rem; padding: 8px 20px; border-radius: 8px;
-  border: 1px solid var(--border-strong); background: none; color: var(--text); cursor: pointer;
+.tl-row .bk-row-meta { align-self: start; padding-top: 5px; }
+.tl-row .bk-row-topic { align-self: start; padding-top: 6px; }
+.tl-row .bk-row-no { align-self: start; padding-top: 6px; }
+.bk-pin {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  font-family: var(--bk-mono);
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+  vertical-align: 2px;
 }
-.tl-more:hover { border-color: var(--accent); color: var(--accent); }
+
+.tl-more-wrap { padding: 28px 0 0; }
+.tl-more { width: 100%; }
 .tl-more:disabled { opacity: .5; cursor: default; }
-.tl-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-@media (max-width: 640px) {
-  .tl-main { padding: 56px 16px 88px; }
-  /* 窄屏下搜索行改成上下堆叠：label 与输入框并排会让输入框顶出视口
-     （320px 实测溢出；放大默认字号后 390px 也会） */
-  .tl-search-row { flex-direction: column; align-items: stretch; gap: 6px; }
-  .tl-search { width: 100%; }
-  .tl-grid { grid-template-columns: 1fr; }
+@media (max-width: 720px) {
+  .tl-main { padding-top: 22px; }
+  .tl-search-row { gap: 10px; }
+  .tl-filters { gap: 10px 14px; }
   .tl-spacer { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tl-card, .tl-cat, .tl-mode { transition: none; }
+  .tl-row-tag { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .tl-row .bk-row-meta,
+  .tl-row .bk-row-topic { display: none; }
+  .tl-row .bk-row-sub { display: block; }
 }
 </style>

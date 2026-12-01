@@ -181,6 +181,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import CompanyShell from './CompanyShell.vue'
 import './home.css'
 import { useStarField } from '../../composables/useStarField.js'
+import { reducedMotion } from '../../utils/motion.js'
 import { projects } from '../../data/projects.js'
 import { pricing } from '../../data/pricing.js'
 import { startupTiers, startupAddons, carePlan } from '../../data/startup.js'
@@ -296,7 +297,7 @@ const exitTimers = new Map()
 const countRaf = new Map()
 let countEls = []
 
-const reducedNow = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const reducedNow = () => reducedMotion()
 
 function collectSections() {
   const root = homeRef.value
