@@ -40,6 +40,18 @@ function loadRouteMetaTable() {
   return routeMetaPromise;
 }
 
+// 站点名与页面 meta 同源：取 routeMeta 的 /blog 条目，改标题时前后端一起变
+async function getSiteTitle() {
+  try {
+    const table = await loadRouteMetaTable();
+    const title = table && table['/blog'] && table['/blog'].title;
+    return String(title || '').trim() || 'woodwhite@blog';
+  } catch (e) {
+    console.error('[seo] 站点标题读取失败，回退默认值:', e.message);
+    return 'woodwhite@blog';
+  }
+}
+
 // 案例详情 /work/:slug：标题与摘要来自项目档案，单一真源也在客户端数据文件里
 const PROJECTS_MODULE = path.join(__dirname, '../../Client/src/data/projects.js');
 const COMPANY_URL = (process.env.COMPANY_URL || 'https://woodwhite.top').replace(/\/+$/, '');
@@ -146,7 +158,7 @@ async function renderSeoHtml(req, baseHtml) {
     let name;
     try { name = decodeURIComponent(seriesMatch[1]); } catch (e) { return baseHtml; }
     return applyRouteMeta(baseHtml, {
-      title: `${name} — 系列 — woodwhite 的博客`,
+      title: `${name} — 系列 — ${await getSiteTitle()}`,
       description: `「${name}」系列文章，按发布时间排列。`,
       canonical: `${SITE_URL}/series/${encodeURIComponent(name)}`,
     });
@@ -165,7 +177,7 @@ async function renderSeoHtml(req, baseHtml) {
       const tool = rows[0];
       if (tool) {
         return applyRouteMeta(baseHtml, {
-          title: `${tool.name} — 工具库 — woodwhite 的博客`,
+          title: `${tool.name} — 工具库 — ${await getSiteTitle()}`,
           description: tool.tagline_zh || tool.desc_en || `${tool.name}：AI 工具详情。`,
           canonical: `${SITE_URL}/tools/${encodeURIComponent(slug)}`,
         });
@@ -192,7 +204,7 @@ async function renderSeoHtml(req, baseHtml) {
   if (!post) return baseHtml;
   const clean = (v) => String(v || '').replace(/\s+/g, ' ').trim();
   const t = escapeHtml(clean(post.title));
-  const fullTitle = `${t} — woodwhite 的博客`;
+  const fullTitle = `${t} — ${await getSiteTitle()}`;
   const d = escapeHtml(clean(post.excerpt).slice(0, 160));
   const canonical = `${SITE_URL}/post/${escapeHtml(post.slug)}`;
   const image = postOgImage(post);
@@ -220,4 +232,4 @@ async function hasRouteMeta(pathname) {
   return Boolean(await caseMeta(pathname));
 }
 
-module.exports = { renderSeoHtml, hasRouteMeta, loadProjects };
+module.exports = { renderSeoHtml, hasRouteMeta, loadProjects, getSiteTitle };
