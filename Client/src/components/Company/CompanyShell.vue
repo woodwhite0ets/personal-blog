@@ -1,10 +1,10 @@
 <template>
   <div ref="pageRef" class="co-page" :class="{ 'is-scrolled': scrolled }">
     <div class="page-wash" aria-hidden="true"></div>
-    <!-- 子页的淡灰图案：按路由选一张（首页不用这个，它每屏各有自己的） -->
-    <div v-if="artName" class="co-page-art" aria-hidden="true">
-      <div class="dk-art" :class="`dk-art--${artName}`"></div>
-    </div>
+    <!-- 子页的星点底：与首页同一份 useStarField、同一套参数。
+         首页自己渲染 .wb-field，这里只在公司深色子路由补这一层，
+         避免两层 canvas 叠在一起；博客域由 isCompanyDarkPath 挡掉。 -->
+    <canvas v-if="showField" ref="fieldRef" class="wb-field" aria-hidden="true"></canvas>
     <div class="co-rail" aria-hidden="true"><span class="co-rail-fill"></span></div>
 
     <SiteNav variant="company" />
@@ -26,24 +26,19 @@ import './grid.css'
 import './company.css'
 import SiteNav from '../common/SiteNav.vue'
 import CompanyFooter from './CompanyFooter.vue'
-import { isCompanyDarkPath } from '../../utils/theme.js'
+import { isCompanyDarkPath, isCompanyHomePath } from '../../utils/theme.js'
+import { useStarField } from '../../composables/useStarField.js'
 
-// 每页配一张图案（与首页同一批素材）：工作/能力/业务/联系各一张
-const ART_BY_PATH = {
-  '/work': 'terrain',
-  '/stack': 'exploded',
-  '/business': 'orbit',
-  '/business/startup': 'machine',
-  '/startup': 'machine',
-  '/contact': 'patent',
-}
 const route = useRoute()
-const artName = computed(() => {
-  if (route.path.startsWith('/work/')) return 'machine'
-  return ART_BY_PATH[route.path] || ''
-})
 
 const pageRef = ref(null)
+const fieldRef = ref(null)
+
+// 首页的 .wb-field 由 CompanyHome 自己渲染；外壳只给其余公司深色路由补一层。
+// 长页模式：不挂指针透镜与涟漪，只画同一份星点底纹。
+const showField = computed(() => isCompanyDarkPath(route.path) && !isCompanyHomePath(route.path))
+useStarField(pageRef, fieldRef, null, { interactive: false })
+
 const scrolled = ref(false)
 let raf = 0
 

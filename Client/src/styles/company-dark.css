@@ -236,6 +236,11 @@ html[data-theme="dark"] .co-page .co-btn-solid:focus-visible { outline-color: va
 /* 筛选/列数选中态：底是浅色 --t-ink，计数小字不能再跟强调色 */
 html[data-theme="dark"] .co-page .co-lib-chip.is-on .co-lib-n { color: rgba(13, 15, 17, 0.65); }
 
+/* 星点底是背景不是内容：表格没有自己的表面，给一层实底，
+   避免星点从格子后面透出来影响读数（卡片、输入框本来就是实底）。 */
+html[data-theme="dark"] .co-page .mkt-table,
+html[data-theme="dark"] .co-page .co-spec { background: var(--t-bg); }
+
 /* 章节序号签：深色下 --t-indigo 换成浅蓝 #9fb4f7，company.css 的前景
    仍是 --t-on-dark（近白），1.84:1。把前景钉回深色，9.5:1。 */
 html[data-theme="dark"] .co-page .co-h2-idx { color: #0d0f11; }

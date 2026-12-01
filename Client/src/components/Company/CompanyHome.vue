@@ -275,6 +275,7 @@ const sectionNav = [
   { id: 'process', label: '流程' },
   { id: 'about', label: '关于' },
   { id: 'contact', label: '联系' },
+  { id: 'foot', label: '页脚' },
 ]
 const active = ref(0)
 const hinted = ref(false)
@@ -289,6 +290,7 @@ let acc = 0
 let locked = false
 const WHEEL_MIN = 26
 let activeIo = null
+let footerIo = null
 let enterIo = null
 const exitTimers = new Map()
 const countRaf = new Map()
@@ -317,7 +319,8 @@ function goTo(i) {
   const el = list[i]
   const top = el.getBoundingClientRect().top + window.scrollY
   window.scrollTo({ top, behavior: reducedNow() ? 'auto' : 'smooth' })
-  if (i < sections.length) active.value = i
+  // 页脚是第 8 个目标：翻到它时页码点也要跟过去，不能还亮着「联系」
+  active.value = i
 }
 
 function goToId(id) {
@@ -403,6 +406,17 @@ function observeActive() {
     })
   }, { rootMargin: '-50% 0px -50% 0px' })
   sections.forEach((s) => activeIo.observe(s))
+
+  // 页脚是第 8 个目标，没有 data-screen 也不会进 sections；单独观察它，
+  // 滚到页脚整屏时把第 8 个点点亮（往回滚时 section 观察器会把点收回「联系」）。
+  if (footerEl) {
+    footerIo = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) active.value = sections.length
+      })
+    }, { rootMargin: '-50% 0px -50% 0px' })
+    footerIo.observe(footerEl)
+  }
 }
 
 // ---------- 入场：标题逐字、块按序落位 ----------
@@ -564,6 +578,7 @@ onUnmounted(() => {
   clearTimeout(lockTimer)
   clearTimeout(noteTimer)
   activeIo?.disconnect()
+  footerIo?.disconnect()
   enterIo?.disconnect()
   exitTimers.forEach((t) => clearTimeout(t))
   exitTimers.clear()
