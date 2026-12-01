@@ -1,395 +1,573 @@
 <template>
   <CompanyShell>
-    <CompanyDeck>
-      <!-- ============ 屏 0 · 铭牌 ============
-           首页不放口号大字：一进来看到的是这台「机器」的铭牌 ——
-           谁做的、做什么、怎么做、交了算什么、现在什么状态，全是字段。 -->
-      <section id="plate" class="dk-screen co-plate" data-screen data-no="00" data-label="铭牌">
-        <div class="dk-bg" aria-hidden="true"><DeckFigure name="plate" /></div>
+    <div ref="homeRef" class="wb-home">
+      <canvas ref="fieldRef" class="wb-field" aria-hidden="true"></canvas>
 
-        <div class="dk-in">
-          <div class="co-hud">
-            <span class="co-hud-l">
-              <span class="co-badge-dot" aria-hidden="true"></span>厦门翔安 · 一人公司 · 可开票 · 一天内回信
-            </span>
-            <span class="co-hud-r">
-              <b>木白 / WDW</b>
-              <i>AI SYSTEMS · 自建推理 · 接单中</i>
-            </span>
-          </div>
-
-          <div class="co-cover">
-            <!-- 左：一句话说清做什么 -->
-            <div class="co-cover-main">
-              <h1 id="plate-name" class="co-cover-title">给已经在跑的业务<br>加 AI 能力</h1>
-              <p class="co-cover-lead">
-                知识库检索 · 模型接入 · 本地推理 · 带后台的业务系统。<br>
-                从需求做到上线后的巡检，交付时给一个能打开的地址。
-              </p>
-              <div class="co-cover-actions">
-                <router-link class="co-btn co-btn-solid" to="/contact#brief">发需求单</router-link>
-                <router-link class="co-link-arrow" to="/#pricing">看价格与交期</router-link>
+      <div class="wb-page">
+        <!-- ============ 01 · 首屏 ============ -->
+        <section id="top" class="wb-hero" data-pattern="halo">
+          <div class="wb-wrap wb-hero-grid">
+            <div class="wb-body">
+              <p class="wb-org">厦门 · 翔安 · 一人公司</p>
+              <h1 class="wb-h1 wb-split">木白智能<span class="wb-h1sub">官网 · 系统 · AI 落地</span></h1>
+              <p class="wb-lead">把 AI 接进已经在跑的业务——知识库检索、模型接入、本地推理、自动化。</p>
+              <p class="wb-lead">从需求做到上线后的巡检，交付一个能打开的地址。</p>
+              <div class="wb-actions">
+                <router-link class="wb-btn" to="/contact">发需求单</router-link>
+                <a class="wb-btn wb-btn-ghost" href="#services" @click.prevent="goToId('services')">看业务</a>
               </div>
-              <dl class="co-cover-nums">
-                <div v-for="(c, i) in coverNums" :key="c.k">
-                  <dt>{{ c.k }}</dt>
-                  <dd>{{ c.v }}</dd>
-                </div>
-              </dl>
-
-              <p class="co-cover-did">
-                <span>做过</span>
-                <router-link v-for="p in projects.slice(0, 3)" :key="p.slug" :to="`/work/${p.slug}`">{{ p.name }}</router-link>
-                <router-link class="co-cover-did-all" to="/work">全部 {{ projects.length }} 个 →</router-link>
-              </p>
+              <ul class="wb-facts">
+                <li>{{ projectCount }} 个项目</li>
+                <li>{{ runDays }} 天连续运行</li>
+                <li>{{ onlineData }} 条在线数据</li>
+              </ul>
             </div>
+            <div ref="discRef" class="wb-disc" aria-hidden="true"></div>
+          </div>
+          <p class="wb-hint" :class="{ 'is-gone': hinted }" aria-hidden="true">向下翻页</p>
+        </section>
 
-            <!-- 右：铭牌卡 + 三项标准 -->
-            <aside class="co-cover-plate" aria-label="系统状态">
-              <div class="co-plate-head">
-                <p class="co-plate-k">PLATE · 铭牌</p>
-                <p class="co-plate-name">木白智能</p>
-                <p class="co-plate-sub">木白（厦门）智能软件科技有限公司</p>
-              </div>
-              <ul class="co-plate-lights">
-                <li v-for="l in systemStatus.lights" :key="l.label">
-                  <i class="co-plate-dot" :class="`is-${l.state}`" aria-hidden="true"></i>{{ l.label }}
+        <!-- ============ 02 · 业务 ============ -->
+        <section id="services" class="wb-sec wb-sec-biz" data-pattern="stripes">
+          <!-- 兼容旧锚点：页脚「合作方式」、业务页的 #pricing 都指到价目这一节 -->
+          <span id="pricing" aria-hidden="true" class="wb-anchor"></span>
+          <div class="wb-wrap wb-sec-grid">
+            <div class="wb-body">
+              <p class="wb-org">业务</p>
+              <h2 class="wb-split">三条业务线，<br>价格写在页面上</h2>
+              <p class="wb-sec-lead">不做暗线价：做什么、多久、多少钱都写在下面；定制按范围报价。</p>
+              <ol class="wb-services">
+                <li v-for="(s, i) in services" :key="s.title">
+                  <span class="wb-n">{{ String(i + 1).padStart(2, '0') }}</span>
+                  <div>
+                    <h3>{{ s.title }}</h3>
+                    <p>{{ s.desc }}</p>
+                  </div>
+                  <div class="wb-price">
+                    <span class="wb-pamt">{{ s.amount }}</span>
+                    <span v-for="n in s.notes" :key="n" class="wb-pnote">{{ n }}</span>
+                  </div>
                 </li>
+              </ol>
+              <div class="wb-sec-more">
+                <router-link class="wb-more" to="/business">业务总览 →</router-link>
+                <router-link class="wb-more" to="/business/startup">初创版官网 →</router-link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 03 · 案例 ============ -->
+        <section id="case" class="wb-sec wb-sec-case" data-pattern="dots">
+          <div class="wb-wrap wb-sec-grid">
+            <div class="wb-body">
+              <p class="wb-org">案例</p>
+              <h2 class="wb-split">做过的，<br>写清做法和结果</h2>
+              <p class="wb-sec-lead">写清做了什么、怎么做的；更多项目在案例库里。</p>
+              <article class="wb-case">
+                <div class="wb-case-head">
+                  <span class="wb-case-no">01</span>
+                  <h3>静蓝科技官网</h3>
+                  <span class="wb-case-tag">客户官网 · 厦门</span>
+                </div>
+                <p>一屏一页的活页官网：滚轮一翻一屏，每屏重新入场；单文件、零外部依赖，手机端同一套版。</p>
+              </article>
+              <router-link class="wb-more" to="/work">全部案例 →</router-link>
+              <div class="wb-stats">
+                <div><b :data-count="projectCount">{{ projectCount }}</b><span>在跑的项目</span></div>
+                <div><b :data-count="runDays" data-suffix=" 天">{{ runDays }} 天</b><span>未重启</span></div>
+                <div><b :data-count="onlineDataNum" :data-suffix="onlineDataSuffix">{{ onlineData }}</b><span>在线数据条数</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 04 · 交付 ============ -->
+        <section id="delivery" class="wb-sec" data-pattern="dots">
+          <!-- 兼容旧锚点：页脚「定制交付」、业务页的 #scope 都指到这一节 -->
+          <span id="scope" aria-hidden="true" class="wb-anchor"></span>
+          <div class="wb-wrap wb-sec-grid">
+            <div class="wb-body">
+              <h2 class="wb-split">交付的不是演示，<br>是一个能用的东西</h2>
+              <ul class="wb-deliver">
+                <li><h3>一个能打开的地址</h3><p>域名或内网都行，上线当天给你，不用自己部署。</p></li>
+                <li><h3>后台与权限</h3><p>谁能看什么在后台配，改规则不用改代码。</p></li>
+                <li><h3>运行巡检</h3><p>服务挂了先收到告警，每月一份运行记录。</p></li>
+                <li><h3>文档与交接</h3><p>代码放在你自己的仓库，文档跟着一起给。</p></li>
               </ul>
-              <dl class="co-plate-read">
-                <div v-for="(m, i) in systemStatus.metrics" :key="m.key">
-                  <dt>{{ m.key }}</dt>
-                  <dd><b>{{ shown[i] }}</b><i>{{ m.unit }}</i><span>{{ m.note }}</span></dd>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 05 · 流程 ============ -->
+        <section id="process" class="wb-sec" data-pattern="steps">
+          <div class="wb-wrap wb-sec-grid">
+            <div class="wb-body">
+              <h2 class="wb-split">四步，两周内看到第一版</h2>
+              <ol class="wb-steps">
+                <li><span class="wb-step-n">01</span><h3>需求单</h3><p>一段话说明要解决的问题、现在的做法、期望的时间。</p></li>
+                <li><span class="wb-step-n">02</span><h3>方案与报价</h3><p>两天内回一页纸：做什么、不做什么、多少钱、多久。</p></li>
+                <li><span class="wb-step-n">03</span><h3>开发与试用</h3><p>每周一次进展，两周内给你能点的第一版。</p></li>
+                <li><span class="wb-step-n">04</span><h3>上线与巡检</h3><p>交付地址和文档，之后按月巡检，出问题先收到告警。</p></li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 06 · 关于 ============ -->
+        <section id="about" class="wb-sec" data-pattern="rings">
+          <div class="wb-wrap wb-sec-grid">
+            <div class="wb-body">
+              <h2 class="wb-split">一个人，一间公司，<br>一套自建推理</h2>
+              <p class="wb-about-text">木白（厦门）智能软件科技有限公司是一家一人公司：需求、开发、上线后的巡检都是同一个人做，不转手、不外包。模型跑在自己的机器上，客户数据不出网。</p>
+              <ul class="wb-ab-facts">
+                <li>可开增值税专用发票</li>
+                <li>数据不出网</li>
+                <li>按月巡检</li>
+                <li>厦门 · 翔安</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 07 · 联系 ============ -->
+        <section id="contact" class="wb-sec wb-contact" data-pattern="hatch">
+          <div class="wb-wrap wb-sec-grid">
+            <div class="wb-body">
+              <h2 class="wb-split">把要做的事<br>写在需求单里</h2>
+              <p class="wb-lead">一段话就够：要解决的问题、现在的做法、期望的时间。工作日 24&nbsp;小时内回信，方案和报价一起给。</p>
+              <div class="wb-actions">
+                <router-link class="wb-btn" to="/contact">发需求单</router-link>
+                <router-link class="wb-btn wb-btn-ghost" to="/business">看业务</router-link>
+              </div>
+              <dl class="wb-ways">
+                <div>
+                  <dt>邮箱</dt>
+                  <dd>
+                    <a href="mailto:1903784785@qq.com">1903784785@qq.com</a>
+                    <button class="wb-copy" type="button" aria-label="复制邮箱 1903784785@qq.com" @click="copy('1903784785@qq.com')">复制</button>
+                  </dd>
+                </div>
+                <div>
+                  <dt>微信</dt>
+                  <dd>
+                    <span>Woodwhite-0827</span>
+                    <button class="wb-copy" type="button" aria-label="复制微信号 Woodwhite-0827" @click="copy('Woodwhite-0827')">复制</button>
+                  </dd>
                 </div>
               </dl>
-              <p class="co-plate-last">
-                <span>最近交付</span>
-                <router-link :to="`/work/${latest.slug}`">{{ latest.name }}</router-link>
-                <i>{{ latest.period }}</i>
-              </p>
-            </aside>
-          </div>
-
-          <ul id="standard" class="co-cover-std">
-            <li v-for="s in standards" :key="s.k">
-              <span class="co-cover-std-k">{{ s.k }}</span>
-              <span class="co-cover-std-v">{{ s.v }}</span>
-              <span class="co-cover-std-n">{{ s.n }}</span>
-            </li>
-          </ul>
-
-
-        </div>
-      </section>
-
-      <!-- ============ 屏 1 · 能接的活 ============ -->
-      <section id="scope" class="dk-screen" data-screen data-no="01" data-label="能接的活">
-        <div class="dk-bg" aria-hidden="true"><DeckFigure name="scope" /></div>
-        <div class="dk-in">
-          <CompanySecHead title="能接的活" index="01" latin="SCOPE" />
-          <p class="co-sec-lead">五类活。每类写清适用前提和交付物，不适合的不接。</p>
-          <div class="co-cards">
-            <article class="co-svc"><div class="co-svc-in paper-field">
-              <h3>知识库与检索<em class="co-svc-dur">3–6 周</em></h3>
-              <p>内部文档问答和客服答疑，答案带出处。</p>
-              <p class="co-svc-fit">文档几百页以上，答一个问题的依据要能说出来。</p>
-              <router-link class="co-svc-case" to="/work/notes"><i>做过</i>笔记（知识库）</router-link>
-              <p class="co-svc-meta">交付 · 检索服务 + 评测集 + 部署</p>
-            </div></article>
-            <article class="co-svc"><div class="co-svc-in paper-field">
-              <h3>模型接入<em class="co-svc-dur">2–4 周</em></h3>
-              <p>在现有系统里加对话和抽取。</p>
-              <p class="co-svc-fit">系统已经在跑，不想重做架构；调用量会涨，模型要能换。</p>
-              <router-link class="co-svc-case" to="/work/ai-daily"><i>做过</i>AI 项目榜</router-link>
-              <p class="co-svc-meta">交付 · 接口层 + 提示与工具 + 灰度</p>
-            </div></article>
-            <article class="co-svc"><div class="co-svc-in paper-field">
-              <h3>本地推理<em class="co-svc-dur">1–3 周</em></h3>
-              <p>数据不能出内网，或者按次计费太贵。</p>
-              <p class="co-svc-fit">有闲着的机器，能接受吞吐低于在线大模型。</p>
-              <router-link class="co-svc-case" to="/work/workstation"><i>做过</i>个人 AI 工作站</router-link>
-              <p class="co-svc-meta">交付 · 推理端点 + 监控 + 运维手册</p>
-            </div></article>
-            <article class="co-svc"><div class="co-svc-in paper-field">
-              <h3>自动化流程<em class="co-svc-dur">1–2 周</em></h3>
-              <p>抓取清洗、定时同步和巡检。</p>
-              <p class="co-svc-fit">有稳定的数据源，规则会变，需要留运行记录。</p>
-              <router-link class="co-svc-case" to="/work/blog"><i>做过</i>woodwhite@blog</router-link>
-              <p class="co-svc-meta">交付 · 任务编排 + 告警 + 运行记录</p>
-            </div></article>
-            <article class="co-svc"><div class="co-svc-in paper-field">
-              <h3>全栈业务系统<em class="co-svc-dur">4–8 周</em></h3>
-              <p>带账号、后台和报表的站点。</p>
-              <p class="co-svc-fit">需求边界能一次说清，不需要长期迭代团队。</p>
-              <router-link class="co-svc-case" to="/work/charging-map"><i>做过</i>乐清市充电桩分布图</router-link>
-              <p class="co-svc-meta">交付 · 前端 + 接口 + 数据库 + 后台</p>
-            </div></article>
-            <article class="co-svc co-svc-cta"><div class="co-svc-in paper-field">
-              <h3>不接的四类</h3>
-              <ul class="co-svc-no">
-                <li>只要演示，不打算上线</li>
-                <li>预算与范围差一个量级</li>
-                <li>要我把合规责任一并兜住</li>
-                <li>要求承诺排名或转化</li>
-              </ul>
-              <router-link class="co-svc-link" to="/contact">不确定就先说背景</router-link>
-            </div></article>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ 屏 2 · 做过的几个 ============ -->
-      <section id="proof" class="dk-screen" data-screen data-no="02" data-label="做过的几个">
-        <div class="dk-bg" aria-hidden="true"><DeckFigure name="proof" /></div>
-        <div class="dk-in">
-          <CompanySecHead title="做过的几个" index="02" latin="PROOF" />
-          <div class="co-lib-bar">
-            <p class="co-lib-lead">五个项目，都写清问题、做法和结果。</p>
-            <router-link class="co-lib-more" to="/work">全部案例 →</router-link>
-          </div>
-          <ul class="co-lib co-lib--3 co-lib--tight">
-            <li v-for="p in projects" :key="p.slug">
-              <router-link :to="`/work/${p.slug}`" class="co-lib-card">
-                <span class="co-lib-thumb"><CaseFigure :slug="p.slug" size="md" /></span>
-                <span class="co-lib-body">
-                  <span class="co-lib-top">
-                    <span class="co-lib-kind">{{ p.kind }}</span>
-                    <span class="co-lib-period">{{ p.period }}</span>
-                  </span>
-                  <span class="co-lib-name">{{ p.name }}</span>
-                  <span class="co-lib-result">{{ p.result }}</span>
-                  <span class="co-lib-foot">
-                    <span class="co-lib-stack">
-                      <i v-for="t in (p.stack || []).slice(0, 2)" :key="t">{{ t }}</i>
-                    </span>
-                    <span class="co-lib-status" :class="{ 'is-live': p.status !== '已交付' }">{{ p.status }}</span>
-                  </span>
-                </span>
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/work" class="co-lib-card co-lib-card--more">
-                <span class="co-lib-body">
-                  <span class="co-lib-top"><span class="co-lib-kind">索引</span></span>
-                  <span class="co-lib-name">全部 {{ projects.length }} 个</span>
-                  <span class="co-lib-sub">按类型筛，每条写了问题与结果</span>
-                  <span class="co-lib-go">进案例库 →</span>
-                </span>
-              </router-link>
-            </li>
-          </ul>
-
-          <!-- 时间轴：五件事按时间排开，最后一段留空指向「现在」 -->
-          <ol class="co-track" aria-label="交付时间轴">
-            <li v-for="p in timeline" :key="'t-' + p.slug">
-              <span class="co-track-dot" :class="{ 'is-live': p.ongoing }" aria-hidden="true"></span>
-              <span class="co-track-date">{{ p.start }}{{ p.ongoing ? ' → 至今' : '' }}</span>
-              <span class="co-track-name">{{ p.kind }}</span>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- ============ 屏 3 · 怎么交付 ============
-           原来的「为什么这样交付」和「怎么开始」两节合并成一屏：
-           左边是四步，右边是为什么这么做的对照。 -->
-      <section id="process" class="dk-screen" data-screen data-no="03" data-label="怎么交付">
-        <div class="dk-bg" aria-hidden="true"><DeckFigure name="process" /></div>
-        <div class="dk-in">
-          <CompanySecHead title="怎么交付" index="03" latin="PROCESS" />
-          <div class="co-flow">
-            <ol class="mkt-steps co-flow-steps">
-              <li class="paper-field"><span>第 1 步</span><h3>聊一次</h3><p>说说背景和想解决的事。不收费。</p><em class="co-flow-out">给你 · 一页需求单</em></li>
-              <li class="paper-field"><span>第 2 步</span><h3>给方案与报价</h3><p>拆成阶段，写清不做什么。</p><em class="co-flow-out">给你 · 阶段清单 + 报价</em></li>
-              <li class="paper-field"><span>第 3 步</span><h3>按阶段做</h3><p>每阶段可运行、可验收，改完当天可发。</p><em class="co-flow-out">给你 · 一个能打开的地址</em></li>
-              <li class="paper-field"><span>第 4 步</span><h3>交付与接手</h3><p>代码、部署和手册一起交。</p><em class="co-flow-out">给你 · 源码 + 脚本 + 手册</em></li>
-            </ol>
-            <div class="mkt-compare co-flow-compare">
-              <div class="paper-field">
-                <h3>常见做法</h3>
-                <ul><li>先买一堆 SaaS，接口对不上再改</li><li>模型按次计费，用量一涨成本失控</li><li>数据交给第三方 API</li><li>交付一个演示，上线还要再找人</li></ul>
-              </div>
-              <div class="paper-field">
-                <h3>我的做法</h3>
-                <ul><li>先跑通最短那条链路，再往上加</li><li>自建推理，硬件成本固定，没有按次账单</li><li>数据留在客户自己的机器上</li><li>监控配置和运行手册随项目一起交</li></ul>
-              </div>
+              <p class="wb-note" aria-live="polite">{{ note }}</p>
             </div>
           </div>
+        </section>
 
-          <div class="co-prep">
-            <p class="co-prep-k">开工前你要准备</p>
-            <ul class="co-prep-list">
-              <li>营业执照</li>
-              <li>一句话介绍</li>
-              <li>产品清单 ≤ 4</li>
-              <li>联系方式</li>
-              <li>两个参考站</li>
-            </ul>
-            <p class="co-prep-time">工作日 24 小时内回信 · 预览发出 3 天无异议视为通过</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ 屏 4 · 合作方式 ============ -->
-      <section id="pricing" class="dk-screen" data-screen data-no="04" data-label="合作方式">
-        <div class="dk-bg" aria-hidden="true"><DeckFigure name="pricing" /></div>
-        <div class="dk-in">
-          <CompanySecHead title="合作方式" index="04" latin="TERMS" />
-          <table class="mkt-table">
-            <thead><tr><th>方式</th><th>适合</th><th>怎么算</th><th>起步</th></tr></thead>
-            <tbody>
-              <tr v-for="p in pricing" :key="p.mode">
-                <td>{{ p.mode }}</td>
-                <td data-th="适合">{{ p.fit }}</td>
-                <td data-th="怎么算">{{ p.how }}</td>
-                <td class="mkt-price" data-th="起步">{{ p.from }}<span class="mkt-price-sub">{{ p.typical }}</span></td>
-              </tr>
-            </tbody>
-          </table>
-          <p class="co-note">{{ pricingNote }}</p>
-          <p class="co-excl"><span class="co-excl-k">不包含</span>域名与服务器 · 备案代办 · 文案与拍摄 · 电商支付与会员对接</p>
-
-          <div class="co-actions">
-            <router-link class="co-btn co-btn-solid" to="/contact#brief">发需求单</router-link>
-            <router-link class="co-link-arrow" to="/contact">先聊一次</router-link>
-          </div>
-
-          <!-- 初创版官网：与上面的定制线分开计价，所以不并进表格，也不进 pricing.js。
-               首页只做指向（不放价目），细节与档位在 /startup。 -->
-          <aside id="startup-hint" class="co-sideline" aria-labelledby="sideline-title">
-            <div class="co-sideline-copy">
-              <h3 id="sideline-title" class="co-sideline-title">初创版官网</h3>
-              <p class="co-sideline-lead">公司刚注册、产品刚出来，先要一个能发出去的地址。这一档固定范围和交期，域名和代码都登记在客户名下。</p>
-              <p class="co-sideline-fine">按页面数量分档；在校创办的公司按在校价。</p>
-            </div>
-            <router-link class="co-sideline-go" to="/business/startup">看初创版官网</router-link>
-          </aside>
-        </div>
-      </section>
-
-      <!-- ============ 屏 5 · 常见问题 + 下一步 ============ -->
-      <section id="faq" class="dk-screen" data-screen data-no="05" data-label="常见问题">
-        <div class="dk-bg" aria-hidden="true"><DeckFigure name="faq" /></div>
-        <div class="dk-in">
-          <CompanySecHead title="常见问题" index="05" latin="FAQ" />
-          <div class="co-ask">
-            <div class="co-faq">
-              <details class="co-faq-item" open>
-                <summary>报价怎么算？</summary>
-                <p>按范围拆成阶段算，聊完给具体数字，写进合同。档位见 <router-link to="/#pricing" class="co-faq-link">合作方式</router-link>。</p>
-              </details>
-              <details class="co-faq-item">
-                <summary>我的数据会不会外传？</summary>
-                <p>默认留在你指定的机器上。需要接外部模型接口时，会提前写清哪一段数据出网、出到哪家。<router-link to="/stack" class="co-faq-link">能力与基础设施</router-link>里写了数据边界。</p>
-              </details>
-              <details class="co-faq-item">
-                <summary>交付后我自己能维护吗？</summary>
-                <p>能。代码、部署脚本和运行手册一起移交，交付后两周内答疑，之后按次或按月都行。验收方式见 <router-link to="/#standard" class="co-faq-link">三项交付标准</router-link>。</p>
-              </details>
-              <details class="co-faq-item">
-                <summary>多快能开始？</summary>
-                <p>一般一周内能排上，着急的按次诊断通常一两天给结论。先聊一次不收费，聊完判断值不值得做。流程见 <router-link to="/#process" class="co-faq-link">怎么开始</router-link>。</p>
-              </details>
-              <details class="co-faq-item">
-                <summary>初创版官网和上面的定制项目是一回事吗？</summary>
-                <p>定制项目按范围算，从 3 万起，做长期跑的系统。初创版做门面，范围和交期固定。两边分开报价，<router-link to="/business/startup" class="co-faq-link">初创版的档位写在这里</router-link>。</p>
-              </details>
-              <details class="co-faq-item">
-                <summary>能开发票吗？</summary>
-                <p>能，普票含在报价里。对公付款，合同写“含普票”。</p>
-              </details>
-              <details class="co-faq-item">
-                <summary>交付后出问题怎么办？</summary>
-                <p>交付后 30 天内挂机与错字免费处理；之后按次 50 起，或按年费包 8 次内容修改。</p>
-              </details>
-              <details class="co-faq-item">
-                <summary>什么情况我不接？</summary>
-                <p>只要演示不要上线、预算与范围明显不匹配、或者要我把合规责任一并兜住的项目，我会直说做不了。</p>
-              </details>
-            </div>
-
-            <aside class="co-ask-next paper-field" aria-labelledby="ask-next-t">
-              <p class="co-cta-k">下一步</p>
-              <h3 id="ask-next-t" class="co-ask-next-t">说说你在做什么，我给方案和报价</h3>
-              <p class="co-ask-next-p">写清背景、目标和时间预期就行，一般一天内回。签合同，可开票，按阶段验收。</p>
-              <router-link class="co-btn co-btn-solid" to="/contact#brief">填需求单</router-link>
-              <a class="co-ask-next-mail" href="mailto:1903784785@qq.com">或发邮件 1903784785@qq.com</a>
-              <ul class="co-ask-next-facts">
-                <li>厦门 · 翔安</li>
-                <li>可开票</li>
-                <li>一周内可排上</li>
-                <li>数据可以留在你自己的机器上</li>
-              </ul>
-            </aside>
-          </div>
-        </div>
-      </section>
-    </CompanyDeck>
+        <nav class="wb-dots" aria-label="页面">
+          <a
+            v-for="(s, i) in sectionNav"
+            :key="s.id"
+            :href="`#${s.id}`"
+            :aria-label="s.label"
+            :aria-current="active === i ? 'true' : undefined"
+            @click.prevent="goTo(i)"
+          ></a>
+        </nav>
+      </div>
+    </div>
   </CompanyShell>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { useAutoAnimate } from '@formkit/auto-animate/vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import CompanyShell from './CompanyShell.vue'
-import CompanyDeck from './CompanyDeck.vue'
-import DeckFigure from './DeckFigure.vue'
-import CompanySecHead from './CompanySecHead.vue'
-import CaseFigure from './CaseFigure.vue'
-import { useCountUp } from '../../composables/useCountUp.js'
-import { systemStatus } from '../../data/systemStatus.js'
-import { pricing, pricingNote } from '../../data/pricing.js'
+import './home.css'
+import { useStarField } from '../../composables/useStarField.js'
 import { projects } from '../../data/projects.js'
+import { pricing } from '../../data/pricing.js'
+import { startupTiers, startupAddons, carePlan } from '../../data/startup.js'
+import { systemStatus } from '../../data/systemStatus.js'
 
-// 数量一律从数据源算，别在文案里写死
-// 时间轴要按时间排，不跟着数据顺序走
-const timeline = computed(() =>
-  [...projects]
-    .sort((a, b) => String(a.period).localeCompare(String(b.period)))
-    .map((p) => ({
-      slug: p.slug,
-      start: String(p.period).split('–')[0].trim(),
-      ongoing: String(p.period).includes('至今'),
-      kind: p.kind,
-    }))
+// 星点底与像素企业标（canvas），首屏圆盘由这里的 ref 定位
+const homeRef = ref(null)
+const fieldRef = ref(null)
+const discRef = ref(null)
+useStarField(homeRef, fieldRef, discRef)
+
+// ---------- 站内口径的数字 ----------
+const projectCount = projects.length
+const runDays = systemStatus.metrics.find((m) => m.key === '连续运行')?.value ?? 95
+// 10 万+ 出自乐清充电桩项目的档案；不在模板里另写一个出处不明的数
+const onlineData = projects.find((p) => p.slug === 'charging-map')?.result.match(/10\s*万\+/)?.[0] ?? '10 万+'
+// 计数动画要拆成「数字 + 单位」，单位直接取同一份字符串，别再维护第二处
+const onlineDataNum = Number(String(onlineData).match(/\d+/)?.[0] ?? 10)
+const onlineDataSuffix = String(onlineData).replace(/^\s*\d+/, '')
+
+// ---------- 价目：全部从数据文件读，不在这里写死 ----------
+const customDev = computed(() => pricing.find((p) => p.mode === '按项目') || {})
+const tierSingle = computed(() => startupTiers.find((t) => t.name === '单页') || {})
+const tierFull = computed(() => startupTiers.find((t) => t.name === '完整') || {})
+const addPage = computed(() => startupAddons.find((a) => a.name === '加页面') || {})
+const careIncludes = computed(
+  () => (carePlan.includes.match(/一年\s*\d+\s*次内容修改/) || [''])[0]
 )
 
+const services = computed(() => [
+  {
+    title: '定制开发',
+    desc: 'SaaS、内部系统、知识库检索、模型接入、本地推理——按你的流程做，接进已经在跑的业务。',
+    amount: customDev.value.from,
+    notes: ['按范围报价', customDev.value.typical].filter(Boolean),
+  },
+  {
+    title: '初创版官网',
+    desc: '给刚注册的公司做产品展示站，版式从我们几套里选，固定价、固定工期。',
+    amount: `¥${tierSingle.value.from}`,
+    notes: [
+      `${tierSingle.value.name} · ${tierSingle.value.lead}`,
+      `完整 ¥${tierFull.value.from} · ${tierFull.value.lead}`,
+      `在校 ¥${tierSingle.value.student} / ¥${tierFull.value.student}`,
+    ],
+  },
+  {
+    title: '运维与托管',
+    desc: '上线后按月巡检、改内容、加页面；服务挂了先收到告警。',
+    amount: `¥${carePlan.price} / 年`,
+    notes: [
+      `在校 ¥${carePlan.studentPrice} · ${careIncludes.value}`,
+      `加页 ¥${addPage.value.price}`,
+      carePlan.over,
+    ],
+  },
+])
 
-// 铭牌卡底部挂一条最近交付，让卡片和实际干过的活连上
-const latest = projects[0]
+// ---------- 联系方式复制 ----------
+const DEFAULT_NOTE = '邮件或微信都行，工作日 24 小时内回信。'
+const note = ref(DEFAULT_NOTE)
+let noteTimer = 0
 
-const coverNums = [
-  { k: '项目', v: projects.length + ' 个' },
-  { k: '连续运行', v: '95 天' },
-  { k: '在线数据', v: '10 万+ 条' },
+async function copy(text) {
+  let ok = false
+  try {
+    await navigator.clipboard.writeText(text)
+    ok = true
+  } catch (e) {
+    // 剪贴板权限被拒（http、无用户手势、隐私模式）：退回 execCommand
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.top = '-999px'
+    document.body.appendChild(ta)
+    ta.select()
+    try { ok = document.execCommand('copy') } catch (err) { ok = false }
+    document.body.removeChild(ta)
+  }
+  note.value = ok ? '已复制到剪贴板。' : `复制失败，长按「${text}」手动复制。`
+  clearTimeout(noteTimer)
+  noteTimer = window.setTimeout(() => { note.value = DEFAULT_NOTE }, 2800)
+}
+
+// ---------- 页码点与整屏翻页 ----------
+const sectionNav = [
+  { id: 'top', label: '首屏' },
+  { id: 'services', label: '业务' },
+  { id: 'case', label: '案例' },
+  { id: 'delivery', label: '交付' },
+  { id: 'process', label: '流程' },
+  { id: 'about', label: '关于' },
+  { id: 'contact', label: '联系' },
 ]
+const active = ref(0)
+const hinted = ref(false)
 
-const homeFilter = ref('全部')
-const homeChips = computed(() => {
-  const map = new Map()
-  projects.forEach((p) => map.set(p.kind || '其他', (map.get(p.kind || '其他') || 0) + 1))
-  return [{ kind: '全部', n: projects.length }, ...[...map].map(([kind, n]) => ({ kind, n }))]
+let sections = []
+let footerEl = null
+let pagingOn = false
+let pagingMq = null
+let reducedMq = null
+let lockTimer = 0
+let acc = 0
+let locked = false
+const WHEEL_MIN = 26
+let activeIo = null
+let enterIo = null
+const exitTimers = new Map()
+const countRaf = new Map()
+let countEls = []
+
+const reducedNow = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function collectSections() {
+  const root = homeRef.value
+  if (!root) return
+  sections = Array.from(root.querySelectorAll('[data-pattern]'))
+  footerEl = root.closest('.co-page')?.querySelector('.co-foot') || null
+}
+
+function targets() {
+  return footerEl ? [...sections, footerEl] : sections.slice()
+}
+
+function goTo(i) {
+  const list = targets()
+  if (!list.length) return
+  i = Math.max(0, Math.min(list.length - 1, i))
+  locked = true
+  clearTimeout(lockTimer)
+  lockTimer = window.setTimeout(() => { locked = false; acc = 0 }, 700)
+  const el = list[i]
+  const top = el.getBoundingClientRect().top + window.scrollY
+  window.scrollTo({ top, behavior: reducedNow() ? 'auto' : 'smooth' })
+  if (i < sections.length) active.value = i
+}
+
+function goToId(id) {
+  const el = document.getElementById(id)
+  if (!el) return
+  const top = el.getBoundingClientRect().top + window.scrollY
+  window.scrollTo({ top, behavior: reducedNow() ? 'auto' : 'smooth' })
+}
+
+function idxNow() {
+  const list = targets()
+  if (!list.length) return 0
+  const max = document.documentElement.scrollHeight - window.innerHeight
+  if (max > 0 && window.scrollY >= max - 2) return list.length - 1
+  let best = 0
+  let bd = Infinity
+  for (let k = 0; k < list.length; k++) {
+    const d = Math.abs(list[k].getBoundingClientRect().top)
+    if (d < bd) { bd = d; best = k }
+  }
+  return best
+}
+
+function syncPaging() {
+  const on = !!pagingMq?.matches && !reducedNow() && sections.length > 0
+  pagingOn = on
+  document.documentElement.classList.toggle('is-wb-home', on)
+  if (!on) { acc = 0; locked = false }
+}
+
+function onWheel(e) {
+  if (!pagingOn) return
+  if (e.ctrlKey || e.metaKey) return
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+  const list = targets()
+  const idx = idxNow()
+  const el = list[idx]
+  // 这一屏内容比视口还高：先在屏内滚，到底/到顶再翻页
+  if (el) {
+    const over = el.scrollHeight - el.clientHeight
+    if (over > 4) {
+      const top = el.getBoundingClientRect().top
+      const atTop = top >= -2
+      const atBottom = top <= -(over - 2)
+      if (!(e.deltaY > 0 ? atBottom : atTop)) return
+    }
+  }
+  e.preventDefault()
+  if (locked) return
+  acc += e.deltaY
+  if (Math.abs(acc) < WHEEL_MIN) return
+  const dir = acc > 0 ? 1 : -1
+  acc = 0
+  const next = Math.max(0, Math.min(idx + dir, list.length - 1))
+  if (next === idx) return
+  goTo(next)
+}
+
+function onKey(e) {
+  if (!pagingOn) return
+  if (e.metaKey || e.ctrlKey || e.altKey) return
+  const t = e.target
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return
+  const list = targets()
+  let next = null
+  if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) next = idxNow() + 1
+  else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) next = idxNow() - 1
+  else if (e.key === 'Home') next = 0
+  else if (e.key === 'End') next = list.length - 1
+  if (next === null) return
+  if (e.key === ' ' && t?.closest?.('a,button,summary')) return
+  e.preventDefault()
+  goTo(next)
+}
+
+function observeActive() {
+  if (!('IntersectionObserver' in window)) return
+  activeIo = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return
+      const i = sections.indexOf(en.target)
+      if (i >= 0) active.value = i
+    })
+  }, { rootMargin: '-50% 0px -50% 0px' })
+  sections.forEach((s) => activeIo.observe(s))
+}
+
+// ---------- 入场：标题逐字、块按序落位 ----------
+const WORD = /[A-Za-z0-9@%/+.\-–—]/
+
+function splitChars(el) {
+  let idx = 0
+  const walk = (node) => {
+    [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment()
+        let buf = ''
+        const flush = () => {
+          if (!buf) return
+          const sp = document.createElement('span')
+          sp.className = 'wb-ch'
+          sp.textContent = buf
+          sp.style.setProperty('--i', String(idx++))
+          frag.appendChild(sp)
+          buf = ''
+        }
+        for (const ch of n.textContent) {
+          if (ch === ' ' || ch === '\n' || ch === '\t') {
+            flush()
+            frag.appendChild(document.createTextNode(ch))
+          } else if (WORD.test(ch)) {
+            buf += ch
+          } else {
+            flush()
+            buf = ch
+            flush()
+          }
+        }
+        flush()
+        n.replaceWith(frag)
+      } else if (n.nodeType === 1 && n.tagName !== 'BR') {
+        walk(n)
+      }
+    })
+  }
+  walk(el)
+}
+
+function setDelays(root) {
+  const groups = [
+    ['.wb-org', 0, 0],
+    ['.wb-lead', 300, 0],
+    ['.wb-about-text', 300, 0],
+    ['.wb-actions', 420, 0],
+    ['.wb-facts', 470, 0],
+    ['.wb-note', 550, 0],
+    ['.wb-services li', 280, 58],
+    ['.wb-deliver li', 280, 96],
+    ['.wb-steps li', 280, 96],
+    ['.wb-ab-facts li', 400, 80],
+    ['.wb-stats > div', 700, 96],
+    ['.wb-case', 300, 0],
+    ['.wb-more', 560, 0],
+  ]
+  sections.forEach((sec) => {
+    groups.forEach(([sel, base, step]) => {
+      sec.querySelectorAll(sel).forEach((el, i) => {
+        el.style.setProperty('--d', base + i * step + 'ms')
+      })
+    })
+  })
+}
+
+function setupEntrance() {
+  const root = homeRef.value
+  if (!root || reducedNow() || !('IntersectionObserver' in window)) return
+  try {
+    root.querySelectorAll('.wb-split').forEach(splitChars)
+    setDelays(root)
+    root.classList.add('wb-mo')
+    // 首屏先放出来：不依赖观察器的第一次回调，也避免「挂载后闪一帧空白」
+    void root.offsetHeight
+    requestAnimationFrame(() => {
+      const vh = window.innerHeight
+      sections.forEach((s) => {
+        const r = s.getBoundingClientRect()
+        if (r.top < vh * 0.9 && r.bottom > 0) s.classList.add('is-in')
+      })
+    })
+    // 无 JS / 观察器漏事件时的兜底：只要一个 is-in 都没有，就把隐藏态摘掉
+    window.setTimeout(() => {
+      if (root && !root.querySelector('.is-in')) root.classList.remove('wb-mo')
+    }, 1400)
+    enterIo = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          clearTimeout(exitTimers.get(en.target))
+          exitTimers.delete(en.target)
+          en.target.classList.add('is-in')
+          if (en.target.id === 'case') runCounters()
+        } else {
+          clearTimeout(exitTimers.get(en.target))
+          exitTimers.set(en.target, window.setTimeout(() => {
+            en.target.classList.remove('is-in')
+            exitTimers.delete(en.target)
+          }, 260))
+        }
+      })
+    }, { rootMargin: '-30% 0px -30% 0px' })
+    sections.forEach((s) => enterIo.observe(s))
+  } catch (e) {
+    root.classList.remove('wb-mo')
+    enterIo?.disconnect()
+    enterIo = null
+  }
+}
+
+function runCounters() {
+  if (reducedNow()) return
+  countEls.forEach((el) => {
+    const prev = countRaf.get(el)
+    if (prev) cancelAnimationFrame(prev)
+    const to = Number(el.dataset.count) || 0
+    const suffix = el.dataset.suffix || ''
+    const t0 = performance.now()
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / 850)
+      const e = 1 - Math.pow(1 - p, 3)
+      el.textContent = Math.round(to * e) + suffix
+      if (p < 1) countRaf.set(el, requestAnimationFrame(tick))
+      else { el.textContent = to + suffix; countRaf.delete(el) }
+    }
+    countRaf.set(el, requestAnimationFrame(tick))
+  })
+}
+
+function onHintScroll() {
+  if (!hinted.value && window.scrollY > 40) hinted.value = true
+}
+
+onMounted(() => {
+  collectSections()
+  countEls = Array.from(homeRef.value?.querySelectorAll('[data-count]') || [])
+  setupEntrance()
+  pagingMq = window.matchMedia('(min-width: 940px) and (min-height: 700px)')
+  reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)')
+  pagingMq.addEventListener?.('change', syncPaging)
+  reducedMq.addEventListener?.('change', syncPaging)
+  syncPaging()
+  observeActive()
+  window.addEventListener('wheel', onWheel, { passive: false })
+  window.addEventListener('keydown', onKey)
+  window.addEventListener('scroll', onHintScroll, { passive: true })
+  onHintScroll()
 })
-// 一屏一页之后首页只放三张（多出来的在 /work）；筛选后同样取前三，
-// 否则筛一次就把第三行卡片挤到屏幕外面去。
-const homeShown = computed(() =>
-  projects
-    .filter((p) => homeFilter.value === '全部' || p.kind === homeFilter.value)
-    .slice(0, 3)
-)
-const caseCount = projects.length
 
-// 铭牌上的三条验收刻印：与 02 屏的三项交付标准同一件事，这里只留一句
-const standards = [
-  { k: '可运行 · RUNNABLE', v: '有地址', n: '每次交付都能打开' },
-  { k: '可验收 · ACCEPTABLE', v: '有产物', n: '每阶段写清做与不做' },
-  { k: '可接手 · HANDOVER', v: '有手册', n: '代码与部署一起交' },
-]
-
-// 铭牌底部只放三个，多得进 /work
-const plateCases = computed(() => projects.slice(0, 3))
-const shown = useCountUp(systemStatus.metrics.map((m) => m.value), { duration: 760, delay: 420 })
-
-// 分类筛选会让卡片增删重排：交给 auto-animate 补间，避免列表整体瞬移
-const [libEl] = useAutoAnimate({ duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' })
+onUnmounted(() => {
+  document.documentElement.classList.remove('is-wb-home')
+  window.removeEventListener('wheel', onWheel)
+  window.removeEventListener('keydown', onKey)
+  window.removeEventListener('scroll', onHintScroll)
+  pagingMq?.removeEventListener?.('change', syncPaging)
+  reducedMq?.removeEventListener?.('change', syncPaging)
+  clearTimeout(lockTimer)
+  clearTimeout(noteTimer)
+  activeIo?.disconnect()
+  enterIo?.disconnect()
+  exitTimers.forEach((t) => clearTimeout(t))
+  exitTimers.clear()
+  countRaf.forEach((r) => cancelAnimationFrame(r))
+  countRaf.clear()
+})
 </script>

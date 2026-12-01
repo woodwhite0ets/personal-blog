@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { getToken, isGuest } from '../stores/auth.js';
 import { isCompanyHost, isBlogHost } from '../utils/host.js';
 import { applyRouteMeta } from '../utils/seo.js'
+import { applyRouteTheme } from '../utils/theme.js'
 
 // 安全解码 JWT payload（兼容 base64url 的 - _ 字符）
 function decodeTokenPayload(token) {
@@ -347,9 +348,10 @@ router.beforeResolve((to, from) => {
   })
 })
 
-// 站内跳转后同步 title/canonical
+// 站内跳转后同步 title/canonical 与外壳主题（/ 深色，其余浅色）
 router.afterEach((to) => {
   applyRouteMeta(to.path)
+  applyRouteTheme(to.path)
 });
 
 // ====== 路由守卫 ======
