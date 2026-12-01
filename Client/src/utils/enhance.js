@@ -13,7 +13,7 @@ function openLightbox(src, alt) {
     lb = document.createElement('div')
     lb.id = 'img-lightbox'
     lb.className = 'img-lightbox'
-    lb.innerHTML = '<div class="img-lightbox-backdrop"></div><figure class="img-lightbox-figure"><button class="img-lightbox-close" aria-label="Close">✕</button><img class="img-lightbox-img" alt="" /><figcaption class="img-lightbox-cap"></figcaption></figure>'
+    lb.innerHTML = '<div class="img-lightbox-backdrop"></div><figure class="img-lightbox-figure"><button class="img-lightbox-close" aria-label="关闭">✕</button><img class="img-lightbox-img" alt="" /><figcaption class="img-lightbox-cap"></figcaption></figure>'
     document.body.appendChild(lb)
   }
   const imgEl = lb.querySelector('.img-lightbox-img')
@@ -38,8 +38,8 @@ function enhanceMarkdown() {
     const btn = document.createElement('button')
     btn.type = 'button'
     btn.className = 'code-copy-btn'
-    btn.setAttribute('aria-label', 'Copy code')
-    btn.textContent = 'Copy'
+    btn.setAttribute('aria-label', '复制代码')
+    btn.textContent = '复制'
     btn.addEventListener('click', async (e) => {
       e.stopPropagation()
       const code = pre.querySelector('code') || pre
@@ -54,9 +54,9 @@ function enhanceMarkdown() {
         try { document.execCommand('copy') } catch (_) {}
         ta.remove()
       }
-      btn.textContent = 'Copied ✓'
+      btn.textContent = '已复制 ✓'
       btn.classList.add('copied')
-      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied') }, 1500)
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied') }, 1500)
     })
     actions.appendChild(btn)
     pre.appendChild(actions)

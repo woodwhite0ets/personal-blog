@@ -118,7 +118,7 @@ const groupRows = computed(() => ['models', 'tools'].map((key) => {
     href: g?.href || base.href,
     sub: base.sub,
     pending,
-    countLabel: pending ? (key === 'models' ? '接口就绪中' : '—') : `${count} 个`,
+    countLabel: pending ? (key === 'models' ? '接口就绪中' : '—') : `${count} ${key === 'models' ? '个模型' : '个工具'}`,
   }
 }))
 

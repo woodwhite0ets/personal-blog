@@ -14,16 +14,16 @@
       </div>
 
       <div v-else-if="error" class="bk-state bk-state-error" role="alert">
-        {{ error }}<button type="button" class="bk-retry" @click="load">Retry</button>
+        {{ error }}<button type="button" class="bk-retry" @click="load">重试</button>
       </div>
 
-      <p v-else-if="!posts.length" class="bk-state">No posts yet.</p>
+      <p v-else-if="!posts.length" class="bk-state">还没有已发布的文章。</p>
 
       <template v-else>
         <section v-for="group in grouped" :key="group.year" class="bk-year">
           <div class="bk-year-side">
             <span class="bk-year-num">{{ group.year }}</span>
-            <span class="bk-year-count">{{ group.items.length }} {{ group.items.length === 1 ? 'post' : 'posts' }}</span>
+            <span class="bk-year-count">{{ group.items.length }} 篇</span>
           </div>
           <ul class="bk-index bk-year-list">
             <li v-for="p in group.items" :key="p.id" class="bk-index-item">
@@ -58,14 +58,14 @@ const total = ref(0)
 const loading = ref(true)
 const error = ref('')
 
-const sub = computed(() => (loading.value ? 'Every published post, indexed by year.' : `${total.value} posts, indexed by year.`))
+const sub = computed(() => (loading.value ? '按年索引全部已发布文章。' : `按年索引，共 ${total.value} 篇。`))
 
 // 归档按发布时间倒序；编号 001 是最早一篇，最新一篇编号最大
 const grouped = computed(() => {
   const sorted = [...posts.value].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
   const map = new Map()
   sorted.forEach((p, idx) => {
-    const year = String(p.date || '').slice(0, 4) || 'Unknown'
+    const year = String(p.date || '').slice(0, 4) || '未知'
     if (!map.has(year)) map.set(year, [])
     map.get(year).push({ ...p, idx })
   })
@@ -82,7 +82,7 @@ async function load() {
     posts.value = data.posts
     total.value = data.total || data.posts.length
   } catch (e) {
-    error.value = e?.message ? `Couldn't load the archive: ${e.message}` : "Couldn't load the archive."
+    error.value = e?.message ? `归档没加载出来：${e.message}` : '归档没加载出来。'
   } finally {
     loading.value = false
   }

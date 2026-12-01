@@ -16,7 +16,7 @@
         :error="error"
         :has-more="hasMore"
         :start-no="total"
-        empty-text="No posts in this series yet."
+        empty-text="这个系列下还没有文章。"
         @refresh="reload"
         @load-more="loadMore"
       />
@@ -48,7 +48,7 @@ const loading = ref(true)
 const loadingMore = ref(false)
 const error = ref('')
 
-const sub = ref('Posts in this series, ordered by publish date.')
+const sub = ref('同一系列下的文章按发布时间排列。')
 
 async function fetchPage(target = 1) {
   const data = await fetchBlogIndex({ page: target, perPage: 12, series: name.value })
@@ -64,7 +64,7 @@ async function reload() {
     total.value = data.contract === 'owner_blog' ? data.total : (data.posts || []).length
     page.value = 1
     hasMore.value = Boolean(data.totalPages && data.totalPages > 1)
-    sub.value = `${total.value} posts, ordered by publish date.`
+    sub.value = `共 ${total.value} 篇，按发布时间排列。`
     if (name.value) {
       applyPageMeta({
         title: `${name.value} — Series — woodwhite's blog`,
@@ -73,8 +73,8 @@ async function reload() {
       })
     }
   } catch (err) {
-    console.error('Series page failed to load:', err)
-    error.value = "Couldn't load this series. Try refreshing the page."
+    console.error('系列页加载失败:', err)
+    error.value = '这个系列的文章没能加载出来，刷新页面试试。'
     posts.value = []
   } finally {
     loading.value = false

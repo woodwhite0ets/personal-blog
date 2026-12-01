@@ -1,6 +1,6 @@
 <template>
   <div class="verify-page">
-    <span class="edge-label" aria-hidden="true">Verify email · woodwhite's blog</span>
+    <span class="edge-label" aria-hidden="true">邮箱验证 · woodwhite's blog</span>
 
     <div class="verify-card">
       <div class="card-body">
@@ -11,19 +11,19 @@
         <!-- 加载中 -->
         <div v-if="loading" class="state deco-hero deco-hero-sm">
           <h1 class="auth-title">Verify email</h1>
-          <span class="spinner" role="status" aria-label="Loading"></span>
-          <span class="state-text">Verifying email…</span>
+          <span class="spinner" role="status" aria-label="加载中"></span>
+          <span class="state-text">正在验证邮箱…</span>
         </div>
 
         <!-- 成功 -->
         <div v-else-if="success" class="state success deco-hero deco-hero-sm">
           <h1 class="auth-title">Email verified</h1>
           <p class="verify-text">
-            Email verified successfully!<br/>
-            Welcome <strong>@{{ username }}</strong>
+            邮箱验证成功！<br/>
+            欢迎 <strong>@{{ username }}</strong>
           </p>
           <router-link to="/blog" class="btn btn-primary">
-             Enter the blog
+             进入博客
           </router-link>
         </div>
 
@@ -32,7 +32,7 @@
           <h1 class="auth-title">Verify email</h1>
           <p class="verify-text">{{ errorMessage }}</p>
           <router-link to="/RegisterPage" class="btn-register deco-link">
-            Register again
+            重新注册
           </router-link>
         </div>
         <span class="deco-end" aria-hidden="true"></span>
@@ -71,7 +71,7 @@ onMounted(async () => {
     const data = await res.json()
 
     if (!res.ok) {
-      errorMessage.value = data.message || 'Email verification failed. Try again.'
+      errorMessage.value = data.message || '邮箱验证失败，请重试'
       return
     }
 
@@ -88,7 +88,7 @@ onMounted(async () => {
       await fetchMe()
     }
   } catch {
-    errorMessage.value = 'Network error. Try again shortly.'
+    errorMessage.value = '网络连接失败，请稍后重试'
   } finally {
     loading.value = false
   }

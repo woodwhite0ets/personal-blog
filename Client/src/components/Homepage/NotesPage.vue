@@ -5,7 +5,7 @@
     <template v-if="detail">
       <main class="bk-wrap nt-main nt-detail">
         <p class="nt-back">
-          <router-link class="bk-link" :to="{ path: '/notes' }">← Notes index</router-link>
+          <router-link class="bk-link" :to="{ path: '/notes' }">← 笔记索引</router-link>
         </p>
         <p class="bk-kicker">NOTE</p>
         <h1 class="nt-detail-title">{{ detail.title }}</h1>
@@ -15,7 +15,7 @@
           <span v-if="detail.tags?.length" class="nt-detail-tags">{{ detail.tags.join(' · ') }}</span>
         </p>
         <div class="nt-detail-body post-content markdown-body" v-html="detailHtml"></div>
-        <p class="nt-detail-note">This note comes from my local knowledge base. Internal addresses, absolute paths, and credentials in the body are replaced with placeholders when generated.</p>
+        <p class="nt-detail-note">这条笔记来自我的本地知识库，正文里的内网地址、绝对路径和凭据在生成时已替换成占位符。</p>
       </main>
     </template>
 
@@ -23,35 +23,35 @@
       <LogHeader
         kicker="NOTES · INDEX"
         title="Notes"
-        :sub="`Conclusions, pitfalls, and decisions from project work — ${total} in total. Only titles and one-line summaries are public; the full text contains internal addresses, paths, and commands and stays on my machine.`"
+        :sub="`写项目时留下的结论、坑和判断，一共 ${total} 条。这里只放标题和一句话摘要，正文里有内网地址、路径和命令，留在自己的机器上。`"
       />
 
       <main class="bk-wrap nt-main">
         <div class="nt-toolbar">
-          <div class="nt-filters" role="group" aria-label="Filter by project">
+          <div class="nt-filters" role="group" aria-label="按项目筛选">
             <button
-              v-for="p in ['All'].concat(projects)" :key="p" type="button"
-              class="nt-filter" :class="{ active: activeProject === (p === 'All' ? '' : p) }"
-              @click="activeProject = (p === 'All' ? '' : p)"
+              v-for="p in ['全部'].concat(projects)" :key="p" type="button"
+              class="nt-filter" :class="{ active: activeProject === (p === '全部' ? '' : p) }"
+              @click="activeProject = (p === '全部' ? '' : p)"
             >{{ p }}</button>
           </div>
           <label class="nt-search">
-            <span class="sr-only">Search titles and summaries</span>
-            <input v-model="keyword" name="q" type="search" placeholder="Search titles or summaries" />
+            <span class="sr-only">在标题和摘要里搜索</span>
+            <input v-model="keyword" name="q" type="search" placeholder="搜标题或摘要" />
           </label>
         </div>
 
         <p class="nt-status">
-          <span v-if="generatedAt">Updated {{ generatedAt.slice(0, 10) }}</span>
-          <span v-if="loading">Loading…</span>
-          <span v-else>{{ filtered.length }} {{ filtered.length === 1 ? 'note' : 'notes' }}</span>
+          <span v-if="generatedAt">更新于 {{ generatedAt.slice(0, 10) }}</span>
+          <span v-if="loading">加载中…</span>
+          <span v-else>共 {{ filtered.length }} 条</span>
         </p>
 
         <div v-if="!loading && filtered.length === 0" class="bk-state">
-          <template v-if="keyword || activeProject">No notes match this filter. Try another keyword or clear the filter.</template>
+          <template v-if="keyword || activeProject">这个筛选下没有笔记，换个关键词或清空筛选试试。</template>
           <template v-else>
-            No public notes right now. Project conclusions stay in the local knowledge base; only posts are public.
-            <router-link class="bk-link" to="/forum">Read posts →</router-link>
+            我这里暂时没有公开的笔记。写项目时留下的结论还在本机知识库里，公开的只有文章。
+            <router-link class="bk-link" to="/forum">去看文章 →</router-link>
           </template>
         </div>
 

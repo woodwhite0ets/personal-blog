@@ -1,6 +1,6 @@
 <template>
   <div class="reset-page">
-    <span class="edge-label" aria-hidden="true">Reset password · woodwhite's blog</span>
+    <span class="edge-label" aria-hidden="true">重置密码 · woodwhite's blog</span>
 
     <div class="card">
       <div class="card-body">
@@ -11,21 +11,21 @@
         <div class="header deco-hero deco-hero-sm">
           <h1 class="auth-title">Reset password</h1>
           <p class="subtitle">
-             Set a new password (at least 8 characters, letters and digits)
+             设置新密码（至少 8 位，含字母和数字）
           </p>
         </div>
 
         <!-- 成功状态 -->
         <div v-if="done" class="success-box">
           <div class="success-icon">✓</div>
-          <p class="success-text">Password reset successfully</p>
-          <router-link to="/login" class="btn-back">Back to sign in</router-link>
+          <p class="success-text">密码已重置成功</p>
+          <router-link to="/login" class="btn-back">返回登录</router-link>
         </div>
 
         <!-- 表单 -->
         <form v-else @submit.prevent="handleReset" class="form">
           <div class="field">
-            <label for="password">New password</label>
+            <label for="password">新密码</label>
             <div class="input-wrap">
               <input
                 id="password"
@@ -42,7 +42,7 @@
           </div>
 
           <div class="field">
-            <label for="confirm">Confirm password</label>
+            <label for="confirm">确认密码</label>
             <div class="input-wrap">
               <input
                 id="confirm"
@@ -59,14 +59,14 @@
           </div>
 
           <button type="submit" class="btn btn-primary btn-block" :disabled="loading">
-            <span v-if="loading" class="spinner" role="status" aria-label="Submitting"></span>
+            <span v-if="loading" class="spinner" role="status" aria-label="提交中"></span>
             
-            {{ loading ? 'Resetting…' : 'Reset password' }}
+            {{ loading ? '重置中…' : '重置密码' }}
           </button>
         </form>
 
         <p class="back-link">
-          <router-link to="/login" class="deco-link">Back to sign in</router-link>
+          <router-link to="/login" class="deco-link">返回登录</router-link>
         </p>
         <span class="deco-end" aria-hidden="true"></span>
       </div>
@@ -101,11 +101,11 @@ async function handleReset() {
   errors.confirm = ''
 
   if (form.password.length < 8 || !/(?=.*[a-zA-Z])(?=.*\d)/.test(form.password)) {
-    errors.password = 'Password must be at least 8 characters and contain letters and digits'
+    errors.password = '密码至少 8 位，且需包含字母和数字'
     return
   }
   if (form.password !== form.confirm) {
-    errors.confirm = 'Passwords do not match'
+    errors.confirm = '两次输入的密码不一致'
     return
   }
 
@@ -120,10 +120,10 @@ async function handleReset() {
     if (res.ok) {
       done.value = true
     } else {
-      errors.confirm = data.message || 'Password reset failed. Try again.'
+      errors.confirm = data.message || '重置密码失败，请重试'
     }
   } catch {
-    errors.confirm = 'Network error. Try again shortly.'
+    errors.confirm = '网络连接失败，请稍后重试'
   } finally {
     loading.value = false
   }

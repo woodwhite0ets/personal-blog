@@ -4,14 +4,14 @@
 
     <main class="bk-wrap td-main">
       <p class="td-back">
-        <RouterLink class="bk-link" to="/ai/tools">← Tools</RouterLink>
+        <RouterLink class="bk-link" to="/ai/tools">← 工具库</RouterLink>
       </p>
 
-      <p v-if="loading" class="bk-state" role="status" aria-live="polite">Loading…</p>
+      <p v-if="loading" class="bk-state" role="status" aria-live="polite">加载中…</p>
 
       <div v-else-if="error" class="bk-state bk-state-error">
         {{ error }}
-        <RouterLink class="bk-link td-back-inline" to="/ai/tools">Back to Tools</RouterLink>
+        <RouterLink class="bk-link td-back-inline" to="/ai/tools">回工具库</RouterLink>
       </div>
 
       <template v-else-if="tool">
@@ -23,12 +23,12 @@
         </header>
 
         <dl class="td-facts">
-          <div><dt>Use case</dt><dd>{{ tool.category_label }}</dd></div>
-          <div><dt>Form</dt><dd>{{ formLabel(tool.form) }}</dd></div>
-          <div><dt>Pricing</dt><dd>{{ pricingLabel(tool.pricing) }}</dd></div>
-          <div><dt>Own key</dt><dd>{{ tool.needs_key ? 'Required' : 'Not required' }}</dd></div>
-          <div><dt>Chinese UI</dt><dd>{{ tool.zh_ui ? 'Yes' : 'No' }}</dd></div>
-          <div><dt>Stars</dt><dd>{{ tool.stars.toLocaleString() }}<span v-if="tool.star_gain_7d > 0" class="td-gain"> +{{ tool.star_gain_7d }} / 7 days</span></dd></div>
+          <div><dt>用途</dt><dd>{{ tool.category_label }}</dd></div>
+          <div><dt>形态</dt><dd>{{ formLabel(tool.form) }}</dd></div>
+          <div><dt>价格</dt><dd>{{ pricingLabel(tool.pricing) }}</dd></div>
+          <div><dt>自备 key</dt><dd>{{ tool.needs_key ? '需要' : '不需要' }}</dd></div>
+          <div><dt>中文界面</dt><dd>{{ tool.zh_ui ? '有' : '无' }}</dd></div>
+          <div><dt>星数</dt><dd>{{ tool.stars.toLocaleString() }}<span v-if="tool.star_gain_7d > 0" class="td-gain"> +{{ tool.star_gain_7d }} / 7 天</span></dd></div>
         </dl>
 
         <p v-if="tool.tags.length" class="td-tags">
@@ -36,8 +36,8 @@
         </p>
 
         <p class="td-links">
-          <a class="bk-btn bk-btn-ghost" :href="tool.url" target="_blank" rel="noopener">Open site ↗</a>
-          <a v-if="tool.repo" class="bk-btn bk-btn-ghost" :href="`https://github.com/${tool.repo}`" target="_blank" rel="noopener">Source repo ↗</a>
+          <a class="bk-btn bk-btn-ghost" :href="tool.url" target="_blank" rel="noopener">打开主页 ↗</a>
+          <a v-if="tool.repo" class="bk-btn bk-btn-ghost" :href="`https://github.com/${tool.repo}`" target="_blank" rel="noopener">源码仓库 ↗</a>
         </p>
 
         <section v-if="tool.on_board.length" class="bk-sec td-board">
@@ -45,7 +45,7 @@
           <ul>
             <li v-for="b in tool.on_board" :key="b.date">
               <span class="td-board-date">{{ b.date }}</span>
-              <span class="td-board-rank">Rank {{ b.rank }}</span>
+              <span class="td-board-rank">第 {{ b.rank }} 位</span>
             </li>
           </ul>
         </section>
@@ -71,8 +71,8 @@ const tool = ref(null)
 const loading = ref(true)
 const error = ref('')
 
-const FORMS = { web: 'Web', desktop: 'Desktop', cli: 'CLI', library: 'Library', model: 'Model', plugin: 'Plugin' }
-const PRICING = { freemium: 'Free tier', paid: 'Paid', api: 'API only', free: 'Free' }
+const FORMS = { web: '网页', desktop: '桌面', cli: '命令行', library: '开发库', model: '模型', plugin: '插件' }
+const PRICING = { freemium: '免费额度', paid: '付费', api: '只卖 API', free: '免费' }
 const formLabel = (f) => FORMS[f] || f
 const pricingLabel = (p) => PRICING[p] || p
 
@@ -83,7 +83,7 @@ async function load() {
   try {
     const res = await fetch(`/api/ai-tools/${encodeURIComponent(route.params.slug)}`)
     if (res.status === 404) {
-      error.value = 'Tool not found. It may have been removed or the link is wrong.'
+      error.value = '没有这个工具，可能已下架或链接写错了。'
       return
     }
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -94,8 +94,8 @@ async function load() {
       canonical: `${SITE.blog}/tools/${encodeURIComponent(tool.value.slug || route.params.slug)}`,
     })
   } catch (err) {
-    error.value = 'Failed to load. Refresh and try again.'
-    console.error('Tool detail failed to load', err)
+    error.value = '加载失败，刷新一下再试。'
+    console.error('工具详情加载失败', err)
   } finally {
     loading.value = false
   }

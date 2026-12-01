@@ -23,8 +23,8 @@
           </router-link>
         </template>
         <template v-if="!isCompany">
-          <router-link v-if="!isLoggedIn" to="/login" class="nav-drawer-auth">Sign in</router-link>
-          <router-link v-else :to="`/user/${currentUser?.username}`" class="nav-drawer-auth">My page</router-link>
+          <router-link v-if="!isLoggedIn" to="/login" class="nav-drawer-auth">登录</router-link>
+          <router-link v-else :to="`/user/${currentUser?.username}`" class="nav-drawer-auth">我的主页</router-link>
         </template>
       </nav>
       <div class="nav-actions">
@@ -32,10 +32,10 @@
         <!-- 公司站：右端只有一个主行动（跟博客「新文章」同一个按钮配方） -->
         <router-link v-if="isCompany" class="btn-write" to="/contact">项目咨询</router-link>
         <template v-else>
-        <router-link v-if="!isLoggedIn" to="/login" class="btn-login">Sign in</router-link>
+        <router-link v-if="!isLoggedIn" to="/login" class="btn-login">登录</router-link>
         <template v-else>
           <router-link to="/editor" class="btn-write">
-            <span class="btn-write-icon">+</span> New post
+            <span class="btn-write-icon">+</span> 写文章
           </router-link>
           <div class="user-menu-wrap" ref="userMenuRef">
             <button class="btn-user" @click="showUserMenu = !showUserMenu">
@@ -46,13 +46,13 @@
             <Transition name="pop">
             <div v-if="showUserMenu" class="user-dropdown">
               <router-link v-if="isAdmin" to="/admin/dashboard" class="dropdown-item admin-link" @click="showUserMenu = false">
-                Admin
+                管理后台
               </router-link>
               <router-link :to="`/user/${currentUser?.username}`" class="dropdown-item" @click="showUserMenu = false">
-                My page
+                我的主页
               </router-link>
               <button class="dropdown-item logout" @click="handleLogout">
-                Sign out
+                退出登录
               </button>
             </div>
             </Transition>
@@ -60,7 +60,7 @@
         </template>
         </template>
       </div>
-      <button ref="navToggleRef" class="nav-toggle" :class="{ open: navOpen }" @click="navOpen = !navOpen" aria-label="Menu" :aria-expanded="navOpen"><span></span><span></span><span></span></button>
+      <button ref="navToggleRef" class="nav-toggle" :class="{ open: navOpen }" @click="navOpen = !navOpen" aria-label="菜单" :aria-expanded="navOpen"><span></span><span></span><span></span></button>
     </div>
   </header>
 </template>
@@ -82,13 +82,13 @@ const route = useRoute()
 const { currentUser, isLoggedIn, isAdmin, logout } = useAuth()
 
 const blogLinks = [
-  { to: '/blog', label: 'Home' },
-  { to: '/forum', label: 'Articles' },
-  { to: '/series', label: 'Series' },
-  { to: '/tags', label: 'Topics' },
+  { to: '/blog', label: '首页' },
+  { to: '/forum', label: '文章' },
+  { to: '/series', label: '系列' },
+  { to: '/tags', label: '主题' },
   { to: '/ai', label: 'AI' },
-  { to: '/about', label: 'About' },
-  { href: 'https://woodwhite.top', label: 'Company ↗' },
+  { to: '/about', label: '关于' },
+  { href: 'https://woodwhite.top', label: '公司 ↗' },
 ]
 const companyLinks = [
   { to: '/', label: '首页' },

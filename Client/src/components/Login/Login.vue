@@ -2,7 +2,7 @@
 <template>
   <div class="login-page">
 
-    <span class="edge-label" aria-hidden="true">Sign in · woodwhite's blog</span>
+    <span class="edge-label" aria-hidden="true">登录 · woodwhite's blog</span>
 
     <div class="login-card">
       <div class="card-body">
@@ -12,14 +12,14 @@
         </router-link>
         <div class="header deco-hero deco-hero-sm">
           <h1 class="login-title">Sign in</h1>
-          <p class="subtitle">Sign in to continue</p>
+          <p class="subtitle">登录以继续</p>
         </div>
  
         <!-- 表单 -->
         <form @submit.prevent="handleLogin" class="login-form">
           <div class="field">
             <label for="username">
-              Username
+              用户名
             </label>
             <div class="input-wrap">
               <input
@@ -40,7 +40,7 @@
  
           <div class="field">
             <label for="password">
-              Password
+              密码
             </label>
             <div class="input-wrap">
               <input
@@ -55,9 +55,9 @@
                 type="button"
                 class="pw-toggle"
                 :aria-pressed="showPassword"
-                :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                :aria-label="showPassword ? '隐藏密码' : '显示密码'"
                 @click="showPassword = !showPassword"
-              >{{ showPassword ? 'Hide' : 'Show' }}</button>
+              >{{ showPassword ? '隐藏' : '显示' }}</button>
             </div>
             <span v-if="errors.password" class="field-error">
               {{ errors.password }}
@@ -67,7 +67,7 @@
           <div class="field-row">
             <label class="checkbox-label">
               <input v-model="form.remember" type="checkbox" />
-              <span class="check-text">Remember me</span>
+              <span class="check-text">记住我（保持登录状态）</span>
             </label>
           </div>
  
@@ -76,9 +76,9 @@
           </p>
  
           <button type="submit" class="btn btn-primary" :disabled="loading">
-            <span v-if="loading" class="spinner" role="status" aria-label="Submitting"></span>
+            <span v-if="loading" class="spinner" role="status" aria-label="提交中"></span>
             
-            {{ loading ? 'Signing in…' : 'Enter' }}
+            {{ loading ? '登录中…' : '进入' }}
           </button>
         </form>
 
@@ -86,22 +86,22 @@
         <div class="guest-section">
           <div class="guest-divider">
             <span class="divider-line"></span>
-            <span class="divider-text">or</span>
+            <span class="divider-text">或</span>
             <span class="divider-line"></span>
           </div>
           <button class="btn btn-ghost btn-guest" @click="handleGuestLogin" :disabled="guestLoading">
             <span v-if="guestLoading" class="spinner-guest"></span>
             <span v-else class="guest-icon"></span>
-            {{ guestLoading ? 'Entering…' : 'Browse as guest' }}
+            {{ guestLoading ? '进入中…' : '以游客身份浏览' }}
           </button>
           <p class="guest-hint">
-             Read-only mode: browse posts without registering
+             只读模式：可浏览文章，无需注册
           </p>
         </div>
 
         <p class="back-link">
-          <router-link to="/RegisterPage" class="deco-link">Create an account</router-link>
-          <router-link to="/forgot-password" class="forgot-link deco-link">Forgot password?</router-link>
+          <router-link to="/RegisterPage" class="deco-link">注册一个账号</router-link>
+          <router-link to="/forgot-password" class="forgot-link deco-link">忘记密码？</router-link>
         </p>
         <span class="deco-end" aria-hidden="true"></span>
       </div>
@@ -133,14 +133,14 @@ function validate() {
   serverError.value = ''
 
   if (!form.username) {
-    errors.username = 'Enter a username'
+    errors.username = '请输入用户名'
     valid = false
   }
   if (!form.password) {
-    errors.password = 'Enter a password'
+    errors.password = '请输入密码'
     valid = false
   } else if (form.password.length < 8) {
-    errors.password = 'Password must be at least 8 characters'
+    errors.password = '密码至少 8 位'
     valid = false
   }
   return valid
@@ -154,7 +154,7 @@ async function handleLogin() {
     const redirect = route.query.redirect || '/blog'
     router.push(redirect)
   } catch (e) {
-    serverError.value = e.message || 'Connection failed. Try again.'
+    serverError.value = e.message || '连接失败，请重试'
   } finally {
     loading.value = false
   }
@@ -168,7 +168,7 @@ async function handleGuestLogin() {
     const redirect = route.query.redirect || '/blog'
     router.push(redirect)
   } catch (e) {
-    serverError.value = e.message || 'Guest sign-in failed'
+    serverError.value = e.message || '游客登录失败'
   } finally {
     guestLoading.value = false
   }

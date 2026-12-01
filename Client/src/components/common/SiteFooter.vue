@@ -3,32 +3,32 @@
     <div class="footer-cols">
       <div class="footer-brand-col">
         <span class="footer-wordmark">woodwhite's blog</span>
-        <p class="footer-tagline">Systems, models, and AI put to work. Notes on the engineering judgment and mistakes behind them.</p>
+        <p class="footer-tagline">做系统、训模型，把 AI 落到具体业务里。这里记录过程中的工程判断与踩过的坑。</p>
         <span class="footer-status-line">
           <span class="footer-dot" aria-hidden="true"></span>
-          <span>Continuously updated</span>
+          <span>站点持续更新</span>
         </span>
       </div>
 
-      <nav class="footer-col" aria-label="Content">
-        <h3>Content</h3>
-        <router-link to="/forum">All posts</router-link>
-        <router-link to="/series">Series</router-link>
-        <router-link to="/tags">Topics</router-link>
+      <nav class="footer-col" aria-label="内容">
+        <h3>内容</h3>
+        <router-link to="/forum">全部文章</router-link>
+        <router-link to="/series">系列</router-link>
+        <router-link to="/tags">主题</router-link>
         <router-link to="/ai">AI</router-link>
-        <router-link to="/archive">Archive</router-link>
+        <router-link to="/archive">归档</router-link>
       </nav>
 
-      <nav class="footer-col" aria-label="Site">
-        <h3>Site</h3>
-        <router-link to="/about">About</router-link>
-        <router-link to="/notes">Notes</router-link>
-        <a href="/feed.xml" type="application/rss+xml">RSS</a>
+      <nav class="footer-col" aria-label="站点">
+        <h3>站点</h3>
+        <router-link to="/about">关于</router-link>
+        <router-link to="/notes">笔记</router-link>
+        <a href="/feed.xml" type="application/rss+xml">RSS 订阅</a>
       </nav>
 
-      <nav class="footer-col" aria-label="Contact">
-        <h3>Contact</h3>
-        <a href="https://woodwhite.top">Company</a>
+      <nav class="footer-col" aria-label="联系">
+        <h3>联系</h3>
+        <a href="https://woodwhite.top">公司</a>
         <a href="https://github.com/woodwhite0ets" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="mailto:1903784785@qq.com">1903784785@qq.com</a>
       </nav>
