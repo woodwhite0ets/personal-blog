@@ -265,7 +265,10 @@ function hashPosition(hash) {
   }
   const layoutTop = el.getBoundingClientRect().top + window.scrollY - ty
   // 首页是活页（一屏一段）时，每屏自己已经让出了顶栏高度，再减 84 会把整屏推上去
-  const deck = document.documentElement.classList.contains('is-deck') && el.closest('.dk-screen')
+  const deck = (
+    document.documentElement.classList.contains('is-deck')
+    || document.documentElement.classList.contains('bk-deck-on')
+  ) && el.closest('.dk-screen, .bk-screen')
   return { top: Math.max(0, Math.round(layoutTop - (deck ? 0 : HASH_OFFSET))) }
 }
 
