@@ -67,8 +67,8 @@ async function reload() {
     sub.value = `共 ${total.value} 篇，按发布时间排列。`
     if (name.value) {
       applyPageMeta({
-        title: `${name.value} — 系列 — 木白智能 · 技术日志`,
-        description: `木白智能技术日志的「${name.value}」系列文章。`,
+        title: `${name.value} — 系列 — woodwhite 的博客`,
+        description: `「${name.value}」系列文章，按发布时间排列。`,
         canonical: `${SITE.blog}/series/${encodeURIComponent(name.value)}`,
       })
     }

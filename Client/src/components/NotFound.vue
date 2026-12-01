@@ -16,7 +16,7 @@
 
   <!-- 博客域：保持原来的排版语言 -->
   <div v-else class="nf-page">
-    <span class="edge-label" aria-hidden="true">404 · woodwhite@blog</span>
+    <span class="edge-label" aria-hidden="true">404 · woodwhite 的博客</span>
     <div class="nf-inner deco-hero">
       <p class="nf-code">404</p>
       <h1 class="nf-title">这一页不见了</h1>
@@ -28,15 +28,27 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
-import CompanyShell from './Company/CompanyShell.vue'
+import { defineAsyncComponent, onMounted } from 'vue'
 import { isCompanyHost } from '../utils/host.js'
+
+// 公司壳只在公司域 404 才加载；博客域不把公司样式带进页面
+const CompanyShell = defineAsyncComponent(() => import('./Company/CompanyShell.vue'))
 
 const onCompany = isCompanyHost()
 
 onMounted(() => {
   // 404 不在 meta 表里，标题自己写，别让标签页停在上一个页面的标题
-  document.title = onCompany ? '页面不存在 — 木白 woodwhite' : '页面不存在 — woodwhite@blog'
+  const title = onCompany ? '页面不存在 — 木白 woodwhite' : '页面不存在 — woodwhite 的博客'
+  document.title = title
+  if (onCompany) return
+  // 博客 404：og / twitter 与 <title> 同值，描述也换成这一页的
+  const desc = '你要找的内容可能已被移动或删除。'
+  const set = (selector, value) => document.querySelector(selector)?.setAttribute('content', value)
+  set('meta[property="og:title"]', title)
+  set('meta[name="twitter:title"]', title)
+  set('meta[name="description"]', desc)
+  set('meta[property="og:description"]', desc)
+  set('meta[name="twitter:description"]', desc)
 })
 </script>
 

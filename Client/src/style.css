@@ -1725,7 +1725,7 @@ body { line-break: strict; text-autospace: normal; }
 }
 
 /* 320–400 窄屏：hero 标题字距/字号再收一档，
-   否则 white-space:nowrap 的 "WoodWhite" 会在 320px 被裁掉（实测溢出） */
+   否则 white-space:nowrap 的 "woodwhite" 会在 320px 被裁掉（实测溢出） */
 @media (max-width: 400px) {
   .hero-name {
     font-size: clamp(2.375rem, 12.5vw, 3.625rem);

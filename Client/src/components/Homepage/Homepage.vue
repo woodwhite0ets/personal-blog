@@ -22,8 +22,8 @@
           <div class="bk-hero-grid">
             <div class="bk-hero-text">
               <p class="bk-kicker bk-rise">观测日志 · {{ year }}</p>
-              <p class="bk-hero-brand bk-rise">木白智能</p>
-              <h1 id="bk-h-top" class="bk-h1 bk-rise">技术日志</h1>
+              <p class="bk-hero-brand bk-rise">woodwhite</p>
+              <h1 id="bk-h-top" class="bk-h1 bk-rise" aria-label="woodwhite 的博客">的博客</h1>
               <p class="bk-lead bk-rise">做系统、训模型、把 AI 落到具体业务里。</p>
             </div>
             <div ref="discRef" class="bk-disc" aria-hidden="true"></div>
@@ -206,14 +206,14 @@
         </div>
       </section>
 
-      <!-- 08 · 关于 + 页脚 -->
+      <!-- 07 · 关于 + 页脚 -->
       <section id="about" class="bk-screen bk-screen-end" aria-labelledby="bk-h-about">
         <span class="bk-screen-no" aria-hidden="true">07 / 07</span>
         <div class="bk-wrap bk-sec bk-about-screen">
           <h2 id="bk-h-about" class="bk-kicker">关于</h2>
           <div class="bk-about-row">
             <p class="bk-about-text">
-              木白智能，一个人负责的 AI 应用交付。这份日志记录做系统、训模型与把 AI
+              woodwhite，一个人的技术博客。这份日志记录做系统、训模型与把 AI
               接进业务时的工程判断，不写产品软文。
             </p>
             <router-link class="bk-more" to="/about">关于 →</router-link>
@@ -628,10 +628,10 @@ watch(() => route.hash, async () => {
 }
 .bk-hero-brand {
   margin: 34px 0 0;
-  font-family: var(--bk-serif);
-  font-weight: 300;
-  font-size: 18px;
-  letter-spacing: 0.16em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 19px;
+  letter-spacing: 0.02em;
   color: var(--text-secondary);
 }
 .bk-hero-text .bk-h1 { margin-top: 8px; }

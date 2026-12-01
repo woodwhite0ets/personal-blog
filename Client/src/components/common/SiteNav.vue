@@ -5,9 +5,9 @@
         <img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" aria-hidden="true" />
         <span class="brand-text">woodwhite</span>
       </router-link>
-      <!-- 博客顶栏：细宋体「木白」+ 等宽小字「日志」，不挂图标 -->
-      <router-link v-else to="/" class="brand brand--log" title="木白智能 · 公司主页" aria-label="木白智能，公司主页">
-        <span class="brand-cn">木白</span>
+      <!-- 博客顶栏：woodwhite wordmark + 等宽小字「日志」，不挂图标 -->
+      <router-link v-else to="/blog" class="brand brand--log" title="woodwhite 的博客" aria-label="woodwhite 的博客，博客首页">
+        <span class="brand-cn">woodwhite</span>
         <span class="brand-log">日志</span>
       </router-link>
       <nav ref="navLinksRef" class="nav-links" :class="{ open: navOpen }" @click="navOpen = false">
@@ -155,11 +155,11 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
 .navbar--blog .navbar-inner { height: 56px; gap: 32px; max-width: 1120px; padding: 0 32px; }
 .brand--log { align-items: center; gap: 0; }
 .brand-cn {
-  font-family: 'WB Serif Log', 'WB Serif Page', 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', serif;
-  font-weight: 300;
-  font-size: 21px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1875rem;
   line-height: 1;
-  letter-spacing: 0.12em;
+  letter-spacing: -0.02em;
   color: var(--text-bright);
   white-space: nowrap;
 }

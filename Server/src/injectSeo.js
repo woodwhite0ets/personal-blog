@@ -140,6 +140,42 @@ async function renderSeoHtml(req, baseHtml) {
   const caseInfo = await caseMeta(req.path === '' ? '/' : req.path.replace(/\/+$/, '') || '/');
   if (caseInfo) return applyRouteMeta(baseHtml, caseInfo);
 
+  // 系列页：名称就在路径里，不查库也能给出准确标题
+  const seriesMatch = req.path.match(/^\/series\/([^/]+)\/?$/);
+  if (seriesMatch) {
+    let name;
+    try { name = decodeURIComponent(seriesMatch[1]); } catch (e) { return baseHtml; }
+    return applyRouteMeta(baseHtml, {
+      title: `${name} — 系列 — woodwhite 的博客`,
+      description: `「${name}」系列文章，按发布时间排列。`,
+      canonical: `${SITE_URL}/series/${encodeURIComponent(name)}`,
+    });
+  }
+
+  // 工具详情：标题带上工具名，和客户端加载后接管的值一致
+  const toolMatch = req.path.match(/^\/tools\/([^/]+)\/?$/);
+  if (toolMatch) {
+    let slug;
+    try { slug = decodeURIComponent(toolMatch[1]); } catch (e) { return baseHtml; }
+    try {
+      const [rows] = await pool.query(
+        `SELECT name, tagline_zh, desc_en FROM ai_tools WHERE slug = ? AND status <> 'hidden' LIMIT 1`,
+        [slug]
+      );
+      const tool = rows[0];
+      if (tool) {
+        return applyRouteMeta(baseHtml, {
+          title: `${tool.name} — 工具库 — woodwhite 的博客`,
+          description: tool.tagline_zh || tool.desc_en || `${tool.name}：AI 工具详情。`,
+          canonical: `${SITE_URL}/tools/${encodeURIComponent(slug)}`,
+        });
+      }
+    } catch (e) {
+      return baseHtml;
+    }
+    return baseHtml;
+  }
+
   const m = req.path.match(/^\/post\/([^/]+)\/?$/);
   if (!m) return baseHtml;
   let post;
@@ -156,19 +192,20 @@ async function renderSeoHtml(req, baseHtml) {
   if (!post) return baseHtml;
   const clean = (v) => String(v || '').replace(/\s+/g, ' ').trim();
   const t = escapeHtml(clean(post.title));
+  const fullTitle = `${t} — woodwhite 的博客`;
   const d = escapeHtml(clean(post.excerpt).slice(0, 160));
   const canonical = `${SITE_URL}/post/${escapeHtml(post.slug)}`;
   const image = postOgImage(post);
   const ogBody = `<meta property="og:image" content="${image}" />\n    <meta name="twitter:image" content="${image}" />`;
   let html = baseHtml;
-  html = html.replace(/<title>[^<]*<\/title>/, `<title>${t} — woodwhite@blog</title>`);
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${fullTitle}</title>`);
   html = html.replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${d}" />`);
   html = html.replace(/<meta property="og:type" content="[^"]*" \/>/, '<meta property="og:type" content="article" />');
-  html = html.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${t}" />`);
+  html = html.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${fullTitle}" />`);
   html = html.replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${d}" />`);
   html = html.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${canonical}" />`);
   html = html.replace(/<meta name="twitter:card" content="[^"]*" \/>/, '<meta name="twitter:card" content="summary_large_image" />');
-  html = html.replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${t}" />`);
+  html = html.replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${fullTitle}" />`);
   html = html.replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${d}" />`);
   html = html.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${canonical}" />`);
   html = html.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${canonical}" />\n    ${ogBody}`);
@@ -178,6 +215,8 @@ async function renderSeoHtml(req, baseHtml) {
 async function hasRouteMeta(pathname) {
   const table = await loadRouteMetaTable();
   if (Object.prototype.hasOwnProperty.call(table, pathname)) return true;
+  // 动态博客页：系列名就在路径里；工具名需要 renderSeoHtml 查库
+  if (/^\/series\/[^/]+$/.test(pathname) || /^\/tools\/[^/]+$/.test(pathname)) return true;
   return Boolean(await caseMeta(pathname));
 }
 

@@ -54,6 +54,8 @@
 import { onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import SiteNav from '../common/SiteNav.vue'
+import { applyPageMeta } from '../../utils/seo.js'
+import { SITE } from '../../data/routeMeta.js'
 
 const route = useRoute()
 const tool = ref(null)
@@ -77,6 +79,11 @@ async function load() {
     }
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     tool.value = await res.json()
+    applyPageMeta({
+      title: `${tool.value.name} — 工具库 — woodwhite 的博客`,
+      description: tool.value.tagline_zh || tool.value.desc_en || `${tool.value.name}：AI 工具详情。`,
+      canonical: `${SITE.blog}/tools/${encodeURIComponent(tool.value.slug || route.params.slug)}`,
+    })
   } catch (err) {
     error.value = '加载失败，刷新一下再试。'
     console.error('工具详情加载失败', err)

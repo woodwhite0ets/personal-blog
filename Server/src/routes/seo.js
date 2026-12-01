@@ -67,9 +67,9 @@ router.get('/feed.xml', async (req, res) => {
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>woodwhite@blog</title>
+    <title>woodwhite 的博客</title>
     <link>${SITE_URL}</link>
-    <description>a technical forum blog</description>
+    <description>一个人的技术博客：做系统、训模型、把 AI 落到具体业务里。</description>
     <language>zh-CN</language>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />
 ${items}
