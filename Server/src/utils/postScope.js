@@ -8,6 +8,7 @@
 //   - Server/src/routes/posts.js   GET /api/posts?type=owner_blog
 //   - Server/src/routes/series.js  GET /api/series?type=owner_blog
 //   - Server/src/index.js          GET /api/stats?scope=owner_blog
+//   - Server/src/index.js          GET /api/tags?type=owner_blog
 const OWNER_BLOG_CONDITION = "p.status = 'published' AND p.post_type = 'blog' AND u.role = 'admin'";
 
 // 当前谓词全部为字面量；保留参数数组，便于将来改成占位符而不改调用方。

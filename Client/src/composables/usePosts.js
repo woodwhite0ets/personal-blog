@@ -71,7 +71,9 @@ export function usePosts() {
 
   async function fetchTags() {
     try {
-      const res = await fetch('/api/tags')
+      // 首页标签与首页文章同口径（站长已发布博客），不再用 generic 的
+      // scope=published&post_type=blog（那会算进非站长的 blog 帖）
+      const res = await fetch('/api/tags?type=owner_blog')
       if (res.ok) {
         const data = await res.json()
         tags.value = (data.tags || []).map(t => ({
