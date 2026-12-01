@@ -18,7 +18,11 @@ const MAX_TAGS = 10;
 router.get('/', authOptional, async (req, res) => {
   try {
     const page     = Math.max(1, parseInt(req.query.page) || 1);
-    const perPage  = 10;
+    // perPage：显式传值时校验为正整数并封顶 50；非法值回落默认 10（保持宽松，不报 400）
+    const parsedPerPage = parseInt(req.query.perPage, 10);
+    const perPage  = Number.isInteger(parsedPerPage) && parsedPerPage > 0
+      ? Math.min(parsedPerPage, 50)
+      : 10;
     const offset   = (page - 1) * perPage;
     let status     = req.query.status || 'published';
     const author   = req.query.author || '';
@@ -30,6 +34,10 @@ router.get('/', authOptional, async (req, res) => {
 
     // status 校验
     if (status !== 'published' && status !== 'draft' && status !== 'archived' && status !== 'all') {
+      status = 'published';
+    }
+    // type=owner_blog：首页/归档/热门/已发布计数的统一口径，强制 published（忽略 status 参数）
+    if (postType === 'owner_blog') {
       status = 'published';
     }
 
@@ -65,7 +73,8 @@ router.get('/', authOptional, async (req, res) => {
       params.push(status);
     }
     // 非 admin 用户请求 draft/archived 时，限定只能看自己的
-    if (!isAdmin && req.user && req.user.id > 0 && !req.user.isGuest &&
+    // （owner_blog 是公开口径，不受 req.query.status 影响）
+    if (postType !== 'owner_blog' && !isAdmin && req.user && req.user.id > 0 && !req.user.isGuest &&
         (req.query.status === 'draft' || req.query.status === 'archived')) {
       conditions.push('p.author_id = ?');
       params.push(req.user.id);
@@ -78,6 +87,11 @@ router.get('/', authOptional, async (req, res) => {
       conditions.push('p.post_type = ?');
       params.push(postType);
     } else if (postType === 'owner') {
+      // 首页旧口径：仅站长的文章，blog + forum 都算
+      conditions.push("u.role = 'admin'");
+    } else if (postType === 'owner_blog') {
+      // 统一口径：站长已发布的博客（published + post_type='blog' + role='admin'）
+      conditions.push("p.post_type = 'blog'");
       conditions.push("u.role = 'admin'");
     }
 
@@ -124,7 +138,8 @@ router.get('/', authOptional, async (req, res) => {
 
     // 排序：latest（默认）按发布时间，popular 按浏览量
     if (sort === 'popular') {
-      dataSql += ` ORDER BY p.is_pinned DESC, ${searchRank}p.views DESC, p.published_at DESC LIMIT ? OFFSET ?`;
+      // 热门只看浏览量，置顶不再前置（置顶仍通过返回的 is_pinned 字段表达）
+      dataSql += ` ORDER BY ${searchRank}p.views DESC, p.published_at DESC LIMIT ? OFFSET ?`;
     } else {
       dataSql += ` ORDER BY p.is_pinned DESC, ${searchRank}p.published_at DESC LIMIT ? OFFSET ?`;
     }

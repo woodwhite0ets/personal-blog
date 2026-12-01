@@ -216,14 +216,32 @@ app.get('/api/hello', (req, res) => {
 // 标签列表（独立端点，供前端 tag cloud 和 autocomplete）
 app.get('/api/tags', async (req, res) => {
   try {
-    const [rows] = await pool.query(
-      `SELECT t.name, t.slug, COUNT(pt.post_id) AS post_count
+    const scope = req.query.scope || '';
+    const postType = req.query.post_type || '';
+    const filters = [];
+    if (scope === 'published') filters.push("p.status = 'published'");
+    if (postType === 'blog') filters.push("p.post_type = 'blog'");
+
+    let sql;
+    if (filters.length === 0) {
+      // 无新参数：保持原 SQL（全部状态下计数）
+      sql = `SELECT t.name, t.slug, COUNT(pt.post_id) AS post_count
        FROM tags t
        LEFT JOIN post_tags pt ON t.id = pt.tag_id
        GROUP BY t.id
        ORDER BY post_count DESC, t.name ASC
-       LIMIT 50`
-    );
+       LIMIT 50`;
+    } else {
+      // 可选口径：用联表条件叠加过滤，不改无参路径的 SQL 形态
+      sql = `SELECT t.name, t.slug, COUNT(p.id) AS post_count
+       FROM tags t
+       LEFT JOIN post_tags pt ON t.id = pt.tag_id
+       LEFT JOIN posts p ON p.id = pt.post_id AND ${filters.join(' AND ')}
+       GROUP BY t.id
+       ORDER BY post_count DESC, t.name ASC
+       LIMIT 50`;
+    }
+    const [rows] = await pool.query(sql);
     res.json({ tags: rows });
   } catch (err) {
     console.error('tags error:', err);
@@ -234,6 +252,25 @@ app.get('/api/tags', async (req, res) => {
 // 作者统计（供首页贡献者列表 + 全站已发布文章总数，而非当前分页）
 app.get('/api/authors', async (req, res) => {
   try {
+    // type=owner_blog：与 /api/posts?type=owner_blog 同口径（published + blog + admin）
+    if (req.query.type === 'owner_blog') {
+      const [rows] = await pool.query(
+        `SELECT u.username, u.nickname, u.avatar, COUNT(p.id) AS post_count
+         FROM users u
+         JOIN posts p ON p.author_id = u.id AND p.status = 'published' AND p.post_type = 'blog'
+         WHERE u.role = 'admin'
+         GROUP BY u.id
+         ORDER BY post_count DESC, u.username ASC`
+      );
+      const [totalRows] = await pool.query(
+        `SELECT COUNT(*) AS total
+         FROM posts p
+         JOIN users u ON p.author_id = u.id
+         WHERE p.status = 'published' AND p.post_type = 'blog' AND u.role = 'admin'`
+      );
+      return res.json({ authors: rows, total_published: totalRows[0]?.total || 0 });
+    }
+
     const [rows] = await pool.query(
       `SELECT u.username, u.nickname, u.avatar, COUNT(p.id) AS post_count
        FROM users u
@@ -257,7 +294,10 @@ app.get('/api/stats', async (req, res) => {
   try {
     const [[posts]] = await pool.query("SELECT COUNT(*) AS c FROM posts WHERE status='published'");
     const [[views]] = await pool.query("SELECT COALESCE(SUM(views),0) AS v FROM posts WHERE status='published'");
-    const [[comments]] = await pool.query("SELECT COUNT(*) AS c FROM comments");
+    // 评论只统计已发布文章下的评论（修正：排除草稿/归档文章上的评论）
+    const [[comments]] = await pool.query(
+      "SELECT COUNT(*) AS c FROM comments c JOIN posts p ON p.id = c.post_id AND p.status = 'published'"
+    );
     const [[tags]] = await pool.query("SELECT COUNT(*) AS c FROM tags");
     const [byMonth] = await pool.query(
       "SELECT DATE_FORMAT(published_at,'%Y-%m') AS m, COUNT(*) AS c FROM posts WHERE status='published' GROUP BY m ORDER BY m"
@@ -267,7 +307,7 @@ app.get('/api/stats', async (req, res) => {
     const [[models]] = await pool.query('SELECT COUNT(DISTINCT model_id) AS c FROM ai_model_catalog');
     const [[tools]] = await pool.query("SELECT COUNT(*) AS c FROM ai_tools WHERE status <> 'hidden'").catch(() => [[{ c: 0 }]]);
     res.json({
-      posts: posts.c, views: views.v, comments: comments.c, tags: tags.c, byMonth,
+      posts: posts.c, views: Number(views.v), comments: comments.c, tags: tags.c, byMonth,
       uptimeDays: Math.floor(require('os').uptime() / 86400),
       lastDaily: daily.d || null,
       models: models.c,
