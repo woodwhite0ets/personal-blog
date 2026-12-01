@@ -136,6 +136,32 @@ app.use((req, res, next) => {
   return res.redirect(301, `/business/startup${qs}`);
 });
 
+// ====== 博客旧一级路由 → 新结构的永久跳转 ======
+// 前端重构（feat/blog-home-6point）把首页改成「一元索引 + /ai」并删掉 /now /projects
+// /ai-daily /tools 一级路由。旧分享链接不能 404，服务端在 SPA 兜底之前做真 301。
+// - 只处理 GET/HEAD，只认精确的一级路径（/api/*、静态资源、/tools/:slug 都不受影响）
+// - 保留 query，忽略尾部斜杠
+// - 只作用于博客域与本地；公司域保持既有逻辑（这些路径在公司域走公司站白名单）
+// - /projects/:slug 仍由下方 SPA 兜底的旧案例跳转处理，不在这里拦
+// 顺序要求：等前端的 /ai 路由上线后再合并本 PR，否则 301 目标会 404。
+const LEGACY_BLOG_REDIRECTS = new Map([
+  ['/now', '/'],
+  ['/projects', '/forum'],  // 全栈定稿：/projects 落点是文章列表 /forum，不是首页
+  ['/ai-daily', '/ai'],
+  ['/tools', '/ai'],
+]);
+
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  if (COMPANY_HOSTS.has(req.hostname)) return next();
+  const clean = (req.path || '/').replace(/\/+$/, '').toLowerCase() || '/';
+  const target = LEGACY_BLOG_REDIRECTS.get(clean);
+  if (!target) return next();
+  const queryIndex = req.originalUrl.indexOf('?');
+  const qs = queryIndex === -1 ? '' : req.originalUrl.slice(queryIndex);
+  return res.redirect(301, `${target}${qs}`);
+});
+
 // 静态路由（对应 router/index.js 里的 path；统一小写、去掉尾斜杠后比较）
 const COMPANY_STATIC_ROUTES = new Set([
   '/', '/blog', '/homepage', '/solutions', '/work', '/stack', '/business',
