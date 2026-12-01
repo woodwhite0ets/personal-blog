@@ -36,7 +36,8 @@ export function useHomeData() {
         fetchScopedStats().catch(() => null),
       ])
 
-      topicCount.value = statRes ? statRes.tags : (tagRes.tags || []).length
+      // Topics 只认 /api/tags?type=owner_blog 的列表长度；stats.tags 是全表计数（含 0 篇文章的标签），不用。
+      topicCount.value = (tagRes.tags || []).length
       seriesCount.value = seriesRes?.series?.length || 0
 
       const group = (key) => indexRes.groups.find((g) => g.key === key)
