@@ -110,6 +110,83 @@ app.use(require('./routes/seo'));
 const COMPANY_URL = (process.env.COMPANY_URL || 'https://woodwhite.top').replace(/\/+$/, '');
 app.use('/solutions', (req, res) => res.redirect(301, `${COMPANY_URL}/`));
 
+// ====== 公司域的真实路径白名单 ======
+// 单一真源在 Client/src/router/index.js（路由定义）与 Client/src/data/routeMeta.js（meta）。
+// 公司域（woodwhite.top / www）上只有这些路径算「真实存在」，其余返回真 404；
+// 博客域、localhost、127.0.0.1 不走这套规则，保持原来的 SPA 200 行为。
+// 新增/删除公司路由时，务必同步更新这里。
+const COMPANY_HOSTS = new Set(['woodwhite.top', 'www.woodwhite.top']);
+try {
+  const companyHostname = new URL(COMPANY_URL).hostname;
+  if (companyHostname) COMPANY_HOSTS.add(companyHostname);
+} catch (e) { /* COMPANY_URL 不是合法 URL 时只认硬编码的两个域 */ }
+
+// 静态路由（对应 router/index.js 里的 path；统一小写、去掉尾斜杠后比较）
+const COMPANY_STATIC_ROUTES = new Set([
+  '/', '/blog', '/homepage', '/solutions', '/work', '/stack', '/business',
+  '/business/startup', '/startup', '/contact', '/privacy', '/login',
+  '/registerpage', '/forum', '/ai-daily', '/tools', '/now', '/projects',
+  '/notes', '/cocktails', '/archive', '/tags', '/about', '/forgot-password',
+  '/editor', '/admin',
+]);
+
+// 动态路由：只按路径形状判断（vue-router 的 :param），不查内容是否存在。
+// /work/:slug 不在此列——它的存在性由 injectSeo 的 caseMeta 判断，未知 slug 仍走 404。
+const COMPANY_DYNAMIC_ROUTES = [
+  /^\/post\/[^/]+$/,
+  /^\/tools\/[^/]+$/,
+  /^\/cocktails\/[^/]+$/,
+  /^\/series\/[^/]+$/,
+  /^\/user\/[^/]+$/,
+  /^\/verify-email\/[^/]+$/,
+  /^\/reset-password\/[^/]+$/,
+  /^\/editor\/[^/]+$/,
+  /^\/admin\/(dashboard|posts|users|tools|logs)$/,
+];
+
+function isKnownCompanyPath(pathname) {
+  const clean = (pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
+  return COMPANY_STATIC_ROUTES.has(clean) || COMPANY_DYNAMIC_ROUTES.some((re) => re.test(clean));
+}
+
+// 公司域 404 页的 meta：状态码要真 404，标题也不能沿用 index.html 的博客默认值
+const COMPANY_NOT_FOUND_META = {
+  title: '页面没找到 — 木白 woodwhite',
+  description: '这个地址不存在，或者内容已经搬走。回到首页看看木白在做什么，或者直接联系。',
+};
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function applyCompanyNotFoundMeta(html) {
+  const t = escapeHtml(COMPANY_NOT_FOUND_META.title);
+  const d = escapeHtml(COMPANY_NOT_FOUND_META.description);
+  const canonical = `${COMPANY_URL}/`;
+  let out = html;
+  out = out.replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`);
+  out = out.replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${d}" />`);
+  out = out.replace(/<meta name="robots" content="[^"]*" \/>/, '<meta name="robots" content="noindex, follow" />');
+  out = out.replace(/<meta property="og:site_name" content="[^"]*" \/>/, '<meta property="og:site_name" content="木白 woodwhite" />');
+  out = out.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${t}" />`);
+  out = out.replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${d}" />`);
+  out = out.replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${t}" />`);
+  out = out.replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${d}" />`);
+  out = out.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${canonical}" />`);
+  out = out.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${canonical}" />`);
+  return out;
+}
+
+function sendCompanyNotFound(res, indexPath) {
+  try {
+    return res.status(404).send(applyCompanyNotFoundMeta(fs.readFileSync(indexPath, 'utf8')));
+  } catch (e) {
+    return res.status(404).sendFile(indexPath);
+  }
+}
+
 // 静态文件 — 上传目录
 app.use('/uploads', express.static(path.join(__dirname, '../uploads'), { maxAge: '7d', immutable: true }));
 
@@ -266,7 +343,15 @@ app.use(async (req, res, next) => {
     } catch (e) { /* fall back to static index.html */ }
   }
   // 案例详情 slug 不存在时状态码要诚实：页面自己会渲染「没找到这个案例」，别让它变成软 404
-  if (/^\/work\/[^/]+$/.test(cleanPath)) return res.status(404).sendFile(indexPath);
+  if (/^\/work\/[^/]+$/.test(cleanPath)) {
+    // 公司域：状态码与 meta 都按 404 处理（不能沿用博客默认标题）
+    if (COMPANY_HOSTS.has(req.hostname)) return sendCompanyNotFound(res, indexPath);
+    return res.status(404).sendFile(indexPath);
+  }
+  // 公司域：白名单之外的路径返回真 404 + 公司站 meta；博客域 / localhost / 127.0.0.1 保持 200。
+  if (COMPANY_HOSTS.has(req.hostname) && !isKnownCompanyPath(cleanPath)) {
+    return sendCompanyNotFound(res, indexPath);
+  }
   return res.sendFile(indexPath);
 });
 
