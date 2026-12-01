@@ -17,13 +17,18 @@
     <main class="px-deck">
       <!-- 01 封面：品牌标识 + 站名 + 一句定位。没有任何索引链接/按钮/统计条。 -->
       <section id="cover" class="px-screen px-cover" data-pattern="halo" aria-labelledby="px-h-cover">
-        <div ref="discRef" class="bk-disc" aria-hidden="true"></div>
         <span class="px-screen-no px-meta" aria-hidden="true">01 / 02</span>
-        <div class="bk-wrap px-cover-inner">
-          <BrandMark class="px-cover-brand" />
-          <p class="bk-kicker px-cover-kicker">WOODWHITE · JOURNAL</p>
-          <h1 id="px-h-cover" class="px-cover-title">woodwhite's blog</h1>
-          <p class="px-cover-lead">做系统、训模型，把 AI 落到具体业务里。</p>
+        <div class="bk-wrap px-cover-grid">
+          <div class="px-cover-copy">
+            <BrandMark class="px-cover-brand" />
+            <p class="bk-kicker px-cover-kicker">WOODWHITE · JOURNAL</p>
+            <h1 id="px-h-cover" class="px-cover-title">woodwhite's blog</h1>
+            <p class="px-cover-lead">做系统、训模型，把 AI 落到具体业务里。</p>
+          </div>
+          <!-- 封面像素标的锚点：只给星场圆心与柔光半径，本身不画内容。
+               1200 起它占右栏自己的列（不再绝对定位），840–1199 在右半区按比例缩，
+               <840 沉到右下角不参与文案流。 -->
+          <div ref="discRef" class="bk-disc" aria-hidden="true"></div>
         </div>
       </section>
 
@@ -179,23 +184,24 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   z-index: 1;
 }
 
-/* 基准（<940）= 单栏长页；940 起为桌面版。939/940 这对成对值在 P1 已按
-   5 档等价重述（整数视口下逐档取值不变）：基准放窄屏取值，桌面取值进
-   min-width:940 一档。940 是 §5 deck 条款的宽度阈值，不是新开断点。 */
+/* ---------- 高度轴（规格 §5）----------
+   每屏至少一屏高（100svh）；单屏内容自然高度超出时允许屏内滚动，
+   不压字号也不裁切。断点只用 5 档（600 / 840 / 1200 / 1600），
+   deck 的 840×620 是 §5 单独授权的例外，写在 useHomeDeck.js 里。 */
 .px-screen {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: auto;
-  padding: 88px 0 56px;
+  min-height: 100svh;
+  padding: var(--sp-7) 0 var(--sp-5);
 }
 
-/* 与旧首页量屏完全同一份几何：先量后开，量屏和吸附时每屏一样高 */
+/* 先量后开：量屏与吸附时同一份几何（100svh） */
 .px-home:is(.is-deck, .is-measuring) .px-screen {
   height: 100svh;
   min-height: 100svh;
-  padding: 84px 0 32px;
+  padding: var(--sp-7) 0 var(--sp-4);
   border-top: 1px solid var(--line);
   background: transparent;
   scroll-snap-align: start;
@@ -206,64 +212,67 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 
 .px-screen-no {
   position: absolute;
-  top: 72px;
-  right: max(var(--bk-pad), calc((100vw - var(--bk-w)) / 2 + var(--bk-pad)));
+  top: var(--sp-6);
+  right: var(--page-gutter);
   z-index: 2;
   font-size: 10px;
   letter-spacing: 0.14em;
   color: var(--faint);
 }
-.px-home:is(.is-deck, .is-measuring) .px-screen-no { top: 92px; }
 
-/* ---------- 封面 ---------- */
-.px-cover { min-height: 86svh; }
-.px-cover-inner {
+/* ---------- 封面：真双栏（§7）----------
+   <840：单栏，盘缩到右下角不参与文案流；
+   840–1199：盘在右栏内按 clamp 比例缩，仍在右半区；
+   ≥1200：左文案 / 右盘真双栏，盘占自己的一列（不再绝对定位）。 */
+.px-cover-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  row-gap: var(--sp-4);
+}
+.px-cover-copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  min-width: 0;
 }
 /* 封面像素标锚点：只给 useStarField 圆心与柔光半径，本身不画内容。
-   桌面放在封面右半区、垂直居中；盘径由 --bk-disc 控制，标按 360/560 的比例
-   画在盘心（1440 → 盘 560 / 标 360）。盘比标大，右缘会探出视口：
-   right 用 calc 把「标」的右距钉在 60px，探出的部分由 .bk-page 的
-   overflow-x: clip 收住，不产生横向滚动。窄屏缩到右下，仍避开正文。 */
+   标按 360/560 的比例画在盘心；盘比标大，超大尺寸时右缘可能探出视口，
+   由 .bk-page 的 overflow-x: clip 收住，不产生横向滚动。 */
 .bk-disc {
-  --bk-disc: 360px;
   position: absolute;
-  top: auto;
-  bottom: 32px;
-  right: 20px;
-  transform: none;
-  width: var(--bk-disc);
-  height: var(--bk-disc);
+  right: var(--page-gutter);
+  bottom: var(--sp-4);
+  width: clamp(180px, 46vw, 300px);
+  aspect-ratio: 1;
   z-index: 0;
   pointer-events: none;
 }
 .px-cover-brand {
-  margin-bottom: 24px;
+  margin-bottom: var(--sp-3);
 }
 .px-cover .px-cover-brand { width: 52px; height: 37px; }
-.px-cover-kicker { margin: 0 0 16px; }
+.px-cover-kicker { margin: 0 0 var(--sp-2); }
 .px-cover-title {
   margin: 0;
   font-family: var(--bk-serif);
   font-weight: 300;
-  font-size: clamp(42px, 12vw, 72px);
+  font-size: var(--fs-h1);
   line-height: 0.98;
   letter-spacing: 0.005em;
   color: var(--ink);
   text-wrap: balance;
 }
 .px-cover-lead {
-  margin: 20px 0 0;
-  max-width: 28em;
-  font-size: 16px;
+  margin: var(--sp-3) 0 0;
+  max-width: var(--measure);
+  font-size: var(--fs-body);
   line-height: 1.8;
   color: var(--text-secondary);
   text-wrap: pretty;
 }
 
-/* ---------- 目录 ---------- */
+/* ---------- 目录：<600 单列堆叠；600–1199 一行四栏；≥1200 两列（§4）---------- */
 .px-index { border-top: 1px solid var(--line); }
 .px-index-inner {
   display: flex;
@@ -275,30 +284,32 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 24px;
-  padding-bottom: 16px;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-2);
   border-bottom: 1px solid var(--line);
 }
 .px-index-title {
   margin: 0;
   font-family: var(--bk-serif);
   font-weight: 300;
-  font-size: 24px;
+  font-size: var(--fs-h2);
   line-height: 1.2;
   color: var(--ink);
 }
 .px-rows {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 .px-row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) minmax(15ch, auto) 20px;
-  grid-template-areas: 'no body count arrow';
+  /* 窄屏：编号在左，标题与计数堆在两行里，箭头托底 */
+  grid-template-columns: 26px minmax(0, 1fr) 16px;
+  grid-template-areas: 'no body arrow' 'no count arrow';
   align-items: center;
-  column-gap: 18px;
+  column-gap: var(--sp-2);
+  row-gap: 2px;
   min-height: 72px;
-  padding: 12px 14px 12px 12px;
+  padding: var(--sp-2) 0;
   border-bottom: 1px solid var(--line);
   color: var(--text);
   text-decoration: none;
@@ -313,19 +324,17 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 }
 .px-row:focus-visible { outline: 2px solid var(--signal); outline-offset: -3px; }
 .px-row-no { grid-area: no; color: var(--faint); }
-.px-row-body { grid-area: body; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.px-row-body { grid-area: body; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .px-row-title {
   font-family: var(--bk-serif);
   font-weight: 300;
-  font-size: clamp(21px, 2.1vw, 28px);
+  font-size: var(--fs-title);
   line-height: 1.2;
   color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .px-row-title em {
-  margin-left: 10px;
+  display: block;
+  margin: 2px 0 0;
   font-family: var(--bk-mono);
   font-style: normal;
   font-size: 10px;
@@ -340,8 +349,8 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   letter-spacing: 0.03em;
   color: var(--faint);
 }
-.px-row-count { grid-area: count; justify-self: end; color: var(--text); }
-.px-row-count--ai { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.px-row-count { grid-area: count; justify-self: start; color: var(--text); font-size: var(--fs-label); }
+.px-row-count--ai { display: flex; flex-direction: row; gap: var(--sp-1); justify-self: start; }
 .px-row-arrow { grid-area: arrow; justify-self: end; color: var(--faint); transition: transform 160ms var(--ease-out), color 160ms var(--ease-out); }
 .px-row:hover .px-row-arrow,
 .px-row:focus-visible .px-row-arrow { color: var(--signal); transform: translateX(2px); }
@@ -349,18 +358,18 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 .px-index-error {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 14px 0 0;
-  font-size: 13px;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-label);
   color: var(--text-secondary);
 }
-.px-index-retry { min-height: 32px; padding: 0 12px; font-size: 12px; }
+.px-index-retry { min-height: var(--sp-4); padding: 0 var(--sp-2); font-size: var(--fs-mono); }
 
 .px-index-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 18px;
+  margin-top: var(--sp-2);
   font-size: 10px;
   color: var(--faint);
 }
@@ -420,64 +429,39 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 .px-dot:hover .px-dot-txt,
 .px-dot:focus-visible .px-dot-txt { opacity: 1; }
 
-/* 940 起回到桌面几何（盘回到右半区垂直居中）。
-   盘径 560 在这里声明，下面 1200/1024 两档的缩小照旧叠在上面 ——
-   所以本块必须排在它们之前才能保持逐档取值不变（那两档的归并属 P4）。 */
-@media (min-width: 940px) {
-  .px-screen { min-height: 100svh; padding: 96px 0 48px; }
-  .px-cover { min-height: 100svh; }
-  .bk-disc {
-    --bk-disc: 560px;
-    top: 50%;
-    bottom: auto;
-    right: calc(60px - var(--bk-disc) * 0.178571);
-    transform: translateY(-50%);
-  }
-  .px-screen-no { top: 76px; }
-  .px-cover-brand { width: 64px; height: 46px; margin-bottom: 30px; }
-  .px-cover .px-cover-brand { width: 64px; height: 46px; }
-  .px-cover-title { font-size: clamp(52px, 8.6vw, 112px); }
-  .px-cover-lead { margin-top: 26px; font-size: clamp(17px, 1.5vw, 20px); }
-  .px-index { border-top: 0; }
-  .px-row { min-height: clamp(64px, 9.2svh, 82px); }
-  .px-index-title { font-size: clamp(22px, 2.2vw, 30px); }
-}
-
-@media (max-width: 1200px) {
-  .bk-disc { --bk-disc: 480px; }
-}
-
-@media (max-width: 1024px) {
-  .bk-disc { --bk-disc: 380px; }
-}
-
-/* 盘径 580/480/380/360 是四档非成对值，归并会改变 940–1024 的取值，
-   按 §10 推迟到 P2（§7 会把封面盘重写成真双栏，这段整体退役）。
-   这里只保留宽度轴的最小声明：窄屏回到 360。 */
-@media (max-width: 939px) {
-  .bk-disc { --bk-disc: 360px; }
-}
-
-@media (max-width: 560px) {
-  .px-screen { padding: 80px 0 48px; }
-  .px-cover { min-height: 82svh; }
-  .bk-disc { --bk-disc: 240px; bottom: 20px; right: 18px; }
-  .px-cover .px-cover-brand { width: 44px; height: 31px; }
-  .px-screen-no { top: 66px; }
+/* ---- 600–1199：目录一行四栏（编号 / 标题 / 计数 / 箭头） ---- */
+@media (min-width: 600px) {
   .px-row {
-    grid-template-columns: 26px minmax(0, 1fr) 16px;
-    grid-template-areas: 'no body arrow' 'no count arrow';
-    column-gap: 12px;
-    row-gap: 2px;
-    padding: 12px 4px 12px 0;
+    grid-template-columns: 40px minmax(0, 1fr) minmax(15ch, auto) 20px;
+    grid-template-areas: 'no body count arrow';
+    column-gap: var(--sp-3);
+    row-gap: 0;
+    min-height: clamp(64px, 9.2svh, 82px);
+    padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-1);
   }
-  .px-row-title { font-size: 21px; white-space: normal; overflow: visible; text-overflow: clip; }
-  .px-row-title em { display: block; margin: 2px 0 0; }
-  .px-row-count { justify-self: start; font-size: 12px; }
-  .px-row-count--ai { flex-direction: row; gap: 10px; }
-  .px-index-head { padding-bottom: 12px; }
-  .px-index-foot { margin-top: 14px; }
-  .px-dots { display: none; }
+  .px-row-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .px-row-title em { display: inline; margin-left: var(--sp-1); }
+  .px-row-body { gap: 3px; }
+  .px-row-count { justify-self: end; font-size: var(--fs-label); }
+  .px-row-count--ai { flex-direction: column; align-items: flex-end; gap: 2px; }
+}
+
+/* ---- 840–1199：盘回到右栏，按比例缩（§7 第二档） ---- */
+@media (min-width: 840px) {
+  .px-cover-grid { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-5); }
+  .bk-disc { position: static; justify-self: end; width: clamp(240px, 34vw, 560px); }
+  .px-cover-brand { margin-bottom: var(--sp-4); }
+  .px-cover .px-cover-brand { width: 64px; height: 46px; }
+  .px-cover-lead { margin-top: var(--sp-4); }
+}
+
+/* ---- ≥1200：封面真双栏（盘占自己一列，不再绝对定位）+ 目录两列 ---- */
+@media (min-width: 1200px) {
+  .px-cover-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr); }
+  .bk-disc { width: min(100%, 560px); }
+  .px-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-4); }
+  /* 两列时第二列的顶行不该再有「首行」的右缩进：统一内距即可 */
+  .px-row { padding: var(--sp-2) var(--sp-2) var(--sp-2) 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
