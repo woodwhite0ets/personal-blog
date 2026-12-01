@@ -653,3 +653,34 @@ html.blog-dark .footer { border-top-color: var(--line); }
 html[data-motion="off"] .bk-rise { animation: none; opacity: 1; transform: none; }
 html[data-motion="off"] .bk-skeleton i { animation: none; }
 html[data-motion="off"] .bk-row::before { transition: none; }
+
+/* ============================================================
+   博客首页八屏活页（Homepage.vue 量屏通过后才加类）
+   ------------------------------------------------------------
+   吸附只用原生 scroll-snap，不接管滚轮。宽 <940 / 高 <700 /
+   减动效 / ?motion=off / 打印时类不会出现，页面保持长页。
+   ============================================================ */
+html.bk-deck-on { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+html.bk-deck-on body { overscroll-behavior-y: none; }
+
+/* 活页时顶栏固定，屏顶从视口 0 开始，吸附点正好落在每屏边界；
+   屏内已用 84px 上内边距让出顶栏高度。 */
+html.bk-deck-on .navbar.navbar--blog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+@media print {
+  html.bk-deck-on { scroll-snap-type: none; scroll-behavior: auto; }
+  html.bk-deck-on .bk-home .bk-screen {
+    height: auto !important;
+    min-height: 0 !important;
+    border-top: 1px solid var(--line);
+  }
+  html.bk-deck-on .bk-dots,
+  html.bk-deck-on .bk-screen-no { display: none !important; }
+  html.bk-deck-on .navbar.navbar--blog { position: static; }
+}
