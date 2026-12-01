@@ -110,20 +110,9 @@ blog.woodwhite.top {
 		file_server
 	}
 
-	handle_path /api/gateway/* {
-		rewrite * /api{uri}
-		import gw_upstream
-	}
-
-	@gateway_health path /healthz
-	handle @gateway_health {
-		import gw_upstream
-	}
-
-	@gateway_mcp path /mcp /mcp/*
-	handle @gateway_mcp {
-		import gw_upstream
-	}
+	# 网关（127.0.0.1:18081）已不存在：/api/gateway/*、/healthz、/mcp 不再转发，
+	# 直接落到下面的 Express，由它返回 404 或 SPA 页面。gw_upstream 片段保留给
+	# mcp.woodwhite.top 使用。
 
 	@legacy_console path /console /console/*
 	redir @legacy_console /gateway 302

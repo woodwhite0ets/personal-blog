@@ -116,8 +116,6 @@ if [ "$DRY_RUN" = "0" ]; then
   check "$SITE/robots.txt" 200
   check "$BLOG_SITE/blog" 200
   check "$BLOG_SITE/projects" 200
-  check "$BLOG_SITE/healthz" 200
-  check "$BLOG_SITE/api/gateway/me" 401
 fi
 
 echo "==> 完成。"
