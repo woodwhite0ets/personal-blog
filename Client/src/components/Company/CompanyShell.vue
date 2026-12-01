@@ -97,20 +97,23 @@ function revealInit() {
   items.forEach((el) => io.observe(el))
 }
 
-// 移动端浏览器工具栏颜色跟着站点底色走；博客页面各自还原
-const THEME_COLOR = '#ebedee'
+// 移动端浏览器工具栏颜色跟着站点底色走；博客页面各自还原。
+// 首页 / 是深色（见 styles/company-dark.css），工具栏也必须是深色，否则会闪一条浅边。
+const THEME_COLOR_LIGHT = '#ebedee'
+const THEME_COLOR_DARK = '#0d0f11'
 let prevThemeColor = null
 function setThemeColor() {
+  const color = route.path === '/' ? THEME_COLOR_DARK : THEME_COLOR_LIGHT
   const el = document.head.querySelector('meta[name="theme-color"]')
   prevThemeColor = el ? el.getAttribute('content') : null
   if (!el) {
     const meta = document.createElement('meta')
     meta.setAttribute('name', 'theme-color')
-    meta.setAttribute('content', THEME_COLOR)
+    meta.setAttribute('content', color)
     document.head.appendChild(meta)
     return
   }
-  el.setAttribute('content', THEME_COLOR)
+  el.setAttribute('content', color)
 }
 function restoreThemeColor() {
   const el = document.head.querySelector('meta[name="theme-color"]')

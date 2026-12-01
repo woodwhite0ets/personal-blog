@@ -1,0 +1,436 @@
+/* ============================================================
+   公司首页的星点像素底（canvas）
+   ------------------------------------------------------------
+   从 cases/company-site/index.html 的静态稿移植：
+   - 稀疏像素星点 + 1px 格缝，整站同一层底；
+   - 首屏圆盘柔光与企业像素标（图形装饰，不承担信息）；
+   - 进页时自上而下解析一次的扫描；
+   - 指针像素透镜、点击涟漪（桌面、非触屏）。
+
+   与静态稿的差异：
+   - 删掉 ?bg= / ?cell= / ?font= / ?type= / ?mark= 调试开关；
+   - 只有一种图案（统一星点底），不再按 data-pattern 换纹样；
+   - prefers-reduced-motion: reduce 时只画一帧，不起 rAF、不留透镜。
+   ============================================================ */
+import { onMounted, onUnmounted } from 'vue'
+
+const LEVELS = 10
+const RAMP = ['#0d0f11', '#111518', '#171d21', '#1f262b', '#283137',
+  '#344047', '#45535b', '#5c6d76', '#7c8f98', '#a9bcc3']
+const COLORS = RAMP.map((h) => [
+  parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16),
+])
+const css0 = 'rgb(' + COLORS[0].join(',') + ')'
+const u32 = new Uint32Array(LEVELS)
+COLORS.forEach((c, k) => { u32[k] = (255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0] })
+
+const LUT_N = 512
+const LUT = new Float32Array(LUT_N)
+for (let n = 0; n < LUT_N; n++) LUT[n] = Math.pow(n / (LUT_N - 1), 1.9) * (LEVELS - 1)
+
+const BAYER = new Float32Array([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5])
+for (let n = 0; n < 16; n++) BAYER[n] = (BAYER[n] + 0.5) / 16
+
+// 首屏圆盘的外圈亮度上限：圆心留暗核给标志
+const TOP_X = LEVELS - 1 - 0.75
+const BAND = 420
+
+// 企业像素标（60×42），与静态稿同一份位图
+const MARK_W = 60
+const MARK_H = 42
+const MARK = [
+  '111111111000000000000000011111111110000000000000000011111111',
+  '011111111000000000000000023333333310000000000000000111111110',
+  '001111111100000000000000133333333211000000000000001111111110',
+  '001111111110000000000001333333332111100000000000001111111100',
+  '000111111111000000000003333333331111100000000000011111111000',
+  '000011111111000000000013333333321111110000000000111111111000',
+  '000011111111100000000133333333211111111000000000111111110000',
+  '000001111111100000000233333333211111111000000001111111100000',
+  '000001111111110000001333333331011111111100000011111111100000',
+  '000000111111110000003333333320011111111100000011111111000000',
+  '000000011111111000013333333310001111111110000111111111000000',
+  '000000011111111000133333333200001111111111000111111110000000',
+  '000000001111111100233333333000000111111111001111111100000000',
+  '000000001111111211333333331000000011111111101111111100000000',
+  '000000000111111113333333333222310011111111111111111000000000',
+  '000000000011111123333333333333300001111111111111111000000000',
+  '000000000011111233333333333333100001111111111111110000000000',
+  '000000000001111333333333333333000000111111111111100000000000',
+  '000000000001112333333333333330000000121111111111100000000000',
+  '000000000000113333333333333310003333332111111111000000000000',
+  '000000000000123333333333333300001333333211111111000000000000',
+  '000000000000033333333333333100000333333311111110000000000000',
+  '000000000000233333333333331000000133333321111111000000000000',
+  '000000000001333333333333330000000023333332111111100000000000',
+  '000000000002333333333333310000000003333333111111100000000000',
+  '000000000013333333333333300000000001333333211111110000000000',
+  '000000000033333333333333100000000000333333311111111000000000',
+  '000000000233333333333332000011111111333333321111121000000000',
+  '000000000121122333333330000033333333333333332111111000000000',
+  '000000000000000333333310000133333333333333332000000000000000',
+  '000000000000001333333300001333333333333333333100000000000000',
+  '000000000000003333333100002333333333333333333300000000000000',
+  '000000000000023333332000013333333333333333333320000000000000',
+  '000000000000133333330000033333333333333333333331000000000000',
+  '000000000000333333310000011111111111111113333332000000000000',
+  '000000000001333333300000000000000000000001333333100000000000',
+  '000000000003333333100000000000000000000000233333300000000000',
+  '000000000013333332000000000000000000000000133333310000000000',
+  '000000000033333330000000000000000000000000023333331000000000',
+  '000000000233333310000000000000000000000000013333332000000000',
+  '000000001333333300000000000000000000000000001333333100000000',
+  '000000003333333100000000000000000000000000000233333200000000',
+]
+const MARK_T_HERO = [0, 0.5, 0.68, 0.84]
+const MARK_T_SEC = [0, 0.5, 0.6, 0.72]
+const MARK_T_SEC_N = [0, 0.6, 0.7, 0.82]
+
+const PATS = { halo: 0, stripes: 1, dots: 2, steps: 3, rings: 4, hatch: 5, none: 6 }
+
+const clamp01 = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x)
+const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x) }
+const HASH = (i, j) => {
+  let h = ((i * 374761393 + j * 668265263) | 0) ^ ((i + j) * 1274126177)
+  h = ((h ^ (h >>> 13)) * 1274126177) | 0
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295
+}
+
+export function useStarField(rootRef, canvasRef, discRef) {
+  let canvas, ctx, grid, gctx
+  let W = 0, H = 0, cols = 0, rows = 0, dpr = 1, cell = 6, gap = 1
+  let img, img32
+  let SECT = []
+  let narrow = false
+  let pointerX = -1e4, pointerY = -1e4, pointerOn = false
+  const ripples = []
+  const LENS2 = 190 * 190
+  const RW = 34
+  let revealIdx = -1, revealT = -9
+  let discX = 0, discY = 0, discR = 200
+  let rafId = 0, last = 0, t = 0
+  let resizeTimer = 0
+  let scrollPending = false
+  let enabled = false
+  let mq
+
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  function shade(v, bav) {
+    let ix = (v * (LUT_N - 1)) | 0
+    if (ix < 0) ix = 0; else if (ix > LUT_N - 1) ix = LUT_N - 1
+    let x = LUT[ix]
+    if (x > TOP_X) x = TOP_X
+    let k = (x + bav) | 0
+    if (k > LEVELS - 1) k = LEVELS - 1
+    return u32[k]
+  }
+
+  function shadeFlat(v) {
+    let ix = (v * (LUT_N - 1)) | 0
+    if (ix < 0) ix = 0; else if (ix > LUT_N - 1) ix = LUT_N - 1
+    const k = (LUT[ix] + 0.5) | 0
+    return u32[k > LEVELS - 1 ? LEVELS - 1 : k]
+  }
+
+  function layout() {
+    if (!canvas) return
+    narrow = window.matchMedia('(max-width: 1080px)').matches
+    cell = narrow ? 5 : 6
+    gap = 1
+
+    dpr = Math.min(window.devicePixelRatio || 1, 2)
+    W = document.documentElement.clientWidth
+    H = window.innerHeight
+    canvas.style.width = W + 'px'
+    canvas.style.height = H + 'px'
+    canvas.width = Math.round(W * dpr)
+    canvas.height = Math.round(H * dpr)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+    cols = Math.ceil(W / cell) + 1
+    rows = Math.ceil(H / cell) + 1
+    grid.width = cols
+    grid.height = rows
+    img = gctx.createImageData(cols, rows)
+    img32 = new Uint32Array(img.data.buffer)
+
+    const sy = window.scrollY
+    SECT = []
+    rootRef.value?.querySelectorAll('[data-pattern]').forEach((el) => {
+      const r = el.getBoundingClientRect()
+      const body = el.querySelector('.wb-body') || el
+      const br = body.getBoundingClientRect()
+      const wrap = el.querySelector('.wb-wrap') || el
+      const wr = wrap.getBoundingClientRect()
+      const pat = PATS[el.dataset.pattern] != null ? PATS[el.dataset.pattern] : 6
+      SECT.push({
+        top: r.top + sy,
+        bot: r.bottom + sy,
+        pat,
+        bx0: br.left,
+        bx1: br.right,
+        by0: br.top + sy,
+        by1: br.bottom + sy,
+        wx1: wr.right,
+      })
+    })
+
+    if (discRef.value) {
+      const d = discRef.value.getBoundingClientRect()
+      discX = d.left + d.width / 2
+      discY = d.top + d.height / 2 + sy
+      discR = Math.max(40, Math.min(d.width, d.height) / 2)
+    }
+
+    draw(t)
+    if (!rafId && !reduced()) start()
+  }
+
+  function discGlow(x, y) {
+    const dx = (x - discX) / discR
+    const dy = (y - discY) / discR
+    const r2 = dx * dx + dy * dy
+    if (r2 <= 1) { const k = 1 - r2; return 0.05 + 0.12 * k * k }
+    if (r2 < 1.16) return 0.03 + (1.16 - r2) * 0.11
+    return 0.03
+  }
+
+  function starsAt(i, j, x, y, s) {
+    let v = 0.026
+    const h = HASH(i, j)
+    if (h > 0.985) {
+      const k = (h - 0.985) / 0.015
+      const tw = 0.5 + 0.5 * Math.sin(t * 1.4 + HASH(j, i) * 47)
+      v = 0.26 + 0.52 * k * tw
+    }
+    if (s.pat === 0) {
+      const g = discGlow(x, y)
+      if (g > v) v = g
+    }
+    return v
+  }
+
+  let emM = 0
+  let emT = 0
+
+  function emblemAt(pat, s, x, y) {
+    emM = 0
+    if (pat === 6) return
+    const hero = pat === 0
+
+    if (!hero) {
+      const STEP = narrow ? 3 : 2
+      const ew = Math.ceil(MARK_W / STEP) * cell
+      const eh = Math.ceil(MARK_H / STEP) * cell
+      const ox = (narrow ? s.bx1 : s.wx1) - ew
+      const oy = s.top + (narrow ? 72 : 96)
+      const fx = Math.min(x - ox, ox + ew - x)
+      const fy = Math.min(y - oy, oy + eh - y)
+      if (fx <= 0 || fy <= 0) return
+      const lv = MARK[(((y - oy) / cell) | 0) * STEP]
+        .charCodeAt((((x - ox) / cell) | 0) * STEP) - 48
+      if (!lv) return
+      emM = 1
+      emT = (narrow ? MARK_T_SEC_N : MARK_T_SEC)[lv]
+      const u = (x - ox) * 0.72 + (y - oy) * 0.72
+      const ph = ((t * 210 + s.top * 0.4) % 620) - 310
+      const bd = u > ph ? u - ph : ph - u
+      if (bd < 90) { const k = 1 - bd / 90; emT += 0.34 * k * k }
+      return
+    }
+
+    const hs = MARK_W * cell <= discR * 1.96 ? 1 : 2
+    const B = cell
+    const ew = Math.ceil(MARK_W / hs) * B
+    const eh = Math.ceil(MARK_H / hs) * B
+    const ox = discX - ew * 0.5
+    const oy = discY - eh * 0.5
+    const fx = Math.min(x - ox, ox + ew - x)
+    const fy = Math.min(y - oy, oy + eh - y)
+    if (fx <= 0 || fy <= 0) return
+    const lv = MARK[(((y - oy) / B) | 0) * hs]
+      .charCodeAt((((x - ox) / B) | 0) * hs) - 48
+    if (!lv) return
+    emM = 1
+    emT = MARK_T_HERO[lv]
+    const u = (x - discX) * 0.72 + (y - discY) * 0.72
+    const ph = ((t * 300) % 820) - 410
+    const bd = u > ph ? u - ph : ph - u
+    if (bd < 130) emT += 0.42 * (1 - bd / 130)
+  }
+
+  function draw(tt) {
+    if (!SECT.length || !img32) return
+    const sy = window.scrollY
+    const pDocY = sy + pointerY
+    for (let k = ripples.length - 1; k >= 0; k--) {
+      if (tt - ripples[k].t > 2.2) ripples.splice(k, 1)
+    }
+
+    let si = 0
+    while (si < SECT.length - 1 && SECT[si].bot <= sy) si++
+
+    if (si !== revealIdx) { revealIdx = si; revealT = tt }
+    const revAge = tt - revealT
+    const revOn = si === 0 && revAge < 0.85
+    const frontY = sy + (revAge / 0.85) * (H + 260) - 130
+
+    for (let j = 0; j < rows; j++) {
+      const docY = sy + j * cell + cell * 0.5
+      const dyL = docY - pDocY
+      const lensRow = pointerOn && dyL < 190 && dyL > -190
+      const dyL2 = dyL * dyL
+      const dF = docY - frontY
+      const rowEdge = revOn && dF > -110 && dF < 110 ? 0.34 * (1 - Math.abs(dF) / 110) : 0
+      while (si < SECT.length - 1 && SECT[si].bot <= docY) si++
+      const s = SECT[si]
+      const base = j * cols
+      const rowOff = (j & 3) * 4
+      if (!s) {
+        for (let i = 0; i < cols; i++) img32[base + i] = u32[0]
+        continue
+      }
+
+      for (let i = 0; i < cols; i++) {
+        const x = i * cell + cell * 0.5
+        let v = starsAt(i, j, x, docY, s)
+        emblemAt(s.pat, s, x, docY)
+        const isEm = emM > 0
+        if (isEm) v = emT
+
+        if (revOn && docY > frontY) {
+          const nz = ((i * 73 + j * 151 + ((tt * 40) | 0)) & 63)
+          v = nz > 52 ? 0.22 : 0.045
+        }
+
+        let g = rowEdge
+        if (lensRow) {
+          const dxl = x - pointerX
+          const d2 = dxl * dxl + dyL2
+          if (d2 < LENS2) { const f = 1 - d2 / LENS2; g += 0.46 * f * f }
+        }
+        for (let k = 0; k < ripples.length; k++) {
+          const rp = ripples[k]
+          const rr = (tt - rp.t) * 620
+          if (rr < 16) continue
+          const dxr = x - rp.x, dyr = docY - rp.y
+          const d2r = dxr * dxr + dyr * dyr
+          const lo = rr - RW, hi = rr + RW
+          if (d2r > lo * lo && d2r < hi * hi) {
+            const d = Math.sqrt(d2r)
+            g += 0.42 * (1 - Math.abs(d - rr) / RW)
+          }
+        }
+        if (g > 0) { v += g; if (v > 1) v = 1 }
+
+        img32[base + i] = isEm ? shadeFlat(v) : shade(v, BAYER[rowOff + (i & 3)])
+      }
+    }
+
+    gctx.putImageData(img, 0, 0)
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(grid, 0, 0, cols * cell, rows * cell)
+
+    if (gap) {
+      ctx.beginPath()
+      for (let i = 0; i < cols; i++) ctx.rect(i * cell, 0, gap, H)
+      for (let j = 0; j < rows; j++) ctx.rect(0, j * cell, W, gap)
+      ctx.fillStyle = css0
+      ctx.fill()
+    }
+  }
+
+  function frame(now) {
+    rafId = 0
+    const dt = Math.min((now - last) / 1000, 0.05)
+    last = now
+    t += dt * 0.24
+    draw(t)
+    if (!document.hidden) rafId = requestAnimationFrame(frame)
+  }
+
+  function start() {
+    if (rafId || !enabled || reduced()) return
+    last = performance.now()
+    rafId = requestAnimationFrame(frame)
+  }
+
+  function stop() {
+    if (rafId) cancelAnimationFrame(rafId)
+    rafId = 0
+  }
+
+  function onPointerMove(e) {
+    pointerX = e.clientX
+    pointerY = e.clientY
+    pointerOn = e.pointerType !== 'touch'
+  }
+
+  function onPointerLeave() { pointerOn = false }
+
+  function onPointerDown(e) {
+    if (reduced() || e.pointerType === 'touch') return
+    if (e.target.closest && e.target.closest('a,button,input,textarea,select')) return
+    ripples.push({ x: e.clientX, y: window.scrollY + e.clientY, t })
+    if (ripples.length > 4) ripples.shift()
+  }
+
+  function onScroll() {
+    if (scrollPending) return
+    scrollPending = true
+    requestAnimationFrame(() => {
+      scrollPending = false
+      if (!rafId) draw(t)
+      start()
+    })
+  }
+
+  function onResize() {
+    clearTimeout(resizeTimer)
+    resizeTimer = window.setTimeout(layout, 120)
+  }
+
+  function onVisibility() {
+    if (document.hidden) stop()
+    else start()
+  }
+
+  onMounted(() => {
+    canvas = canvasRef.value
+    if (!canvas) return
+    ctx = canvas.getContext('2d', { alpha: false })
+    if (!ctx) return
+    grid = document.createElement('canvas')
+    gctx = grid.getContext('2d', { alpha: false })
+    enabled = true
+
+    try {
+      mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+      mq.addEventListener?.('change', onResize)
+    } catch (e) { /* 老浏览器没有 media change，忽略 */ }
+
+    layout()
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout)
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('pointerleave', onPointerLeave)
+    window.addEventListener('pointerdown', onPointerDown, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
+    document.addEventListener('visibilitychange', onVisibility)
+  })
+
+  onUnmounted(() => {
+    enabled = false
+    stop()
+    clearTimeout(resizeTimer)
+    window.removeEventListener('pointermove', onPointerMove)
+    window.removeEventListener('pointerleave', onPointerLeave)
+    window.removeEventListener('pointerdown', onPointerDown)
+    window.removeEventListener('scroll', onScroll)
+    window.removeEventListener('resize', onResize)
+    document.removeEventListener('visibilitychange', onVisibility)
+    try { mq?.removeEventListener?.('change', onResize) } catch (e) { /* ignore */ }
+  })
+}

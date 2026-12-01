@@ -1,0 +1,155 @@
+/* ============================================================
+   公司首页的深色皮肤（一套外壳，按路由换肤）
+   ------------------------------------------------------------
+   只在 html[data-theme="dark"] 下生效；这个属性由
+   Client/public/theme-init.js（首帧前）和 Client/src/utils/theme.js
+   （站内跳转后）只给 / 打上，离开 / 立即换回 editorial。
+
+   这里只覆盖 token 与必要的表面（导航毛玻璃、按钮前景色），
+   不改 SiteNav / CompanyFooter 的结构，也不碰其它路由。
+   ============================================================ */
+
+/* 首帧的地面与站级 UI（回到顶部、滚动进度）也跟着深色走 */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: #0d0f11;
+
+  --bg: #0d0f11;
+  --bg-elevated: #111518;
+  --bg-float: #171d21;
+  --bg-deeper: #0a0c0e;
+  --bg-code: #14191c;
+
+  --text-bright: #e8edee;
+  --text: #d6dde0;
+  --text-secondary: #a2adb0;
+  --text-dim: #9aa5a8;
+  --text-muted: #8e999d;
+  --text-faint: #8e999d;
+  --text-hint: #7d888c;
+
+  --accent: #a9bcc3;
+  --accent-hover: #c9d7dc;
+  --on-accent: #0d0f11;
+
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --border-a30: rgba(255, 255, 255, 0.1);
+  --border-a50: rgba(255, 255, 255, 0.18);
+  --divider: rgba(255, 255, 255, 0.1);
+
+  --overlay-a1: rgba(255, 255, 255, 0.01);
+  --overlay-a15: rgba(255, 255, 255, 0.015);
+  --overlay-a2: rgba(255, 255, 255, 0.02);
+  --overlay-a3: rgba(255, 255, 255, 0.03);
+  --overlay-a4: rgba(255, 255, 255, 0.04);
+  --overlay-a5: rgba(255, 255, 255, 0.05);
+  --overlay-a8: rgba(255, 255, 255, 0.08);
+  --overlay-a10: rgba(255, 255, 255, 0.1);
+
+  --shadow: rgba(0, 0, 0, 0.5);
+  --shadow-deep: rgba(0, 0, 0, 0.7);
+  --shadow-card: none;
+  --shadow-soft: rgba(0, 0, 0, 0.45);
+  --surface-2: rgba(255, 255, 255, 0.06);
+  --band-warm: #111518;
+  --navbar-bg: rgba(13, 15, 17, 0.72);
+  --modal-overlay: rgba(0, 0, 0, 0.62);
+}
+
+/* 公司站外壳：浅色纸面的 --t-* 令牌整体换成石墨色阶。
+   选择器 (0,2,1) 高于 company.css 的 .co-page (0,1,0)，加载顺序不影响。 */
+html[data-theme="dark"] .co-page {
+  --t-bg: #0d0f11;
+  --t-bg-deep: #0a0c0e;
+  --t-panel: #111518;
+  --t-panel-2: #171d21;
+
+  --t-ink: #e8edee;
+  --t-ink-2: #d6dde0;
+  --t-muted: #a2adb0;
+  --t-faint: #8e999d;
+
+  --t-line: rgba(255, 255, 255, 0.12);
+  --t-line-2: rgba(255, 255, 255, 0.2);
+
+  /* 信号色在深色下换成首屏同一支冷灰蓝，前景一律用深色，保住对比度 */
+  --t-signal: #a9bcc3;
+  --t-signal-deep: #c9d7dc;
+  --t-signal-hover: #dbe5e8;
+  --t-signal-ink: #a9bcc3;
+  --t-ok: #7fcbb9;
+  --t-danger: #e08a76;
+
+  --t-indigo: #9fb4f7;
+  --t-indigo-ink: #c3d0fb;
+  --t-indigo-on-dark: #c3d0fb;
+  --t-indigo-tint: rgba(159, 180, 247, 0.35);
+
+  --t-grid: rgba(255, 255, 255, 0.05);
+  --t-hatch: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 7px);
+
+  --t-block: #e8edee;
+  --t-block-ink: #0d0f11;
+  --t-block-label: #0d0f11;
+  --t-block-line: rgba(13, 15, 17, 0.22);
+  --t-block-grid: rgba(13, 15, 17, 0.05);
+
+  --bg: var(--t-bg);
+  --bg-elevated: var(--t-panel);
+  --text: var(--t-ink-2);
+  --text-bright: var(--t-ink);
+  --text-secondary: var(--t-muted);
+  --text-faint: var(--t-faint);
+  --border: var(--t-line);
+  --border-strong: var(--t-line-2);
+  --accent: var(--t-signal);
+  --accent-hover: var(--t-signal-hover);
+  --on-accent: #0d0f11;
+  --navbar-bg: rgba(13, 15, 17, 0.72);
+  --shadow-card: none;
+
+  color: var(--t-ink-2);
+  background-color: var(--t-bg);
+}
+
+/* 首页自己的星点底由 canvas 画，浅色纸面的底图不再垫在下面 */
+html[data-theme="dark"] .co-page .page-wash { display: none; }
+
+/* 顶栏：深色下需要一条实底，否则滚起来文字压在星点上会花 */
+html[data-theme="dark"] .co-page .navbar {
+  background: rgba(13, 15, 17, 0.72);
+  border-bottom: 1px solid var(--t-line);
+  backdrop-filter: blur(12px) saturate(1.08);
+  -webkit-backdrop-filter: blur(12px) saturate(1.08);
+}
+html[data-theme="dark"] .co-page.is-scrolled .navbar {
+  background: rgba(13, 15, 17, 0.86);
+  border-bottom-color: var(--t-line);
+}
+
+/* 公司站主行动：浅底深字（company.css 里是深字浅底，深色下前景要反过来） */
+html[data-theme="dark"] .co-page .btn-write {
+  color: #0d0f11;
+  background: var(--t-signal);
+  border-color: var(--t-signal);
+}
+html[data-theme="dark"] .co-page .btn-write:hover {
+  color: #0d0f11;
+  background: #e8edee;
+  border-color: #e8edee;
+}
+html[data-theme="dark"] .co-page .btn-write:focus-visible {
+  outline: 2px solid var(--t-ink);
+  outline-offset: 3px;
+}
+
+/* 页脚底部两条备案号在深色下至少保持 4.5:1（company.css 的 --t-faint 已换过） */
+html[data-theme="dark"] .co-page .co-foot-beian a,
+html[data-theme="dark"] .co-page .co-foot-beian {
+  color: #8e999d;
+}
+html[data-theme="dark"] .co-page .co-foot-beian a:hover,
+html[data-theme="dark"] .co-page .co-foot-beian a:focus-visible {
+  color: var(--t-ink);
+}

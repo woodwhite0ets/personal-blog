@@ -4,8 +4,12 @@ import '@fontsource-variable/geist'
 // Noto Sans CJK），不再为标题下载 CJK 衬线（原本一次要 300KB+ 才显示得出）。
 import './style.css'
 import './styles/brand.css'
+// 深色只属于公司首页 /：这套 token 常驻（首帧就要用），但只挂在
+// html[data-theme="dark"] 下，其余路由不受影响。
+import './styles/company-dark.css'
 import App from './App.vue'
 import router from './router/index.js'
+import { applyRouteTheme } from './utils/theme.js'
 import { initEnhance } from './utils/enhance.js'
 import { ensureHighlighter } from './utils/highlighter.js'
 
@@ -129,7 +133,12 @@ const app = createApp(App)
 app.directive('reveal', reveal)
 app.directive('count', count)
 app.use(router)
-if (typeof window !== 'undefined') { attachRipple(); attachCodeCopy() }
+if (typeof window !== 'undefined') {
+  // 首屏已由 /theme-init.js 打好 data-theme；这里补一次，保证模块加载晚于解析时也一致。
+  applyRouteTheme(window.location.pathname)
+  attachRipple()
+  attachCodeCopy()
+}
 
 // 只有可能出代码的页面才预热 Shiki：公司页/榜单/工具库直接挂载，不等 15 个语言包。
 // 竞态由 utils/markdown.js 的 highlighterReady 兜住（晚到就重算一次，代码块升级成高亮）。
