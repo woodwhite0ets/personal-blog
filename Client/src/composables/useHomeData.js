@@ -46,7 +46,7 @@ export function useHomeData() {
         : (statRes ? statRes.models : null)
       toolsCount.value = indexRes.ready ? (group('tools')?.count ?? null) : (toolRes ? toolRes.total : null)
     } catch (e) {
-      error.value = e?.message ? `Couldn't load the index: ${e.message}` : "Couldn't load the index."
+      error.value = e?.message ? `目录没加载出来：${e.message}` : '目录没加载出来。'
     } finally {
       loading.value = false
     }

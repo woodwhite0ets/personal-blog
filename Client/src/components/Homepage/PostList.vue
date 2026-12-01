@@ -5,10 +5,10 @@
     </div>
 
     <div v-else-if="error" class="bk-state bk-state-error" role="alert">
-      {{ error }}<button type="button" class="bk-retry" @click="$emit('refresh')">Retry</button>
+      {{ error }}<button type="button" class="bk-retry" @click="$emit('refresh')">重试</button>
     </div>
 
-    <p v-else-if="!posts.length" class="bk-state">{{ emptyText || 'No posts yet.' }}</p>
+    <p v-else-if="!posts.length" class="bk-state">{{ emptyText || '暂无文章' }}</p>
 
     <template v-else>
       <ul class="bk-index">
@@ -16,7 +16,7 @@
           <router-link class="bk-row" :to="`/post/${p.slug || p.id}`">
             <span class="bk-row-no">{{ archiveNo(startNo - i) }}</span>
             <span class="bk-row-title">
-              {{ p.title }}<span v-if="p.is_pinned" class="bk-pin">Pinned</span>
+              {{ p.title }}<span v-if="p.is_pinned" class="bk-pin">置顶</span>
             </span>
             <span class="bk-row-topic">{{ topicOf(p) }}</span>
             <span class="bk-row-meta">{{ metaLine(p) }}</span>
@@ -27,7 +27,7 @@
 
       <div v-if="hasMore" class="bk-load-more">
         <button type="button" class="bk-btn bk-btn-ghost" :disabled="loadingMore" @click="$emit('load-more')">
-          {{ loadingMore ? 'Loading…' : 'More posts' }}
+          {{ loadingMore ? '加载中…' : '更多文章' }}
         </button>
       </div>
     </template>

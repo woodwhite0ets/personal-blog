@@ -1,7 +1,7 @@
 
 <template>
   <div class="register-page">
-    <span class="edge-label" aria-hidden="true">Register · woodwhite's blog</span>
+    <span class="edge-label" aria-hidden="true">注册 · woodwhite's blog</span>
  
     <div class="register-card">
       <div class="card-body">
@@ -13,12 +13,12 @@
         <div class="steps">
           <div class="step" :class="{ active: step === 1, done: step > 1 }">
             <span class="step-num">{{ step > 1 ? '✓' : '1' }}</span>
-            <span class="step-label">Register</span>
+            <span class="step-label">注册</span>
           </div>
           <div class="step-line" :class="{ done: step > 1 }"></div>
           <div class="step" :class="{ active: step === 2 }">
             <span class="step-num">2</span>
-            <span class="step-label">Verify</span>
+            <span class="step-label">验证</span>
           </div>
         </div>
  
@@ -29,12 +29,12 @@
             <!-- 实时头像预览 -->
             <div class="avatar-preview">
               <div class="avatar-circle">{{ previewChar }}</div>
-              <span class="avatar-hint">Avatar</span>
+              <span class="avatar-hint">头像</span>
             </div>
 
             <div class="header">
               <p class="subtitle">
-                Create your account
+                创建你的账户
               </p>
             </div>
           </div>
@@ -42,13 +42,13 @@
           <form @submit.prevent="handleRegister" class="register-form">
             <div class="field">
               <label for="username">
-                Username
+                用户名
               </label>
               <input
                 id="username"
                 v-model.trim="form.username" name="username" spellcheck="false"
                 type="text"
-                placeholder="3–20 letters, digits, or underscores"
+                placeholder="3-20 位字母数字下划线"
                 autocomplete="username"
                 :class="{ error: errors.username }"
               />
@@ -59,13 +59,13 @@
  
             <div class="field">
               <label for="nickname">
-                Nickname
+                昵称
               </label>
               <input
                 id="nickname"
                 v-model.trim="form.nickname" name="nickname"
                 type="text"
-                placeholder="Display name"
+                placeholder="显示名称"
                 :class="{ error: errors.nickname }"
               />
               <span v-if="errors.nickname" class="field-error">
@@ -75,7 +75,7 @@
  
             <div class="field">
               <label for="email">
-                Email
+                邮箱
               </label>
               <input
                 id="email"
@@ -92,14 +92,14 @@
  
             <div class="field">
               <label for="password">
-                Password
+                密码
               </label>
               <div class="password-wrap">
                 <input
                   id="password"
                   v-model="form.password" name="password"
                   :type="showPassword ? 'text' : 'password'"
-                  placeholder="At least 8 characters, letters and digits"
+                  placeholder="至少 8 位，含字母和数字"
                   autocomplete="new-password"
                   :class="{ error: errors.password }"
                 />
@@ -109,7 +109,7 @@
                   @click="showPassword = !showPassword"
                   tabindex="-1"
                 >
-                  {{ showPassword ? 'Hide' : 'Show' }}
+                  {{ showPassword ? '隐藏' : '显示' }}
                 </button>
               </div>
               <span v-if="errors.password" class="field-error">
@@ -128,13 +128,13 @@
  
             <div class="field">
               <label for="confirm">
-                Confirm password
+                确认密码
               </label>
               <input
                 id="confirm"
                 v-model="form.confirm" name="password-confirm"
                 type="password"
-                placeholder="Enter the password again"
+                placeholder="再次输入密码"
                 autocomplete="new-password"
                 :class="{ error: errors.confirm }"
               />
@@ -146,14 +146,14 @@
             <!-- 图形验证码 -->
             <div class="field">
               <label for="captcha">
-                CAPTCHA
+                验证码
               </label>
               <div class="captcha-wrap">
                 <input
                   id="captcha"
                   v-model.trim="form.captcha"
                   type="text"
-                  placeholder="Enter the characters shown (case-insensitive)"
+                  placeholder="输入图中字符（不区分大小写）"
                   autocomplete="off"
                   :class="{ error: errors.captcha }"
                   maxlength="6"
@@ -163,10 +163,10 @@
                   class="captcha-img"
                   :class="{ loading: captchaLoading }"
                   @click="loadCaptcha"
-                  title="Click to refresh the CAPTCHA"
+                  title="点击刷新验证码"
                 >
                   <span v-if="captchaSvg" v-html="captchaSvg"></span>
-                  <span v-else class="captcha-loading">Loading...</span>
+                  <span v-else class="captcha-loading">加载中...</span>
                 </button>
               </div>
               <span v-if="errors.captcha" class="field-error">
@@ -179,9 +179,9 @@
             </p>
  
             <button type="submit" class="btn btn-primary" :disabled="loading">
-              <span v-if="loading" class="spinner" role="status" aria-label="Submitting"></span>
+              <span v-if="loading" class="spinner" role="status" aria-label="提交中"></span>
               
-              {{ loading ? 'Registering…' : 'Register' }}
+              {{ loading ? '注册中…' : '注册' }}
             </button>
           </form>
         </template>
@@ -191,21 +191,21 @@
           <div class="verify-prompt deco-hero deco-hero-sm">
             <h1 class="auth-title">Verify email</h1>
             <p class="verify-text">
-              A verification email was sent to<br/>
+              一封验证邮件已发送到<br/>
               <strong>{{ form.email }}</strong>
             </p>
             <p class="verify-hint">
-              Click the link in the email to finish registration.<br/>
-              Didn't get it? Check spam or
+              点击邮件里的链接即可完成注册。<br/>
+              没收到？检查垃圾邮件或
               <button class="link-btn" @click="handleResend" :disabled="resending">
-                {{ resending ? 'Sending…' : 'Resend' }}
+                {{ resending ? '发送中…' : '重新发送' }}
               </button>
             </p>
           </div>
         </template>
  
         <p class="back-link">
-          <router-link to="/login" class="deco-link">Already have an account? Sign in</router-link>
+          <router-link to="/login" class="deco-link">已有账号？去登录</router-link>
         </p>
         <span class="deco-end" aria-hidden="true"></span>
       </div>
@@ -274,7 +274,7 @@ const previewChar = computed(() => {
   return '?'
 })
  
-const strengthLabels = ['', 'Weak', 'Fair', 'Good', 'Strong']
+const strengthLabels = ['', '弱', '一般', '良好', '强']
  
 const strengthLabel = computed(() => {
   return form.password ? strengthLabels[strengthLevel.value] : ''
@@ -301,47 +301,47 @@ function validate() {
   serverError.value = ''
  
   if (!form.username) {
-    errors.username = 'Enter a username'
+    errors.username = '请输入用户名'
     valid = false
   } else if (!/^[a-zA-Z0-9_]{3,20}$/.test(form.username)) {
-    errors.username = '3–20 letters, digits, or underscores'
+    errors.username = '3-20 位字母数字或下划线'
     valid = false
   }
  
   if (!form.nickname) {
-    errors.nickname = 'Enter a display name'
+    errors.nickname = '请输入显示名称'
     valid = false
   } else if (form.nickname.length > 50) {
-    errors.nickname = 'Display name is too long'
+    errors.nickname = '显示名称过长'
     valid = false
   }
  
   if (!form.email) {
-    errors.email = 'Enter an email address'
+    errors.email = '请输入邮箱'
     valid = false
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-    errors.email = 'Invalid email address'
+    errors.email = '邮箱格式不正确'
     valid = false
   }
  
   if (!form.password) {
-    errors.password = 'Enter a password'
+    errors.password = '请输入密码'
     valid = false
   } else if (form.password.length < 8) {
-    errors.password = 'Password must be at least 8 characters'
+    errors.password = '密码至少 8 位'
     valid = false
   } else if (!/(?=.*[a-zA-Z])(?=.*\d)/.test(form.password)) {
-    errors.password = 'Password must contain letters and digits'
+    errors.password = '密码需包含字母和数字'
     valid = false
   }
  
   if (form.password !== form.confirm) {
-    errors.confirm = 'Passwords do not match'
+    errors.confirm = '两次密码不一致'
     valid = false
   }
  
   if (!form.captcha) {
-    errors.captcha = 'Enter the CAPTCHA'
+    errors.captcha = '请输入验证码'
     valid = false
   }
  
@@ -388,7 +388,7 @@ async function handleRegister() {
     const data = await res.json()
  
     if (!res.ok) {
-      serverError.value = data.message || 'Registration failed'
+      serverError.value = data.message || '注册失败'
       loadCaptcha()  // 失败即刷新验证码（验证码一次性）
       return
     }
@@ -396,7 +396,7 @@ async function handleRegister() {
     // 注册成功 → 进入验证步骤
     step.value = 2
   } catch {
-    serverError.value = 'Network error. Try again shortly — check the backend.'
+    serverError.value = '网络连接失败，请稍后重试 — 请检查后端'
   } finally {
     loading.value = false
   }
@@ -414,10 +414,10 @@ async function handleResend() {
     })
     const data = await res.json()
     if (!res.ok) {
-      serverError.value = data.message || 'Failed to send'
+      serverError.value = data.message || '发送失败'
     }
   } catch {
-    serverError.value = 'Network error. Try again shortly.'
+    serverError.value = '网络连接失败，请稍后重试'
   } finally {
     resending.value = false
   }

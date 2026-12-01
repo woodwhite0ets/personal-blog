@@ -48,7 +48,7 @@ export function useComments({ post, slug }) {
       })
       if (!res.ok) {
         const data = await res.json()
-        throw new Error(data.message || 'Comment failed')
+        throw new Error(data.message || '评论失败')
       }
       const data = await res.json()
 
@@ -104,7 +104,7 @@ export function useComments({ post, slug }) {
     if (!ts) return ''
     const d = new Date(ts)
     if (isNaN(d.getTime())) return ts
-    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+    return d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
   }
 
   return {

@@ -1,6 +1,6 @@
 <template>
   <div class="bk-search" :class="{ active }">
-    <button class="bk-search-btn" type="button" aria-label="Search posts" title="Search" @click="toggle">
+    <button class="bk-search-btn" type="button" aria-label="搜索文章" title="搜索" @click="toggle">
       <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
         <circle cx="7.8" cy="7.8" r="5.2" stroke="currentColor" stroke-width="1.4" />
         <path d="M11.7 11.7 15.4 15.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
@@ -14,7 +14,7 @@
       type="text"
       class="bk-search-input"
       :placeholder="placeholder"
-      aria-label="Search posts"
+      aria-label="搜索文章"
       @keydown.escape="close"
       @keydown.enter="submit"
     />
@@ -28,7 +28,7 @@ import { useRoute, useRouter } from 'vue-router'
 const props = defineProps({
   // 搜索落在哪个列表页：首页 /blog，文章列表 /forum
   basePath: { type: String, default: '/blog' },
-  placeholder: { type: String, default: 'Search posts…' },
+  placeholder: { type: String, default: '搜索文章…' },
 })
 
 const route = useRoute()

@@ -24,8 +24,8 @@
       </router-link>
       <p class="bk-kicker">404 · NOT FOUND</p>
       <h1 class="nf-title">Page not found</h1>
-      <p class="nf-text">The page you are looking for may have moved or been deleted.</p>
-      <router-link to="/blog" class="nf-link">Back home</router-link>
+      <p class="nf-text">你要找的内容可能已被移动或删除。</p>
+      <router-link to="/blog" class="nf-link">返回首页</router-link>
     </main>
   </div>
 </template>

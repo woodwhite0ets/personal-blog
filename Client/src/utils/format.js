@@ -6,13 +6,13 @@ export function fmtNum(n) {
   return Number(n || 0).toLocaleString('en-US')
 }
 
-/** 后端给的是 "9 min read"，页面统一成「9 min read」 */
+/** 后端给的是 "9 min read"，页面统一成「9 分钟」 */
 export function readMinutes(readTime) {
   const m = String(readTime || '').match(/\d+/)
-  return m ? `${m[0]} min read` : ''
+  return m ? `${m[0]} 分钟` : ''
 }
 
-/** 列表里的日期·时长：2026-12-01 · 6 min read */
+/** 列表里的日期·时长：2026-12-01 · 6 分钟 */
 export function metaLine(post) {
   const date = String(post?.date || '').slice(0, 10)
   const read = readMinutes(post?.read_time)

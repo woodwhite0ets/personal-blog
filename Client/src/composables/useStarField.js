@@ -104,9 +104,11 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
   // 博客的星场只给页头：区段以下一律画地面色，不跟着视口继续铺。
   // 公司站默认 false（整页都有底纹，子页的合成区段覆盖全页）。
   const bounded = options.bounded === true
-  // 博客子页的页头不再用 canvas 画像素标（定稿 §4：删除 canvas 标），
-  // 公司站与首页保持原样；关闭后只剩星场与可选圆盘柔光。
+  // 像素标开关：公司站与首页用首屏大版，博客子页用页头小版。
   const emblem = options.emblem !== false
+  // 博客子页的小号像素标：以 .bk-head-disc 为锚，STEP 3/4 画小一档；
+  // 首页与公司站保持大号首屏版本（pat===0 且以圆盘直径决定大小）。
+  const pageEmblem = options.emblemMode === 'page'
   // 全局背景层：根节点取 document 内的容器，页头圆盘取当前页的 .bk-head-disc
   const getRoot = () => (typeof options.getRoot === 'function' ? options.getRoot() : rootRef?.value)
   const getDisc = () => (typeof options.getDisc === 'function' ? options.getDisc() : discRef?.value)
@@ -131,6 +133,11 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
   let discX = 0, discY = 0, discR = 200
   let rafId = 0, last = 0, t = 0
   let resizeTimer = 0
+  // 页头锚点的实时跟踪：记录上次量到的元素，节点被路由替换时重新量。
+  let discEl = null
+  let anchorObserver = null
+  let anchorRaf = 0
+  let anchorSettleTimer = 0
   let scrollPending = false
   let enabled = false
   let mq
@@ -224,12 +231,15 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
     }
 
     const disc = getDisc()
-    if (disc) {
-      const d = disc.getBoundingClientRect()
+    const d = disc ? disc.getBoundingClientRect() : null
+    // 隐藏的锚点（display:none / 尺寸为 0）按缺失处理，否则会把标识画到左上角。
+    if (disc && d && d.width > 0 && d.height > 0) {
+      discEl = disc
       discX = d.left + d.width / 2
       discY = d.top + d.height / 2 + sy
       discR = Math.max(40, Math.min(d.width, d.height) / 2)
     } else {
+      discEl = disc || null
       // 没有页头圆盘（如工具详情）时不要在图左上角留一圈默认柔光
       discR = 0
     }
@@ -266,9 +276,36 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
   let emM = 0
   let emT = 0
 
+  // 博客子页的小像素标：锚在 .bk-head-disc 中心，STEP 拉大一档让整体更小
+  // （桌面 3 → 120px，窄屏 4 → 75px）。没有锚时不画，避免漂到左上角。
+  function pageMarkAt(s, x, y) {
+    if (discR <= 0) return
+    const STEP = narrow ? 4 : 3
+    const ew = Math.ceil(MARK_W / STEP) * cell
+    const eh = Math.ceil(MARK_H / STEP) * cell
+    const ox = discX - ew * 0.5
+    const oy = discY - eh * 0.5
+    const fx = Math.min(x - ox, ox + ew - x)
+    const fy = Math.min(y - oy, oy + eh - y)
+    if (fx <= 0 || fy <= 0) return
+    const lv = PIXEL_MARK[(((y - oy) / cell) | 0) * STEP]
+      .charCodeAt((((x - ox) / cell) | 0) * STEP) - 48
+    if (!lv) return
+    emM = 1
+    emT = (narrow ? MARK_T_SEC_N : MARK_T_SEC)[lv]
+    const u = (x - ox) * 0.72 + (y - oy) * 0.72
+    const ph = ((t * 210 + ((s && s.top) || 0) * 0.4) % 620) - 310
+    const bd = u > ph ? u - ph : ph - u
+    if (bd < 90) { const k = 1 - bd / 90; emT += 0.34 * k * k }
+  }
+
   function emblemAt(pat, s, x, y) {
     emM = 0
-    if (!emblem || pat === 6) return
+    if (!emblem) return
+    // 博客子页：pat===0（LogHeader 的 halo 页头）与 pat===6（文章页合成的长页
+    // 区段）都走同一条小标路径，只要 .bk-head-disc 存在就能画出来。
+    if (pageEmblem) { pageMarkAt(s, x, y); return }
+    if (pat === 6) return
     const hero = pat === 0
 
     if (!hero) {
@@ -317,14 +354,22 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
     const n = cols * rows
     if (!base32 || base32.length !== n) base32 = new Uint32Array(n)
     starCells = []
+    const sy = window.scrollY
+    const s = SECT[0]
     for (let j = 0; j < rows; j++) {
       const rowOff = (j & 3) * 4
       const row = j * cols
       for (let i = 0; i < cols; i++) {
         const bav = BAYER[rowOff + (i & 3)]
         base32[row + i] = shade(0.026, bav)
+        // 静态底也要画像素标：reduce / ?motion=off 只画这一帧，不能只留给每帧循环。
+        let em = false
+        if (pageEmblem) {
+          emblemAt(s ? s.pat : 6, s, i * cell + cell * 0.5, sy + j * cell + cell * 0.5)
+          if (emM > 0) { base32[row + i] = shadeFlat(emT); em = true }
+        }
         const h = HASH(i, j)
-        if (h > 0.985) {
+        if (!em && h > 0.985) {
           starCells.push({
             idx: row + i,
             x: i * cell + gap,
@@ -392,8 +437,10 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
 
     // 长页（单个 pattern=none 区段、无指针透镜/涟漪、入场扫描已结束）：
     // 非星点格子是常数，拷一次静态底再只重算闪烁的星点。
+    // 博客子页的像素标有扫光入场，动效开着时不能走这条静态底；
+    // 减动效 / ?motion=off 下才用静态底（buildBase 里已把标识烘进去）。
     const canBase = !interactive && SECT.length === 1 && SECT[0].pat === 6 &&
-      !revOn && !pointerOn && ripples.length === 0
+      !revOn && !pointerOn && ripples.length === 0 && !(pageEmblem && !reduced())
     if (canBase) {
       if (!baseValid) buildBase()
       if (!staticReady) {
@@ -516,6 +563,34 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
     resizeTimer = window.setTimeout(layout, 120)
   }
 
+  // 站内跳转时 App 按 route.path 重挂本组件，但 out-in 过渡期间旧页还在 DOM：
+  // 挂载瞬间的 layout() 量到的可能是上一页的锚点；文章页的锚点又要等异步正文。
+  // 所以持续观察当前路由容器的节点替换，发现锚点元素换人了就重新量一次。
+  // 只在 rAF 里读布局，不在渲染期间同步读取。
+  function watchAnchor() {
+    if (!pageEmblem || anchorObserver || typeof MutationObserver === 'undefined') return
+    const scope = document.getElementById('main-content') || document.body
+    anchorObserver = new MutationObserver(scheduleAnchorCheck)
+    anchorObserver.observe(scope, { childList: true, subtree: true })
+  }
+
+  function scheduleAnchorCheck() {
+    if (anchorRaf) return
+    anchorRaf = requestAnimationFrame(() => {
+      anchorRaf = 0
+      const el = getDisc()
+      if (el === discEl) return
+      layout()
+      // router-fade 入场在 320ms 内有 translateY(10px)：刚插入时量的 rect 偏低 10px，
+      // 过渡结束后再量一次终态，避免标识长期偏移。
+      clearTimeout(anchorSettleTimer)
+      anchorSettleTimer = window.setTimeout(() => {
+        anchorSettleTimer = 0
+        layout()
+      }, 420)
+    })
+  }
+
   function onVisibility() {
     if (document.hidden) stop()
     else start()
@@ -536,6 +611,7 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
     } catch (e) { /* 老浏览器没有 media change，忽略 */ }
 
     layout()
+    watchAnchor()
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout)
 
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -552,6 +628,9 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
     enabled = false
     stop()
     clearTimeout(resizeTimer)
+    clearTimeout(anchorSettleTimer)
+    if (anchorRaf) cancelAnimationFrame(anchorRaf)
+    if (anchorObserver) { anchorObserver.disconnect(); anchorObserver = null }
     if (interactive) {
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerleave', onPointerLeave)

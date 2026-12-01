@@ -16,13 +16,14 @@
 
     <main class="px-deck">
       <!-- 01 封面：品牌标识 + 站名 + 一句定位。没有任何索引链接/按钮/统计条。 -->
-      <section id="cover" class="px-screen px-cover" aria-labelledby="px-h-cover">
+      <section id="cover" class="px-screen px-cover" data-pattern="halo" aria-labelledby="px-h-cover">
+        <div ref="discRef" class="bk-disc" aria-hidden="true"></div>
         <span class="px-screen-no px-meta" aria-hidden="true">01 / 02</span>
         <div class="bk-wrap px-cover-inner">
           <BrandMark class="px-cover-brand" />
           <p class="bk-kicker px-cover-kicker">WOODWHITE · JOURNAL</p>
           <h1 id="px-h-cover" class="px-cover-title">woodwhite's blog</h1>
-          <p class="px-cover-lead">Systems, models, and AI put to work.</p>
+          <p class="px-cover-lead">做系统、训模型，把 AI 落到具体业务里。</p>
         </div>
       </section>
 
@@ -35,14 +36,14 @@
             <h2 id="px-h-index" class="px-index-title">Site index</h2>
           </header>
 
-          <nav class="px-rows" aria-label="Site sections" :aria-busy="loading ? 'true' : 'false'">
+          <nav class="px-rows" aria-label="站点分区" :aria-busy="loading ? 'true' : 'false'">
             <router-link class="px-row px-cut" to="/forum">
               <span class="px-row-no px-meta" aria-hidden="true">01</span>
               <span class="px-row-body">
                 <span class="px-row-title">Articles</span>
-                <span class="px-row-sub">All published posts</span>
+                <span class="px-row-sub">全部已发布文章</span>
               </span>
-              <span class="px-row-count px-count">{{ count(articles, 'posts') }}</span>
+              <span class="px-row-count px-count">{{ count(articles, '篇文章') }}</span>
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
@@ -50,9 +51,9 @@
               <span class="px-row-no px-meta" aria-hidden="true">02</span>
               <span class="px-row-body">
                 <span class="px-row-title">Series</span>
-                <span class="px-row-sub">Read in a series</span>
+                <span class="px-row-sub">按系列连续阅读</span>
               </span>
-              <span class="px-row-count px-count">{{ count(seriesCount, 'series') }}</span>
+              <span class="px-row-count px-count">{{ count(seriesCount, '个系列') }}</span>
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
@@ -60,9 +61,9 @@
               <span class="px-row-no px-meta" aria-hidden="true">03</span>
               <span class="px-row-body">
                 <span class="px-row-title">Topics</span>
-                <span class="px-row-sub">Browse by topic</span>
+                <span class="px-row-sub">按主题浏览</span>
               </span>
-              <span class="px-row-count px-count">{{ count(topicCount, 'topics') }}</span>
+              <span class="px-row-count px-count">{{ count(topicCount, '个标签') }}</span>
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
@@ -70,11 +71,11 @@
               <span class="px-row-no px-meta" aria-hidden="true">04</span>
               <span class="px-row-body">
                 <span class="px-row-title">AI <em>Models / Projects · Tools</em></span>
-                <span class="px-row-sub">Models and projects · tools, one index</span>
+                <span class="px-row-sub">模型与项目·工具，两组入口</span>
               </span>
               <span class="px-row-count px-count px-row-count--ai">
-                <span>Models {{ loading || modelCount == null ? '—' : modelCount }}</span>
-                <span>Projects · tools {{ loading || toolsCount == null ? '—' : toolsCount }}</span>
+                <span>{{ loading || modelCount == null ? '—' : modelCount }} 个模型</span>
+                <span>{{ loading || toolsCount == null ? '—' : toolsCount }} 个工具</span>
               </span>
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
@@ -83,7 +84,7 @@
               <span class="px-row-no px-meta" aria-hidden="true">05</span>
               <span class="px-row-body">
                 <span class="px-row-title">About</span>
-                <span class="px-row-sub">About this blog and its author</span>
+                <span class="px-row-sub">关于本站与作者</span>
               </span>
               <span class="px-row-count px-count" aria-hidden="true">—</span>
               <PixelIcon name="arrow" class="px-row-arrow" />
@@ -92,7 +93,7 @@
 
           <p v-if="error" class="px-index-error" role="alert">
             {{ error }}
-            <button type="button" class="px-btn px-cut px-index-retry" @click="retry">Retry</button>
+            <button type="button" class="px-btn px-cut px-index-retry" @click="retry">重试</button>
           </p>
 
           <footer class="px-index-foot px-meta" aria-hidden="true">
@@ -103,7 +104,7 @@
       </section>
     </main>
 
-    <nav v-if="deckOn" class="px-dots" aria-label="Home screens">
+    <nav v-if="deckOn" class="px-dots" aria-label="首页分屏">
       <button
         v-for="(label, i) in dotLabels"
         :key="label"
@@ -134,6 +135,7 @@ import { useHomeData } from '../../composables/useHomeData.js'
 
 const homeRef = ref(null)
 const fieldRef = ref(null)
+const discRef = ref(null)
 
 const {
   articles, seriesCount, topicCount, modelCount, toolsCount, loading, error, load,
@@ -141,7 +143,7 @@ const {
 
 const { deckOn, activeScreen, goScreen, settleDeck } = useHomeDeck(homeRef, { loading, error })
 
-const dotLabels = ['Cover', 'Index']
+const dotLabels = ['封面', '目录']
 
 function count(value, unit) {
   if (loading.value || value == null) return '—'
@@ -159,7 +161,8 @@ onMounted(async () => {
 })
 
 // 首页交互星场：透镜 + 涟漪保留；bounded=false 让星点铺满整页。
-useStarField(homeRef, fieldRef, null, { bounded: false })
+// 第三个参数是封面圆盘的锚点，首屏像素标以它为圆心画大号版本。
+useStarField(homeRef, fieldRef, discRef, { bounded: false })
 </script>
 
 <style scoped>
@@ -213,6 +216,17 @@ useStarField(homeRef, fieldRef, null, { bounded: false })
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+}
+/* 封面像素标锚点：只给 useStarField 圆心与柔光半径，本身不画内容。
+   桌面放在右上柔光区，避开左侧字标和右上 01/02 角标；窄屏缩到右下。 */
+.bk-disc {
+  position: absolute;
+  top: 148px;
+  right: max(var(--bk-pad), calc((100vw - var(--bk-w)) / 2));
+  width: 300px;
+  height: 300px;
+  z-index: 0;
+  pointer-events: none;
 }
 .px-cover-brand {
   margin-bottom: 30px;
@@ -394,9 +408,15 @@ useStarField(homeRef, fieldRef, null, { bounded: false })
 .px-dot:hover .px-dot-txt,
 .px-dot:focus-visible .px-dot-txt { opacity: 1; }
 
+@media (max-width: 1200px) {
+  .bk-disc { width: 240px; height: 240px; top: 136px; }
+}
+
 @media (max-width: 939px) {
   .px-screen { min-height: auto; padding: 88px 0 56px; }
   .px-cover { min-height: 86svh; }
+  /* 单栏后没有右侧柔光区，缩到封面右下角，仍避开正文 */
+  .bk-disc { top: auto; bottom: 32px; right: 20px; width: 180px; height: 180px; }
   .px-screen-no { top: 72px; }
   .px-cover-brand { width: 52px; height: 37px; margin-bottom: 24px; }
   .px-cover .px-cover-brand { width: 52px; height: 37px; }
@@ -410,6 +430,7 @@ useStarField(homeRef, fieldRef, null, { bounded: false })
 @media (max-width: 560px) {
   .px-screen { padding: 80px 0 48px; }
   .px-cover { min-height: 82svh; }
+  .bk-disc { bottom: 20px; right: 18px; width: 150px; height: 150px; }
   .px-cover .px-cover-brand { width: 44px; height: 31px; }
   .px-screen-no { top: 66px; }
   .px-row {

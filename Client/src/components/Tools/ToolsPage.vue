@@ -5,32 +5,32 @@
     <LogHeader
       kicker="TOOLS"
       title="Tools"
-      :sub="'AI tools collected by use case, one line each. “Featured” means I use it.'"
+      :sub="'按用途收的 AI 工具，一条一句话说清能干什么。标「精选」的是我在用的。'"
     />
 
     <main class="bk-wrap tl-main">
       <!-- 搜索 / 分类 / 过滤：交互沿用旧版，参数仍写回 URL -->
       <div class="tl-toolbar">
         <div class="tl-search-row">
-          <label class="tl-search-label" for="tools-q">Search</label>
+          <label class="tl-search-label" for="tools-q">搜索</label>
           <input
             id="tools-q"
             v-model="q" name="q"
             class="tl-search"
             type="search"
-            placeholder="Name, use case, or tag — e.g. local, voice, PDF"
+            placeholder="名称、用途、标签，例如：本地、语音、PDF"
             autocomplete="off"
           />
         </div>
 
-        <nav class="tl-cats" aria-label="Filter by use case">
+        <nav class="tl-cats" aria-label="按用途筛选">
           <button
             type="button"
             class="tl-cat"
             :class="{ active: category === '' }"
             :aria-pressed="category === ''"
             @click="pickCategory('')"
-          >All</button>
+          >全部</button>
           <button
             v-for="c in categories"
             :key="c.key"
@@ -43,18 +43,18 @@
         </nav>
 
         <div class="tl-filters">
-          <label class="tl-check"><input v-model="freeOnly" type="checkbox" @change="reload" /> Free tier</label>
-          <label class="tl-check"><input v-model="noKey" type="checkbox" @change="reload" /> No key required</label>
-          <label class="tl-check"><input v-model="zhUi" type="checkbox" @change="reload" /> Chinese UI</label>
+          <label class="tl-check"><input v-model="freeOnly" type="checkbox" @change="reload" /> 免费可用</label>
+          <label class="tl-check"><input v-model="noKey" type="checkbox" @change="reload" /> 不用自备 key</label>
+          <label class="tl-check"><input v-model="zhUi" type="checkbox" @change="reload" /> 有中文界面</label>
 
           <span class="tl-spacer" />
 
-          <label class="tl-sort-label" for="tools-sort">Sort</label>
+          <label class="tl-sort-label" for="tools-sort">排序</label>
           <select id="tools-sort" v-model="sort" class="tl-sort" @change="reload">
-            <option value="featured">Featured first</option>
-            <option value="stars">Stars</option>
-            <option value="gain">7-day gain</option>
-            <option value="new">Recently added</option>
+            <option value="featured">精选优先</option>
+            <option value="stars">星数</option>
+            <option value="gain">七日涨幅</option>
+            <option value="new">最近收录</option>
           </select>
 
           <button
@@ -63,18 +63,18 @@
             :class="{ active: mode === 'all' }"
             :aria-pressed="mode === 'all'"
             @click="toggleMode"
-          >{{ mode === 'all' ? 'Featured only' : 'View all' }}</button>
+          >{{ mode === 'all' ? '只看精选' : '看全部' }}</button>
         </div>
       </div>
 
       <p class="tl-status" role="status" aria-live="polite">
-        {{ loading ? 'Loading…' : `${total} ${total === 1 ? 'tool' : 'tools'}` }}
+        {{ loading ? '加载中…' : `共 ${total} 个工具` }}
       </p>
 
       <div v-if="!loading && items.length === 0" class="bk-state">
-        <template v-if="mode === 'featured'">No featured tools match this combination.</template>
-        <template v-else>No tools match this combination. Try another category or clear a filter.</template>
-        <button v-if="mode === 'featured'" type="button" class="bk-retry" @click="toggleMode">View all</button>
+        <template v-if="mode === 'featured'">这个组合下还没点亮过精选。</template>
+        <template v-else>这个组合下没有工具，换个分类或去掉几个勾选试试。</template>
+        <button v-if="mode === 'featured'" type="button" class="bk-retry" @click="toggleMode">看全部</button>
       </div>
 
       <ul v-else class="bk-index tl-list">
@@ -82,15 +82,15 @@
           <RouterLink class="bk-row tl-row" :to="`/tools/${it.slug}`">
             <span class="bk-row-no">{{ String(idx + 1).padStart(3, '0') }}</span>
             <span class="bk-row-title">
-              {{ it.name }}<span v-if="it.featured" class="bk-pin">Featured</span>
-              <span class="tl-row-tag">{{ it.tagline_zh || it.desc_en || 'No description yet' }}</span>
+              {{ it.name }}<span v-if="it.featured" class="bk-pin">精选</span>
+              <span class="tl-row-tag">{{ it.tagline_zh || it.desc_en || '暂无简介' }}</span>
             </span>
             <span class="bk-row-topic">{{ it.category_label }}</span>
             <span class="bk-row-meta">
               ★ {{ formatStars(it.stars) }}<template v-if="it.star_gain_7d > 0"> · +{{ formatStars(it.star_gain_7d) }}</template>
             </span>
             <span class="bk-row-sub">
-              {{ it.category_label }} · {{ formLabel(it.form) }}<template v-if="it.pricing !== 'free'"> · {{ pricingLabel(it.pricing) }}</template><template v-if="it.needs_key"> · key required</template><template v-if="it.zh_ui"> · Chinese</template> · ★ {{ formatStars(it.stars) }}
+              {{ it.category_label }} · {{ formLabel(it.form) }}<template v-if="it.pricing !== 'free'"> · {{ pricingLabel(it.pricing) }}</template><template v-if="it.needs_key"> · 需 key</template><template v-if="it.zh_ui"> · 中文</template> · ★ {{ formatStars(it.stars) }}
             </span>
           </RouterLink>
         </li>
@@ -98,7 +98,7 @@
 
       <div v-if="items.length < total" class="tl-more-wrap">
         <button type="button" class="bk-btn bk-btn-ghost tl-more" :disabled="loading" @click="loadMore">
-          {{ loading ? 'Loading…' : 'Load more' }}
+          {{ loading ? '加载中…' : '加载更多' }}
         </button>
       </div>
     </main>
@@ -134,8 +134,8 @@ const zhUi = ref(route.query.zh_ui === '1')
 const page = ref(1)
 const LIMIT = 24
 
-const FORMS = { web: 'Web', desktop: 'Desktop', cli: 'CLI', library: 'Library', model: 'Model', plugin: 'Plugin' }
-const PRICING = { freemium: 'Free tier', paid: 'Paid', api: 'API only', free: 'Free' }
+const FORMS = { web: '网页', desktop: '桌面', cli: '命令行', library: '开发库', model: '模型', plugin: '插件' }
+const PRICING = { freemium: '免费额度', paid: '付费', api: '只卖 API', free: '免费' }
 const formLabel = (f) => FORMS[f] || f
 const pricingLabel = (p) => PRICING[p] || p
 

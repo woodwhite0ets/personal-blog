@@ -1,6 +1,6 @@
 <template>
   <div class="forgot-page">
-    <span class="edge-label" aria-hidden="true">Forgot password · woodwhite's blog</span>
+    <span class="edge-label" aria-hidden="true">找回密码 · woodwhite's blog</span>
 
     <div class="card">
       <div class="card-body">
@@ -11,22 +11,22 @@
         <div class="header deco-hero deco-hero-sm">
           <h1 class="auth-title">Forgot password</h1>
           <p class="subtitle">
-             Enter your registered email and we will send a reset link
+             输入注册邮箱，我们会发送重置链接
           </p>
         </div>
 
         <!-- 成功状态 -->
         <div v-if="sent" class="success-box">
           <div class="success-icon">✓</div>
-          <p class="success-text">if this email is registered, a reset link has been sent.</p>
-          <p class="comment success-hint">Check your inbox (including spam). The link is valid for one hour.</p>
-          <router-link to="/login" class="btn-back">Back to sign in</router-link>
+          <p class="success-text">如果这个邮箱已注册，重置链接已经发出。</p>
+          <p class="comment success-hint">请查收邮箱（含垃圾箱），链接 1 小时内有效</p>
+          <router-link to="/login" class="btn-back">返回登录</router-link>
         </div>
 
         <!-- 表单 -->
         <form v-else @submit.prevent="handleSend" class="form">
           <div class="field">
-            <label for="email">Email</label>
+            <label for="email">邮箱</label>
             <div class="input-wrap">
               <input
                 id="email"
@@ -43,14 +43,14 @@
           </div>
 
           <button type="submit" class="btn btn-primary btn-block" :disabled="loading">
-            <span v-if="loading" class="spinner" role="status" aria-label="Submitting"></span>
+            <span v-if="loading" class="spinner" role="status" aria-label="提交中"></span>
             
-            {{ loading ? 'Sending…' : 'Send reset link' }}
+            {{ loading ? '发送中…' : '发送重置链接' }}
           </button>
         </form>
 
         <p class="back-link">
-          <router-link to="/login" class="deco-link">Back to sign in</router-link>
+          <router-link to="/login" class="deco-link">返回登录</router-link>
         </p>
         <span class="deco-end" aria-hidden="true"></span>
       </div>
@@ -70,7 +70,7 @@ const sent = ref(false)
 async function handleSend() {
   errors.email = ''
   if (!form.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-    errors.email = 'enter a valid email address'
+    errors.email = '请输入有效的邮箱地址'
     return
   }
   loading.value = true
@@ -84,10 +84,10 @@ async function handleSend() {
       sent.value = true
     } else {
       const data = await res.json().catch(() => ({}))
-      errors.email = data.message || 'Request failed. Try again shortly.'
+      errors.email = data.message || '请求未能完成，请稍后重试'
     }
   } catch {
-    errors.email = 'Network error. Try again shortly.'
+    errors.email = '网络连接失败，请稍后重试'
   } finally {
     loading.value = false
   }
