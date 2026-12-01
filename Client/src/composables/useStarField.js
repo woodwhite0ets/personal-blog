@@ -96,11 +96,21 @@ const HASH = (i, j) => {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967295
 }
 
-export function useStarField(rootRef, canvasRef, discRef) {
+export function useStarField(rootRef, canvasRef, discRef, options = {}) {
+  // 长滚动子页只要同一层底纹：不挂指针透镜、点击涟漪（首页才开）。
+  const interactive = options.interactive !== false
   let canvas, ctx, grid, gctx
   let W = 0, H = 0, cols = 0, rows = 0, dpr = 1, cell = 6, gap = 1
   let img, img32
   let SECT = []
+  // 长页模式（pattern=none、无指针交互）的静态底：逐格算一次，之后每帧只重算闪烁的星点。
+  // 非星点格子的值是常数，闪烁只影响约 1.5% 的格子，没必要每帧全量重算。
+  let base32 = null
+  let starCells = null
+  let baseValid = false
+  // 首次整幅画完后，长页只需重绘闪烁的星点格子（底与缝都不动）。
+  let staticReady = false
+  const starRects = Array.from({ length: LEVELS }, () => [])
   let narrow = false
   let pointerX = -1e4, pointerY = -1e4, pointerOn = false
   const ripples = []
@@ -114,16 +124,30 @@ export function useStarField(rootRef, canvasRef, discRef) {
   let enabled = false
   let mq
 
-  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  // 系统减动效与站内 ?motion=off 是同一个口径：只画一帧，不起 rAF。
+  // （?motion=off 会被 CompanyShell 记进 localStorage，站内跳转后仍然生效。）
+  function motionOff() {
+    try {
+      const q = new URLSearchParams(window.location.search)
+      if (q.get('motion') === 'off') return true
+      if (q.get('motion') === 'on') return false
+      return localStorage.getItem('co-motion') === 'off'
+    } catch (e) { return false }
+  }
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || motionOff()
 
-  function shade(v, bav) {
+  function levelOf(v, bav) {
     let ix = (v * (LUT_N - 1)) | 0
     if (ix < 0) ix = 0; else if (ix > LUT_N - 1) ix = LUT_N - 1
     let x = LUT[ix]
     if (x > TOP_X) x = TOP_X
     let k = (x + bav) | 0
     if (k > LEVELS - 1) k = LEVELS - 1
-    return u32[k]
+    return k
+  }
+
+  function shade(v, bav) {
+    return u32[levelOf(v, bav)]
   }
 
   function shadeFlat(v) {
@@ -154,6 +178,8 @@ export function useStarField(rootRef, canvasRef, discRef) {
     grid.height = rows
     img = gctx.createImageData(cols, rows)
     img32 = new Uint32Array(img.data.buffer)
+    baseValid = false
+    starCells = null
 
     const sy = window.scrollY
     SECT = []
@@ -175,8 +201,24 @@ export function useStarField(rootRef, canvasRef, discRef) {
         wx1: wr.right,
       })
     })
+    // 长页模式（/work /business /stack /contact /privacy 与 /work/:slug）：
+    // 没有 [data-pattern] 时合成一个覆盖整页的 section，pattern=none。
+    // 同一份绘制逻辑、同一套参数，只是没有企业像素标与首屏圆盘。
+    if (!SECT.length && rootRef.value) {
+      const r = rootRef.value.getBoundingClientRect()
+      SECT.push({
+        top: r.top + sy,
+        bot: r.bottom + sy,
+        pat: 6,
+        bx0: r.left,
+        bx1: r.right,
+        by0: r.top + sy,
+        by1: r.bottom + sy,
+        wx1: r.right,
+      })
+    }
 
-    if (discRef.value) {
+    if (discRef && discRef.value) {
       const d = discRef.value.getBoundingClientRect()
       discX = d.left + d.width / 2
       discY = d.top + d.height / 2 + sy
@@ -260,6 +302,66 @@ export function useStarField(rootRef, canvasRef, discRef) {
     if (bd < 130) emT += 0.42 * (1 - bd / 130)
   }
 
+  // 长页底的静态层：每个格子只算一次（星点格子先占位，每帧再覆盖成当前闪烁值）
+  function buildBase() {
+    const n = cols * rows
+    if (!base32 || base32.length !== n) base32 = new Uint32Array(n)
+    starCells = []
+    for (let j = 0; j < rows; j++) {
+      const rowOff = (j & 3) * 4
+      const row = j * cols
+      for (let i = 0; i < cols; i++) {
+        const bav = BAYER[rowOff + (i & 3)]
+        base32[row + i] = shade(0.026, bav)
+        const h = HASH(i, j)
+        if (h > 0.985) {
+          starCells.push({
+            idx: row + i,
+            x: i * cell + gap,
+            y: j * cell + gap,
+            k: (h - 0.985) / 0.015,
+            ph: HASH(j, i) * 47,
+            bav,
+          })
+        }
+      }
+    }
+    baseValid = true
+    staticReady = false
+  }
+
+  // 只重绘星点格子：画布是固定的，底与 1px 缝在第一次整幅画完后不再变。
+  function paintStars() {
+    for (let k = 0; k < LEVELS; k++) starRects[k].length = 0
+    for (let n = 0; n < starCells.length; n++) {
+      const st = starCells[n]
+      const tw = 0.5 + 0.5 * Math.sin(t * 1.4 + st.ph)
+      const lv = levelOf(0.26 + 0.52 * st.k * tw, st.bav)
+      starRects[lv].push(st.x, st.y)
+    }
+    const size = cell - gap
+    for (let k = 0; k < LEVELS; k++) {
+      const rects = starRects[k]
+      if (!rects.length) continue
+      ctx.fillStyle = RAMP[k]
+      for (let n = 0; n < rects.length; n += 2) ctx.fillRect(rects[n], rects[n + 1], size, size)
+    }
+  }
+
+  function commit() {
+    gctx.putImageData(img, 0, 0)
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(grid, 0, 0, cols * cell, rows * cell)
+
+    if (gap) {
+      ctx.beginPath()
+      for (let i = 0; i < cols; i++) ctx.rect(i * cell, 0, gap, H)
+      for (let j = 0; j < rows; j++) ctx.rect(0, j * cell, W, gap)
+      ctx.fillStyle = css0
+      ctx.fill()
+    }
+  }
+
   function draw(tt) {
     if (!SECT.length || !img32) return
     const sy = window.scrollY
@@ -275,6 +377,27 @@ export function useStarField(rootRef, canvasRef, discRef) {
     const revAge = tt - revealT
     const revOn = si === 0 && revAge < 0.85
     const frontY = sy + (revAge / 0.85) * (H + 260) - 130
+
+    // 长页（单个 pattern=none 区段、无指针透镜/涟漪、入场扫描已结束）：
+    // 非星点格子是常数，拷一次静态底再只重算闪烁的星点。
+    const canBase = !interactive && SECT.length === 1 && SECT[0].pat === 6 &&
+      !revOn && !pointerOn && ripples.length === 0
+    if (canBase) {
+      if (!baseValid) buildBase()
+      if (!staticReady) {
+        img32.set(base32)
+        for (let k = 0; k < starCells.length; k++) {
+          const st = starCells[k]
+          const tw = 0.5 + 0.5 * Math.sin(t * 1.4 + st.ph)
+          img32[st.idx] = shade(0.26 + 0.52 * st.k * tw, st.bav)
+        }
+        commit()
+        staticReady = true
+      } else {
+        paintStars()
+      }
+      return
+    }
 
     for (let j = 0; j < rows; j++) {
       const docY = sy + j * cell + cell * 0.5
@@ -328,17 +451,7 @@ export function useStarField(rootRef, canvasRef, discRef) {
       }
     }
 
-    gctx.putImageData(img, 0, 0)
-    ctx.imageSmoothingEnabled = false
-    ctx.drawImage(grid, 0, 0, cols * cell, rows * cell)
-
-    if (gap) {
-      ctx.beginPath()
-      for (let i = 0; i < cols; i++) ctx.rect(i * cell, 0, gap, H)
-      for (let j = 0; j < rows; j++) ctx.rect(0, j * cell, W, gap)
-      ctx.fillStyle = css0
-      ctx.fill()
-    }
+    commit()
   }
 
   function frame(now) {
@@ -413,21 +526,25 @@ export function useStarField(rootRef, canvasRef, discRef) {
     layout()
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout)
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
-    window.addEventListener('pointerleave', onPointerLeave)
-    window.addEventListener('pointerdown', onPointerDown, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize, { passive: true })
     document.addEventListener('visibilitychange', onVisibility)
+    if (interactive) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true })
+      window.addEventListener('pointerleave', onPointerLeave)
+      window.addEventListener('pointerdown', onPointerDown, { passive: true })
+    }
   })
 
   onUnmounted(() => {
     enabled = false
     stop()
     clearTimeout(resizeTimer)
-    window.removeEventListener('pointermove', onPointerMove)
-    window.removeEventListener('pointerleave', onPointerLeave)
-    window.removeEventListener('pointerdown', onPointerDown)
+    if (interactive) {
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerleave', onPointerLeave)
+      window.removeEventListener('pointerdown', onPointerDown)
+    }
     window.removeEventListener('scroll', onScroll)
     window.removeEventListener('resize', onResize)
     document.removeEventListener('visibilitychange', onVisibility)

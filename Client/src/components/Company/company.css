@@ -121,6 +121,18 @@
   padding: 64px var(--co-margin) 96px;
 }
 
+/* 星点底 canvas：首页与公司子页共用同一条规则（首页 canvas 也用这个类）。
+   固定在视口、压在内容层下面；指针事件交给页面本身。 */
+.wb-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 /* 分节：线分层，底色块只给「另一类内容」 */
 .co-sec { position: relative; margin-top: 96px; }
 .co-sec:first-child { margin-top: 4px; }
@@ -1937,18 +1949,22 @@ html.is-deck body { overscroll-behavior-y: none; }
 html.is-deck .dk-screen { scroll-snap-stop: always; }
 /* 屏自己已经有 nav 高度的 padding，锚点跳转（FAQ 里的 /#pricing）不要再加一层偏移 */
 html.is-deck .dk-screen { scroll-margin-top: 0; }
-/* 页脚：活页翻到底后再翻一次，它自己占满一屏（最后一页只放版权与索引链接） */
-html.is-deck .co-foot {
+/* 页脚：活页翻到底后再翻一次，它自己占满一屏（最后一页只放版权与索引链接）。
+   首页现在用 html.is-wb-home（CompanyHome 的翻页门控），旧 is-deck 保留给未迁移的页面。 */
+html.is-deck .co-foot,
+html.is-wb-home .co-foot {
   min-height: 100svh;
   display: grid;
   grid-template-rows: 1fr auto;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+  scroll-margin-top: 0;
   padding-bottom: 32px;
   border-top: 1px solid var(--t-line-2);
 }
 .co-foot-end { display: none; }
-html.is-deck .co-foot-end {
+html.is-deck .co-foot-end,
+html.is-wb-home .co-foot-end {
   display: block;
   align-self: center;
   max-width: var(--co-wrap);
@@ -3739,4 +3755,9 @@ html.is-deck .co-foot.is-armed .dk-bg .dk-art { background-image: var(--art); }
 .co-cover-did a:hover { color: var(--t-signal-ink); border-color: var(--t-signal); }
 .co-cover-did-all { color: var(--t-signal-ink); }
 
-
+/* ============================================================
+   打印：星点底不占纸面（子页没有 home.css 的那块打印样式）
+   ============================================================ */
+@media print {
+  .wb-field { display: none !important; }
+}

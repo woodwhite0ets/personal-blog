@@ -71,16 +71,6 @@ html.is-wb-home .co-page .co-foot { scroll-snap-align: start; }
 .wb-home :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .wb-home ::selection { background: rgba(169, 188, 195, 0.3); color: #fff; }
 
-/* canvas 固定在视口，内容层压在它上面 */
-.wb-field {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
 .wb-page { position: relative; z-index: 1; }
 
 .wb-wrap {
@@ -790,4 +780,6 @@ html.is-wb-home .co-page .co-foot { scroll-snap-align: start; }
     transform: none !important;
   }
   .co-page .co-foot { position: static; break-before: page; }
+  /* 首页页脚在屏幕上是第 8 屏；打印时退回普通页脚，别撑出一页空白 */
+  html.is-wb-home .co-page .co-foot { min-height: 0; display: block; }
 }
