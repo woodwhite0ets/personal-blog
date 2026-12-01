@@ -48,7 +48,7 @@
           </div>
 
           <p class="bk-facts-line bk-rise">
-            <span>{{ loading ? '…' : `${total} 篇已发布` }}</span>
+            <span>{{ loading ? '…' : `已发布 ${total} 篇` }}</span>
             <i aria-hidden="true"></i>
             <span v-if="stats.uptimeDays">主机已运行 {{ stats.uptimeDays }} 天</span>
             <span v-else>自建工作站</span>
@@ -379,14 +379,20 @@ onMounted(load)
   text-decoration: none;
 }
 .bk-topic-name {
+  flex: 1;
+  min-width: 0;
   font-family: var(--bk-serif);
   font-weight: 300;
   font-size: 17px;
   line-height: 1.5;
   color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: color var(--dur-hover) var(--ease-out);
 }
 .bk-topic-n {
+  flex: none;
   font-family: var(--bk-mono);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
