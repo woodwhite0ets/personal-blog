@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { getToken, isGuest } from '../stores/auth.js';
 import { isCompanyHost, isBlogHost } from '../utils/host.js';
 import { applyRouteMeta } from '../utils/seo.js'
-import { applyMotionMode } from '../utils/motion.js'
+import { applyMotionMode, reducedMotion } from '../utils/motion.js'
 import { applyRouteTheme } from '../utils/theme.js'
 
 // 安全解码 JWT payload（兼容 base64url 的 - _ 字符）
@@ -294,7 +294,7 @@ function isCompanyPath(path) {
 }
 function canViewTransition(to, from) {
   if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') return false
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  if (reducedMotion()) return false
   return isCompanyPath(to.path) && isCompanyPath(from.path)
 }
 
