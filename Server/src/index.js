@@ -8,6 +8,7 @@ require('./config/logger'); // 激活内存日志捕获（尽早加载）
 const { ensureDatabase } = require('./config/db');
 const pool = require('./config/db');
 const { OWNER_BLOG_CONDITION, OWNER_BLOG_PARAMS } = require('./utils/postScope');
+const { MODELS_COUNT_SQL, TOOLS_COUNT_SQL } = require('./utils/aiCounts');
 const { renderSeoHtml, hasRouteMeta } = require('./injectSeo');
 const { companyBodyHtml, isCrawler } = require('./prerender');
 const { globalLimiter } = require('./config/rateLimit');
@@ -343,9 +344,10 @@ app.get('/api/stats', async (req, res) => {
       "SELECT DATE_FORMAT(published_at,'%Y-%m') AS m, COUNT(*) AS c FROM posts WHERE status='published' GROUP BY m ORDER BY m"
     );
     // 运行事实：主机已运行天数、最近一次榜单采集日期、模型与工具收录量
+    // models / tools 的计数 SQL 走 utils/aiCounts 单一真源，与 /api/ai/* 同口径
     const [[daily]] = await pool.query('SELECT MAX(snapshot_date) AS d FROM ai_daily_items');
-    const [[models]] = await pool.query('SELECT COUNT(DISTINCT model_id) AS c FROM ai_model_catalog');
-    const [[tools]] = await pool.query("SELECT COUNT(*) AS c FROM ai_tools WHERE status <> 'hidden'").catch(() => [[{ c: 0 }]]);
+    const [[models]] = await pool.query(MODELS_COUNT_SQL);
+    const [[tools]] = await pool.query(TOOLS_COUNT_SQL).catch(() => [[{ c: 0 }]]);
     res.json({
       posts: posts.c, views: Number(views.v), comments: comments.c, tags: tags.c, byMonth,
       uptimeDays: Math.floor(require('os').uptime() / 86400),
@@ -365,6 +367,8 @@ app.use('/api/series', require('./routes/series'));
 app.use('/api/contact', require('./config/rateLimit').contactLimiter, require('./routes/contact'));
 app.use('/api/ai-daily', require('./routes/aiDaily'));
 app.use('/api/ai-tools', require('./routes/aiTools'));
+// AI 索引：/api/ai/index（分组计数）与 /api/ai/models（模型目录分页），口径见 docs/contracts/ai-index-api.md
+app.use('/api/ai', require('./routes/aiIndex'));
 app.use('/api/notes', require('./routes/notes'));
 app.use('/api/users',  require('./routes/users'));
 app.use('/api/upload', require('./routes/upload'));
