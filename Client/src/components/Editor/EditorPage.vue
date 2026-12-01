@@ -13,7 +13,7 @@
     <header class="navbar">
       <div class="navbar-inner">
         <router-link to="/blog" class="brand editor-brand" title="woodwhite's blog" aria-label="woodwhite's blog">
-          <span class="brand-mark-wrap" aria-hidden="true"><img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" /></span>
+          <BrandMark class="brand-mark--editor" />
           <span class="brand-bracket">[</span>
           <span class="brand-text">woodwhite's blog</span>
           <span class="brand-bracket">]</span>
@@ -170,6 +170,7 @@ import { renderMarkdown } from '../../utils/markdown.js'
 import { stripMarkdown } from '../../utils/excerpt.js'
 import { useAuth, getToken } from '../../stores/auth.js'
 import SiteFooter from '../common/SiteFooter.vue'
+import BrandMark from '../common/BrandMark.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -819,11 +820,7 @@ watch(
   display: flex; align-items: center; gap: 4px;
   text-decoration: none; font-size: 0.875rem; font-weight: 600;
 }
-.brand-mark-wrap {
-  position: relative; display: inline-flex; align-items: center; justify-content: center;
-  flex: 0 0 auto; padding: 4px; margin: -4px 2px -4px -4px;
-}
-.brand-mark-wrap .brand-mark { display: block; height: 20px; width: auto; }
+.brand-mark--editor { flex: 0 0 28px; margin-right: 6px; }
 
 .brand-bracket { color: var(--text-muted); }
 .brand-text { color: var(--accent); }

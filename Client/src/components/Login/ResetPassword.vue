@@ -5,7 +5,7 @@
     <div class="card">
       <div class="card-body">
         <router-link class="auth-brand" to="/blog" aria-label="woodwhite's blog">
-          <span class="brand-mark-wrap" aria-hidden="true"><img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" /></span>
+          <BrandMark />
           <span class="auth-brand-text">woodwhite's blog</span>
         </router-link>
         <div class="header deco-hero deco-hero-sm">
@@ -77,6 +77,7 @@
 <script setup>
 import { reactive, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import BrandMark from '../common/BrandMark.vue'
 import { applyPageMeta } from '../../utils/seo.js'
 import { SITE } from '../../data/routeMeta.js'
 

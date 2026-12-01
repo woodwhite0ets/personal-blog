@@ -5,18 +5,24 @@
         <img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" aria-hidden="true" />
         <span class="brand-text">woodwhite</span>
       </router-link>
-      <!-- 博客顶栏：与公司站同一枚 SVG 标识 + WOODWHITE'S BLOG 字标 -->
+      <!-- 博客顶栏：公司站同款 SVG 标识 + WOODWHITE'S BLOG 字标 -->
       <router-link v-else to="/blog" class="brand brand--log" title="woodwhite's blog" aria-label="woodwhite's blog">
-        <span class="brand-mark-wrap" aria-hidden="true">
-          <img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" />
-        </span>
-        <span class="brand-cn">woodwhite's blog</span>
+        <BrandMark class="brand-mark--log" />
+        <span class="brand-cn brand-cn-full">woodwhite's blog</span>
+        <span class="brand-cn brand-cn-short" aria-hidden="true">woodwhite</span>
       </router-link>
       <nav ref="navLinksRef" class="nav-links" :class="{ open: navOpen }" @click="navOpen = false">
-        <router-link v-for="l in navLinks" :key="l.to" :to="l.to"> {{ l.label }}
-        </router-link>
+        <template v-for="l in navLinks" :key="l.to || l.href">
+          <a
+            v-if="l.href"
+            :href="l.href"
+            :target="l.external ? '_blank' : undefined"
+            :rel="l.external ? 'noopener noreferrer' : undefined"
+          >{{ l.label }}</a>
+          <router-link v-else :to="l.to"> {{ l.label }}
+          </router-link>
+        </template>
         <template v-if="!isCompany">
-          <a href="https://woodwhite.top" class="nav-company-link" aria-label="Company, woodwhite.top (opens in this tab)">Company ↗</a>
           <router-link v-if="!isLoggedIn" to="/login" class="nav-drawer-auth">Sign in</router-link>
           <router-link v-else :to="`/user/${currentUser?.username}`" class="nav-drawer-auth">My page</router-link>
         </template>
@@ -63,6 +69,7 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import UserAvatar from './UserAvatar.vue'
+import BrandMark from './BrandMark.vue'
 import { useAuth } from '../../stores/auth.js'
 
 const props = defineProps({
@@ -76,13 +83,12 @@ const { currentUser, isLoggedIn, isAdmin, logout } = useAuth()
 
 const blogLinks = [
   { to: '/blog', label: 'Home' },
-  { to: '/forum', label: 'Posts' },
-  { to: '/ai-daily', label: 'AI Daily' },
-  { to: '/tools', label: 'Tools' },
-  { to: '/projects', label: 'Projects' },
-  { to: '/now', label: 'Now' },
-  { to: '/cocktails', label: 'Cocktails' },
+  { to: '/forum', label: 'Articles' },
+  { to: '/series', label: 'Series' },
+  { to: '/tags', label: 'Topics' },
+  { to: '/ai', label: 'AI' },
   { to: '/about', label: 'About' },
+  { href: 'https://woodwhite.top', label: 'Company ↗' },
 ]
 const companyLinks = [
   { to: '/', label: '首页' },
@@ -162,19 +168,9 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
 }
 .navbar--blog .navbar-inner { height: 56px; gap: 32px; max-width: 1120px; padding: 0 32px; }
 .brand--log { align-items: center; gap: 4px; }
-.brand--log .brand-mark-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.brand--log .brand-mark--log {
   flex: 0 0 auto;
-  padding: 4px;
-  margin: -4px;
-}
-.brand--log .brand-mark {
-  display: block;
-  height: 20px;
-  width: auto;
+  align-self: center;
 }
 .brand-cn {
   font-family: var(--font-mono);
@@ -186,10 +182,11 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
   color: var(--text-bright);
   white-space: nowrap;
 }
+.brand-cn-short { display: none; }
 @media (max-width: 560px) {
-  .brand--log .brand-mark { height: 17px; }
+  .brand-cn-full { display: none; }
+  .brand-cn-short { display: block; letter-spacing: 0.08em; }
 }
-.nav-company-link { white-space: nowrap; }
 .navbar--blog .nav-links { gap: 22px; }
 .navbar--blog .nav-links a { font-size: 0.8125rem; font-weight: 400; letter-spacing: 0.02em; color: var(--text-secondary); }
 .navbar--blog .nav-links a:hover,
@@ -267,12 +264,12 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
      宽度下限保证「woodwhite…」至少能看到几个字，而不是只剩一个省略号 */
   .brand { flex-shrink: 1; min-width: 0; }
   .brand-text { overflow: hidden; text-overflow: ellipsis; min-width: 9ch; }
+  .brand-cn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   /* 导航链接隐藏后失去 flex:1 的占位，动作区需要自己靠右 */
   .nav-actions { gap: 8px; margin-left: auto; }
   .user-name, .user-caret { display: none; }
 }
 
-/* 窄屏收紧：品牌与登录按钮各让一档，给汉堡按钮留出完整 34px */
 @media (max-width: 480px) {
   .brand-text { font-size: 1.125rem; }
   .nav-actions { gap: 6px; }

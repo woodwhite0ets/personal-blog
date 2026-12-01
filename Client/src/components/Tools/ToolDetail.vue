@@ -4,14 +4,14 @@
 
     <main class="bk-wrap td-main">
       <p class="td-back">
-        <RouterLink class="bk-link" to="/tools">← Tools</RouterLink>
+        <RouterLink class="bk-link" to="/ai/tools">← Tools</RouterLink>
       </p>
 
       <p v-if="loading" class="bk-state" role="status" aria-live="polite">Loading…</p>
 
       <div v-else-if="error" class="bk-state bk-state-error">
         {{ error }}
-        <RouterLink class="bk-link td-back-inline" to="/tools">Back to Tools</RouterLink>
+        <RouterLink class="bk-link td-back-inline" to="/ai/tools">Back to Tools</RouterLink>
       </div>
 
       <template v-else-if="tool">

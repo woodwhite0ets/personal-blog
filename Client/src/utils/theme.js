@@ -13,7 +13,7 @@ import { isCompanyHost } from './host.js'
 const COMPANY_DARK_RE = /^\/($|work(\/|$)|business(\/|$)|stack$|contact$|privacy$)/
 
 // 博客域上的阅读页与账户/后台页。非博客域（本地预览、公司域直开）也认这份清单。
-const BLOG_ROUTE_RE = /^\/(blog|post(\/|$)|forum|archive|tags|series(\/|$)|now|projects|notes|tools(\/|$)|ai-daily|about|cocktails(\/|$)|login|RegisterPage|verify-email|forgot-password|reset-password|editor|admin|user)/
+const BLOG_ROUTE_RE = /^\/(blog|post(\/|$)|forum|archive|tags|topics|series(\/|$)|now|projects|notes|tools(\/|$)|ai(\/|$)|ai-daily|about|cocktails(\/|$)|login|RegisterPage|verify-email|forgot-password|reset-password|editor|admin|user)/
 
 export function isBlogHost(host = window.location.hostname) {
   const h = String(host || '').toLowerCase()

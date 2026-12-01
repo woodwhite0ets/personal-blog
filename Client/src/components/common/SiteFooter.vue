@@ -13,18 +13,16 @@
       <nav class="footer-col" aria-label="Content">
         <h3>Content</h3>
         <router-link to="/forum">All posts</router-link>
+        <router-link to="/series">Series</router-link>
         <router-link to="/tags">Topics</router-link>
+        <router-link to="/ai">AI</router-link>
         <router-link to="/archive">Archive</router-link>
-        <router-link to="/ai-daily">AI Daily</router-link>
-        <router-link to="/tools">Tools</router-link>
       </nav>
 
       <nav class="footer-col" aria-label="Site">
         <h3>Site</h3>
-        <router-link to="/now">Now</router-link>
-        <router-link to="/projects">Projects</router-link>
-        <router-link to="/notes">Notes</router-link>
         <router-link to="/about">About</router-link>
+        <router-link to="/notes">Notes</router-link>
         <a href="/feed.xml" type="application/rss+xml">RSS</a>
       </nav>
 
@@ -76,7 +74,7 @@ defineProps({ command: { type: String, required: false, default: '' } })
   display: inline-flex; align-items: center; gap: 7px; margin-top: 4px;
   font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: .04em; color: var(--text-faint);
 }
-.footer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: none; }
+.footer-dot { width: 5px; height: 5px; border-radius: 0; background: var(--accent); flex: none; }
 
 .footer-col { display: flex; flex-direction: column; gap: 8px; }
 .footer-col h3 {

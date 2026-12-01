@@ -13,7 +13,7 @@
   var blogHost = host === 'blog.woodwhite.top' || host.indexOf('blog.') === 0;
   var companyDark = /^\/($|work(\/|$)|business(\/|$)|stack$|contact$|privacy$)/.test(path) && !blogHost;
   var companyHost = host === 'woodwhite.top' || host === 'www.woodwhite.top';
-  var blogRoute = /^\/(blog|post(\/|$)|forum|archive|tags|series(\/|$)|now|projects|notes|tools(\/|$)|ai-daily|about|cocktails(\/|$)|login|RegisterPage|verify-email|forgot-password|reset-password|editor|admin|user)/.test(path);
+  var blogRoute = /^\/(blog|post(\/|$)|forum|archive|tags|topics|series(\/|$)|now|projects|notes|tools(\/|$)|ai(\/|$)|ai-daily|about|cocktails(\/|$)|login|RegisterPage|verify-email|forgot-password|reset-password|editor|admin|user)/.test(path);
   var blog = !companyDark && (blogHost || (companyHost ? blogRoute : true));
   var dark = companyDark || blog;
   var home = path === '/' && !blogHost;

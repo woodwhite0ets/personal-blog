@@ -104,6 +104,9 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
   // 博客的星场只给页头：区段以下一律画地面色，不跟着视口继续铺。
   // 公司站默认 false（整页都有底纹，子页的合成区段覆盖全页）。
   const bounded = options.bounded === true
+  // 博客子页的页头不再用 canvas 画像素标（定稿 §4：删除 canvas 标），
+  // 公司站与首页保持原样；关闭后只剩星场与可选圆盘柔光。
+  const emblem = options.emblem !== false
   // 全局背景层：根节点取 document 内的容器，页头圆盘取当前页的 .bk-head-disc
   const getRoot = () => (typeof options.getRoot === 'function' ? options.getRoot() : rootRef?.value)
   const getDisc = () => (typeof options.getDisc === 'function' ? options.getDisc() : discRef?.value)
@@ -226,6 +229,9 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
       discX = d.left + d.width / 2
       discY = d.top + d.height / 2 + sy
       discR = Math.max(40, Math.min(d.width, d.height) / 2)
+    } else {
+      // 没有页头圆盘（如工具详情）时不要在图左上角留一圈默认柔光
+      discR = 0
     }
 
     draw(t)
@@ -233,6 +239,7 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
   }
 
   function discGlow(x, y) {
+    if (discR <= 0) return 0
     const dx = (x - discX) / discR
     const dy = (y - discY) / discR
     const r2 = dx * dx + dy * dy
@@ -261,7 +268,7 @@ export function useStarField(rootRef, canvasRef, discRef, options = {}) {
 
   function emblemAt(pat, s, x, y) {
     emM = 0
-    if (pat === 6) return
+    if (!emblem || pat === 6) return
     const hero = pat === 0
 
     if (!hero) {

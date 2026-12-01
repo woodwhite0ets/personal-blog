@@ -69,7 +69,7 @@ export const projects = [
     period: '2026.10',
     stack: ['GitHub API', 'llama.cpp（中文摘要）', 'MySQL', 'systemd timer', 'Playwright'],
     summary: '每天 08:00 抓 GitHub 的 AI 相关项目，用本地模型写中文一句话，按 24 小时 Star 增量排出 12 条。',
-    links: [{ label: '打开榜单', to: '/ai-daily' }],
+    links: [{ label: '打开榜单', to: '/ai' }],
     sections: [
       {
         title: '怎么来的',

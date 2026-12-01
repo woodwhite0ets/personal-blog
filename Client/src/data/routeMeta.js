@@ -69,6 +69,32 @@ export const ROUTE_META = {
     description: 'Browse by topic: systems, frontend, AI in production, operations and deployment.',
     canonical: `${SITE.blog}/tags`,
   },
+  '/topics': {
+    title: "Topics — woodwhite's blog",
+    description: 'Browse by topic: systems, frontend, AI in production, operations and deployment.',
+    // /topics 只是站内叫法（alias），canonical 仍用 /tags
+    canonical: `${SITE.blog}/tags`,
+  },
+  '/series': {
+    title: "Series — woodwhite's blog",
+    description: 'Read in sequence: posts grouped into series, in order.',
+    canonical: `${SITE.blog}/series`,
+  },
+  '/ai': {
+    title: "AI — woodwhite's blog",
+    description: 'AI index: models and projects & tools, grouped and counted by the API.',
+    canonical: `${SITE.blog}/ai`,
+  },
+  '/ai/models': {
+    title: "Models — AI — woodwhite's blog",
+    description: 'Model catalog, paginated; counts come from the same source as /api/ai/index.',
+    canonical: `${SITE.blog}/ai/models`,
+  },
+  '/ai/tools': {
+    title: "Tools — AI — woodwhite's blog",
+    description: 'AI tools and today’s projects, each linking to its tool detail page.',
+    canonical: `${SITE.blog}/ai/tools`,
+  },
   '/notes': {
     title: "Notes — woodwhite's blog",
     description: 'Short notes: debugging records, configuration snippets, and engineering conclusions before they become posts.',
@@ -78,11 +104,6 @@ export const ROUTE_META = {
     title: "About — woodwhite's blog",
     description: 'About the blog and its author: current work, stack, and writing principles.',
     canonical: `${SITE.blog}/about`,
-  },
-  '/now': {
-    title: "Now — woodwhite's blog",
-    description: 'Current projects, tools being learned, and workstation status.',
-    canonical: `${SITE.blog}/now`,
   },
   '/cocktails': {
     title: "Cocktails — woodwhite's blog",

@@ -183,25 +183,32 @@ export async function fetchBlogAuthors(posts) {
  * 返回全站数字——用 posts 是否等于首页 N 判定是否真的生效，未生效则退回全站
  * 并在文案上标「全站」，不让人误以为是博客口径。
  */
+const normalizeStats = (data, scoped) => ({
+  ...data,
+  posts: Number(data.posts) || 0,
+  views: Number(data.views) || 0,
+  comments: Number(data.comments) || 0,
+  tags: Number(data.tags) || 0,
+  uptimeDays: Number(data.uptimeDays) || 0,
+  models: Number(data.models) || 0,
+  tools: Number(data.tools) || 0,
+  scoped,
+})
+
+/** 博客口径统计（不校验 posts，用于 /ai 这类没有文章列表的页面） */
+export async function fetchScopedStats() {
+  const data = await getJSON(`${API}/stats?scope=owner_blog`)
+  return normalizeStats(data, true)
+}
+
 export async function fetchStats(expectedPosts) {
-  const normalize = (data, scoped) => ({
-    ...data,
-    posts: Number(data.posts) || 0,
-    views: Number(data.views) || 0,
-    comments: Number(data.comments) || 0,
-    tags: Number(data.tags) || 0,
-    uptimeDays: Number(data.uptimeDays) || 0,
-    models: Number(data.models) || 0,
-    tools: Number(data.tools) || 0,
-    scoped,
-  })
   try {
     const data = await getJSON(`${API}/stats?scope=owner_blog`)
-    const out = normalize(data, true)
+    const out = normalizeStats(data, true)
     if (out.posts === Number(expectedPosts)) return out
   } catch { /* 后端未上线 */ }
   const data = await getJSON(`${API}/stats`)
-  return normalize(data, false)
+  return normalizeStats(data, false)
 }
 
 /**
@@ -243,5 +250,74 @@ export async function fetchFeaturedTools(limit = 6) {
     return (Array.isArray(data?.items) ? data.items : []).slice(0, limit)
   } catch {
     return []
+  }
+}
+
+/**
+ * 工具库索引：/api/ai-tools 的 total 由接口给，前端不自己数。
+ * category 只用于让后端分组（例如 model），不在客户端硬分组。
+ */
+export async function fetchAiTools({ category = '', mode = '', limit = 12, page = 1, sort = '' } = {}) {
+  const q = new URLSearchParams()
+  if (category) q.set('category', category)
+  if (mode) q.set('mode', mode)
+  if (limit) q.set('limit', String(limit))
+  if (page > 1) q.set('page', String(page))
+  if (sort) q.set('sort', sort)
+  const data = await getJSON(`${API}/ai-tools?${q.toString()}`)
+  return {
+    items: Array.isArray(data?.items) ? data.items : [],
+    total: Number(data?.total) || 0,
+    categories: Array.isArray(data?.categories) ? data.categories : [],
+  }
+}
+
+/**
+ * AI 索引契约（/api/ai/index）：分组名称、计数、链接都由接口给，前端不拼口径。
+ * 接口未就绪时 ready=false；模型组此时不显示数字。
+ */
+export async function fetchAiIndex() {
+  try {
+    const data = await getJSON(`${API}/ai/index`)
+    const groups = Array.isArray(data?.groups)
+      ? data.groups.map((g) => ({
+          key: String(g?.key || ''),
+          label: String(g?.label || ''),
+          count: Number(g?.count) || 0,
+          href: String(g?.href || ''),
+        })).filter((g) => g.key)
+      : []
+    const daily = data?.daily && typeof data.daily === 'object'
+      ? { date: String(data.daily.date || ''), count: Number(data.daily.count) || 0 }
+      : null
+    return { groups, daily, updatedAt: data?.updated_at || '', ready: groups.length > 0 }
+  } catch {
+    return { groups: [], daily: null, updatedAt: '', ready: false }
+  }
+}
+
+/**
+ * 模型目录（/api/ai/models，分页；perPage ≤200，默认 50）。
+ * 接口未就绪时 ready=false —— 页面不显示数字、只留占位，不用别的数顶替。
+ */
+export async function fetchAiModelIndex({ page = 1, perPage = 50 } = {}) {
+  try {
+    const q = new URLSearchParams()
+    q.set('page', String(page))
+    q.set('perPage', String(perPage))
+    const data = await getJSON(`${API}/ai/models?${q.toString()}`)
+    const items = Array.isArray(data?.items)
+      ? data.items
+      : (Array.isArray(data?.models) ? data.models : [])
+    return {
+      items,
+      total: Number(data?.total) || 0,
+      page: Number(data?.page) || page,
+      perPage: Number(data?.perPage) || perPage,
+      totalPages: Number(data?.totalPages) || 1,
+      ready: true,
+    }
+  } catch {
+    return { items: [], total: 0, page, perPage, totalPages: 1, ready: false }
   }
 }

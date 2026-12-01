@@ -9,6 +9,8 @@ import './styles/brand.css'
 import './styles/company-dark.css'
 // 博客阅读页的深色档案系统：只挂在 html.blog-dark 下（见 utils/theme.js）
 import './styles/blog.css'
+// 像素组件底：直角/2px 阶梯角、发丝边、无阴影，只作用于 html.blog-dark
+import './styles/pixel.css'
 import App from './App.vue'
 import router from './router/index.js'
 import { applyRouteTheme } from './utils/theme.js'
