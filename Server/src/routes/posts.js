@@ -10,6 +10,7 @@ const router = express.Router();
 // ====== 输入清理（防 XSS & 长度限制） ======
 // 净化函数已抽到 utils/sanitize.js（便于单元测试）
 const { sanitizeText, sanitizeContent, sanitizeTag, validateCoverImage } = require('../utils/sanitize');
+const { OWNER_BLOG_CONDITION, OWNER_BLOG_PARAMS } = require('../utils/postScope');
 const ALLOWED_STATUS = ['draft', 'published', 'archived'];
 const ALLOWED_POST_TYPES = ['blog', 'forum'];
 const MAX_TAGS = 10;
@@ -68,7 +69,7 @@ router.get('/', authOptional, async (req, res) => {
     const params = [];
     const conditions = [];
 
-    if (status !== 'all') {
+    if (status !== 'all' && postType !== 'owner_blog') {
       conditions.push('p.status = ?');
       params.push(status);
     }
@@ -90,9 +91,9 @@ router.get('/', authOptional, async (req, res) => {
       // 首页旧口径：仅站长的文章，blog + forum 都算
       conditions.push("u.role = 'admin'");
     } else if (postType === 'owner_blog') {
-      // 统一口径：站长已发布的博客（published + post_type='blog' + role='admin'）
-      conditions.push("p.post_type = 'blog'");
-      conditions.push("u.role = 'admin'");
+      // 统一口径：复用 utils/postScope 的共享谓词（与 /api/series、/api/stats 同源）
+      conditions.push(OWNER_BLOG_CONDITION);
+      params.push(...OWNER_BLOG_PARAMS);
     }
 
     if (author) {
