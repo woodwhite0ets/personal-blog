@@ -6,7 +6,7 @@
       </template>
     </SiteNav>
 
-    <LogHeader kicker="系列 · SERIES" :title="name || '系列'" :sub="sub" />
+    <LogHeader kicker="SERIES · INDEX" :title="name || 'Series'" :sub="sub" />
 
     <main class="bk-wrap bk-series-main">
       <PostList
@@ -16,7 +16,7 @@
         :error="error"
         :has-more="hasMore"
         :start-no="total"
-        empty-text="这个系列下还没有文章。"
+        empty-text="No posts in this series yet."
         @refresh="reload"
         @load-more="loadMore"
       />
@@ -48,7 +48,7 @@ const loading = ref(true)
 const loadingMore = ref(false)
 const error = ref('')
 
-const sub = ref('同一系列下的文章按发布时间排列。')
+const sub = ref('Posts in this series, ordered by publish date.')
 
 async function fetchPage(target = 1) {
   const data = await fetchBlogIndex({ page: target, perPage: 12, series: name.value })
@@ -64,17 +64,17 @@ async function reload() {
     total.value = data.contract === 'owner_blog' ? data.total : (data.posts || []).length
     page.value = 1
     hasMore.value = Boolean(data.totalPages && data.totalPages > 1)
-    sub.value = `共 ${total.value} 篇，按发布时间排列。`
+    sub.value = `${total.value} posts, ordered by publish date.`
     if (name.value) {
       applyPageMeta({
-        title: `${name.value} — 系列 — woodwhite 的博客`,
-        description: `「${name.value}」系列文章，按发布时间排列。`,
+        title: `${name.value} — Series — woodwhite's blog`,
+        description: `Posts in the “${name.value}” series, ordered by publish date.`,
         canonical: `${SITE.blog}/series/${encodeURIComponent(name.value)}`,
       })
     }
   } catch (err) {
-    console.error('系列页加载失败:', err)
-    error.value = '这个系列的文章没能加载出来，刷新页面试试。'
+    console.error('Series page failed to load:', err)
+    error.value = "Couldn't load this series. Try refreshing the page."
     posts.value = []
   } finally {
     loading.value = false

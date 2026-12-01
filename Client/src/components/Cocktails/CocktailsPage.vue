@@ -10,28 +10,28 @@
         :sub="current.nameZh ? current.name : ''"
       />
       <main class="bk-wrap ct-main ct-main--detail">
-        <router-link class="ct-back" to="/cocktails">← 全部配方</router-link>
+        <router-link class="ct-back" to="/cocktails">← All recipes</router-link>
 
         <dl class="ct-facts">
-          <div><dt>杯型</dt><dd>{{ current.glass || '—' }}</dd></div>
-          <div><dt>做法</dt><dd>{{ current.method }}</dd></div>
-          <div><dt>酒精度</dt><dd>{{ current.alcoholic }}</dd></div>
-          <div v-if="current.since"><dt>记录自</dt><dd>{{ current.since }}</dd></div>
+          <div><dt>Glass</dt><dd>{{ current.glass || '—' }}</dd></div>
+          <div><dt>Method</dt><dd>{{ current.method }}</dd></div>
+          <div><dt>Alcohol</dt><dd>{{ current.alcoholic }}</dd></div>
+          <div v-if="current.since"><dt>Logged since</dt><dd>{{ current.since }}</dd></div>
         </dl>
 
         <div class="ct-cols">
         <section class="ct-sec">
-          <h2 class="ct-h2">材料</h2>
+          <h2 class="ct-h2">Ingredients</h2>
           <ul class="ct-ingredients">
             <li v-for="(ing, i) in current.ingredients" :key="i">
               <span class="ct-ing-name">{{ ing[0] }}</span>
-              <span class="ct-ing-amount">{{ ing[1] || '适量' }}</span>
+              <span class="ct-ing-amount">{{ ing[1] || 'to taste' }}</span>
             </li>
           </ul>
         </section>
 
         <section class="ct-sec">
-          <h2 class="ct-h2">做法</h2>
+          <h2 class="ct-h2">Method</h2>
           <ol class="ct-steps">
             <li v-for="(s, i) in current.steps" :key="i">{{ s }}</li>
           </ol>
@@ -40,7 +40,7 @@
         </div>
 
         <section v-if="current.notes" class="ct-sec">
-          <h2 class="ct-h2">备注</h2>
+          <h2 class="ct-h2">Notes</h2>
           <p class="ct-notes">{{ current.notes }}</p>
         </section>
 
@@ -48,8 +48,8 @@
           <span v-for="t in current.tags" :key="t" class="ct-tag">{{ t }}</span>
         </p>
 
-        <nav v-if="next" class="ct-next" aria-label="下一杯">
-          <span class="ct-next-k">下一杯</span>
+        <nav v-if="next" class="ct-next" aria-label="Next cocktail">
+          <span class="ct-next-k">Next</span>
           <router-link :to="`/cocktails/${next.slug}`" class="ct-next-link">{{ next.nameZh || next.name }} <span aria-hidden="true">→</span></router-link>
         </nav>
       </main>
@@ -57,25 +57,25 @@
 
     <!-- 索引 -->
     <template v-else>
-      <LogHeader kicker="配方库 · COCKTAILS" title="调酒" :sub="listLead" />
+      <LogHeader kicker="COCKTAILS" title="Cocktails" :sub="listLead" />
 
       <main class="bk-wrap ct-main">
         <div class="ct-toolbar">
           <label class="ct-search">
-            <span class="sr-only">搜索配方</span>
-            <input v-model="q" type="search" placeholder="搜配方或材料，比如 negroni / 金酒 / 青柠" autocomplete="off" />
+            <span class="sr-only">Search recipes</span>
+            <input v-model="q" type="search" placeholder="Search recipes or ingredients" autocomplete="off" />
           </label>
-          <div class="ct-filters" role="group" aria-label="筛选">
+          <div class="ct-filters" role="group" aria-label="Filter">
             <button
-              v-for="b in ['全部', ...bases]" :key="b" type="button"
-              class="ct-filter" :class="{ active: base === (b === '全部' ? '' : b) }"
-              :aria-pressed="base === (b === '全部' ? '' : b)"
-              @click="base = b === '全部' ? '' : b"
+              v-for="b in ['All', ...bases]" :key="b" type="button"
+              class="ct-filter" :class="{ active: base === (b === 'All' ? '' : b) }"
+              :aria-pressed="base === (b === 'All' ? '' : b)"
+              @click="base = b === 'All' ? '' : b"
             >{{ b }}</button>
           </div>
         </div>
 
-        <div v-if="!loading && !failed" class="ct-dist" role="group" aria-label="按基酒分布">
+        <div v-if="!loading && !failed" class="ct-dist" role="group" aria-label="Distribution by base spirit">
           <button
             v-for="row in distribution" :key="row.base" type="button"
             class="ct-dist-row" :class="{ active: base === row.base }"
@@ -89,14 +89,14 @@
         </div>
 
         <p class="ct-count">
-          <template v-if="loading">正在加载配方</template>
-          <template v-else-if="failed">配方数据没加载出来</template>
-          <template v-else>{{ filtered.length }} 条<template v-if="filtered.length !== total"> / 共 {{ total }} 条</template></template>
+          <template v-if="loading">Loading recipes</template>
+          <template v-else-if="failed">Couldn't load recipes</template>
+          <template v-else>{{ filtered.length }}<template v-if="filtered.length !== total"> / {{ total }} total</template></template>
         </p>
 
         <div v-if="failed" class="ct-fail">
-          <p class="ct-fail-text">列表文件没有取到，可能是网络中断或缓存损坏。</p>
-          <button type="button" class="ct-more-btn" @click="loadCatalog">重试</button>
+          <p class="ct-fail-text">Couldn't fetch the recipe file. The network may be down or the cache may be corrupted.</p>
+          <button type="button" class="ct-more-btn" @click="loadCatalog">Retry</button>
         </div>
 
         <ul v-else-if="loading" class="ct-list" aria-hidden="true">
@@ -109,7 +109,7 @@
                 <span class="ct-item-name">{{ c.nameZh || c.name }}</span>
                 <span v-if="c.nameZh" class="ct-item-alias">{{ c.name }}</span>
                 <span class="ct-item-base">{{ c.base }}</span>
-                <span v-if="c.curated" class="ct-item-pin">做过</span>
+                <span v-if="c.curated" class="ct-item-pin">Made</span>
               </span>
               <span class="ct-item-meta">
                 <span>{{ c.method }}</span>
@@ -121,14 +121,14 @@
         </ul>
 
         <div v-if="!loading && !failed && paged.length < filtered.length" class="ct-more">
-          <button type="button" class="ct-more-btn" @click="shown += PAGE">再加载 {{ Math.min(PAGE, filtered.length - paged.length) }} 条</button>
+          <button type="button" class="ct-more-btn" @click="shown += PAGE">Load {{ Math.min(PAGE, filtered.length - paged.length) }} more</button>
         </div>
 
-        <p v-if="!loading && !failed && !filtered.length" class="ct-note">没有匹配的配方，换个词试试。</p>
+        <p v-if="!loading && !failed && !filtered.length" class="ct-note">No recipes match. Try another term.</p>
 
         <p v-if="!loading" class="ct-note">
-          配方数据来自 <a href="https://www.thecocktaildb.com" target="_blank" rel="noopener noreferrer">TheCocktailDB</a>，中文做法为官方译文；
-          标「做过」的是我自己校订过比例与备注的。
+          Recipe data from <a href="https://www.thecocktaildb.com" target="_blank" rel="noopener noreferrer">TheCocktailDB</a>; Chinese method text follows the official translation.
+          “Made” marks the ones where I have adjusted the ratios and added notes myself.
         </p>
       </main>
     </template>
@@ -180,7 +180,7 @@ onMounted(loadCatalog)
 const all = computed(() => {
   const mine = curated.map((c) => ({
     slug: c.slug, name: c.alias, nameZh: c.name, base: c.base, method: c.method, glass: c.glass,
-    alcoholic: '含酒精', tags: c.tags, ingredients: c.ingredients.map((i) => [i.name, i.amount]),
+    alcoholic: 'Alcoholic', tags: c.tags, ingredients: c.ingredients.map((i) => [i.name, i.amount]),
     steps: c.steps, notes: c.notes, since: c.since, curated: true,
   }))
   const mineSlugs = new Set(mine.map((c) => c.slug))
@@ -199,8 +199,8 @@ const bases = computed(() => [...new Set(all.value.map((c) => c.base))].filter(B
 const total = computed(() => all.value.length)
 const curatedCount = computed(() => curated.length)
 const listLead = computed(() => {
-  const mine = curatedCount.value ? `其中 ${curatedCount.value} 杯是自己做过的，写了备注；` : ''
-  return `收录 ${total.value} 杯：材料、用量、做法、杯型。${mine}其余来自公开配方库，做法为官方中文译文。`
+  const mine = curatedCount.value ? `${curatedCount.value} of them are drinks I have made and annotated; ` : ''
+  return `${total.value} recipes with ingredients, measures, method, and glassware. ${mine}the rest come from a public recipe database, with the official Chinese method text.`
 })
 
 // 按基酒统计，给索引页做一条横向分布图（点击即筛选）
@@ -235,16 +235,16 @@ const next = computed(() => {
 watchEffect(() => {
   if (current.value) {
     const c = current.value
-    const ings = (c.ingredients || []).map((i) => `${i[0]} ${i[1] || ''}`.trim()).join('、')
+    const ings = (c.ingredients || []).map((i) => `${i[0]} ${i[1] || ''}`.trim()).join(', ')
     applyPageMeta({
-      title: `${c.nameZh || c.name}${c.nameZh ? `（${c.name}）` : ''} — 调酒 — woodwhite 的博客`,
-      description: `${c.nameZh || c.name}的做法：${ings}。${c.method}，${c.glass || '杯型不限'}。`,
+      title: `${c.nameZh || c.name}${c.nameZh ? ` (${c.name})` : ''} — Cocktails — woodwhite's blog`,
+      description: `${c.nameZh || c.name}: ${ings}. ${c.method}, ${c.glass || 'any glass'}.`,
       canonical: `${SITE.blog}/cocktails/${c.slug}`,
     })
   } else if (route.params.slug && !loading.value) {
     applyPageMeta({
-      title: '没有这杯 — 调酒 — woodwhite 的博客',
-      description: '这个配方还没有收录。',
+      title: "Cocktail not found — woodwhite's blog",
+      description: 'This recipe is not in the collection yet.',
       canonical: `${SITE.blog}/cocktails`,
     })
   }

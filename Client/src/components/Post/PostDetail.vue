@@ -13,14 +13,14 @@
 
     <!-- ====== 文章目录（TOC） ====== -->
     <div v-if="post && toc.length" class="toc-panel" :class="{ open: tocOpen }">
-      <button class="toc-toggle" @click="tocOpen = !tocOpen" :aria-expanded="tocOpen" title="文章目录">
+      <button class="toc-toggle" @click="tocOpen = !tocOpen" :aria-expanded="tocOpen" title="Table of contents">
         <span class="toc-toggle-ico" aria-hidden="true">{{ tocOpen ? '−' : '+' }}</span>
-        <span class="toc-toggle-label">目录</span>
+        <span class="toc-toggle-label">Contents</span>
       </button>
-      <nav class="toc-nav" aria-label="文章目录">
+      <nav class="toc-nav" aria-label="Table of contents">
         <div class="toc-head">
           
-          <span class="toc-title">目录</span>
+          <span class="toc-title">Contents</span>
           <span class="toc-count">{{ toc.length }}</span>
         </div>
         <ul class="toc-list">
@@ -37,15 +37,15 @@
 
     <!-- ====== 加载状态 ====== -->
     <div v-if="loading" class="state-box" role="status" aria-live="polite">
-      <span class="spinner" role="status" aria-label="加载中"></span>
-      <span class="state-text">正在加载文章...</span>
+      <span class="spinner" role="status" aria-label="Loading"></span>
+      <span class="state-text">Loading post...</span>
     </div>
 
     <!-- ====== 错误状态 ====== -->
     <div v-else-if="error" class="state-box error" role="alert">
-      <span class="err-prefix">文章暂时无法打开</span>
+      <span class="err-prefix">This post cannot be opened right now</span>
       <span class="state-text">{{ error }}</span>
-      <router-link to="/blog" class="link-btn">← 返回首页</router-link>
+      <router-link to="/blog" class="link-btn">← Back home</router-link>
     </div>
 
     <!-- ====== 文章内容 ====== -->
@@ -58,14 +58,14 @@
       <article class="post-article">
         <header class="post-head">
         <p class="post-kicker">
-          <router-link to="/forum">日志</router-link>
+          <router-link to="/forum">Posts</router-link>
           <span class="pk-sep" aria-hidden="true">/</span>
-          <router-link to="/archive">归档</router-link>
+          <router-link to="/archive">Archive</router-link>
           <template v-if="post.series">
             <span class="pk-sep" aria-hidden="true">/</span>
             <router-link :to="`/series/${encodeURIComponent(post.series)}`">{{ post.series }}</router-link>
           </template>
-          <span v-if="isAuthor" class="post-badge">作者</span>
+          <span v-if="isAuthor" class="post-badge">Author</span>
         </p>
 
         <!-- 标题：宋体 40–44px -->
@@ -77,18 +77,11 @@
             <UserAvatar :src="post.author.avatar" :alt="(post.author.nickname || post.author.username)" size="sm" />
             <span class="author-name">@{{ post.author.username }}</span>
           </router-link>
-          <span class="meta-sep"></span>
           <time class="meta-item" :datetime="post.date">{{ post.date }}</time>
-          <span class="meta-sep"></span>
           <span class="meta-item">{{ readLabel }}</span>
-          <span class="meta-sep" v-if="post.word_count"></span>
-          <span class="meta-item" v-if="post.word_count">{{ post.word_count }} 字</span>
-          <span class="meta-sep"></span>
-          <span class="meta-item">{{ post.views || 0 }} 浏览</span>
-          <template v-if="updatedText">
-            <span class="meta-sep"></span>
-            <span class="meta-item">更新于 {{ updatedText }}</span>
-          </template>
+          <span class="meta-item" v-if="post.word_count">{{ post.word_count }} words</span>
+          <span class="meta-item">{{ post.views || 0 }} views</span>
+          <span class="meta-item" v-if="updatedText">Updated {{ updatedText }}</span>
         </div>
 
         <!-- 标签 -->
@@ -99,14 +92,14 @@
             :to="`/forum?tag=${encodeURIComponent(tag.name)}`"
             class="post-tag"
           >#{{ tag.name }}</router-link>
-          <span v-if="normalizedTags.length === 0" class="post-tag">#未分类</span>
+          <span v-if="normalizedTags.length === 0" class="post-tag">#Uncategorized</span>
         </div>
 
         </header>
 
         <!-- 正文 -->
-        <div class="font-tools" role="group" aria-label="正文字号">
-          <span class="font-tools-label">字号</span>
+        <div class="font-tools" role="group" aria-label="Body text size">
+          <span class="font-tools-label">Size</span>
           <button
             v-for="s in fontSteps" :key="s.size" type="button"
             class="font-btn" :class="{ active: fontSize === s.size }"
@@ -118,9 +111,9 @@
         <div class="post-content markdown-body" v-html="renderedContent" :style="{ fontSize: fontSize + 'px' }"></div>
 
         <!-- 图片灯箱 -->
-        <div v-if="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="图片预览" @click="lightbox = ''">
+        <div v-if="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image preview" @click="lightbox = ''">
           <img :src="lightbox" alt="" />
-          <button class="lightbox-close" type="button" aria-label="关闭预览" @click.stop="lightbox = ''">×</button>
+          <button class="lightbox-close" type="button" aria-label="Close preview" @click.stop="lightbox = ''">×</button>
         </div>
 
         <!-- 底部操作 -->
@@ -128,37 +121,37 @@
           <!-- 点赞按钮 -->
           <button class="btn btn-secondary btn-like" :class="{ liked: post.user_liked }" @click="onLikeClick" :disabled="liking">
             <span class="post-icon">{{ post.user_liked ? '♥' : '♡' }}</span>
-            <span>{{ post.like_count || 0 }} {{ post.user_liked ? '已赞' : '点赞' }}</span>
+            <span>{{ post.like_count || 0 }} {{ post.user_liked ? 'Liked' : ((post.like_count || 0) === 1 ? 'Like' : 'Likes') }}</span>
           </button>
           <button class="btn btn-secondary btn-share" type="button" @click="sharePost">
-            {{ copied ? '已复制链接' : '复制链接' }}
+            {{ copied ? 'Link copied' : 'Copy link' }}
           </button>
           <span class="comment-count-badge">
-            {{ post.comment_count || 0 }} 条评论
+            {{ post.comment_count || 0 }} {{ (post.comment_count || 0) === 1 ? 'comment' : 'comments' }}
           </span>
           <router-link v-if="canEdit" :to="`/editor/${post.slug || post.id}`" class="btn btn-primary btn-edit">
-            编辑文章
+            Edit post
           </router-link>
           <button v-if="canDelete" class="btn btn-danger btn-delete" @click="confirmDeletePost">
-            删除文章
+            Delete post
           </button>
           <router-link to="/blog" class="btn btn-ghost btn-back">
-            返回首页
+            Back home
           </router-link>
         </div>
         <nav class="post-nav" v-if="neighbors.prev || neighbors.next">
           <router-link v-if="neighbors.prev" class="post-nav-item prev" :to="`/post/${neighbors.prev.slug}`">
-            <span class="post-nav-label">上一篇</span>
+            <span class="post-nav-label">Previous</span>
             <span class="post-nav-title">{{ neighbors.prev.title }}</span>
           </router-link>
           <span v-else class="post-nav-item empty"></span>
           <router-link v-if="neighbors.next" class="post-nav-item next" :to="`/post/${neighbors.next.slug}`">
-            <span class="post-nav-label">下一篇</span>
+            <span class="post-nav-label">Next</span>
             <span class="post-nav-title">{{ neighbors.next.title }}</span>
           </router-link>
         </nav>
         <section class="related" v-if="related.length">
-          <h2 class="related-title deco-rule">相关文章</h2>
+          <h2 class="related-title deco-rule">Related posts</h2>
           <ul class="related-list">
             <li v-for="(r, i) in related" :key="r.slug">
               <span class="deco-idx">{{ String(i + 1).padStart(2, '0') }}</span>
@@ -173,8 +166,8 @@
       <section class="comment-section" v-if="post">
         <div class="comment-head">
           
-          <span class="section-title deco-rule">评论</span>
-          <span class="section-count">— {{ commentList.length }} 条评论</span>
+          <span class="section-title deco-rule">Comments</span>
+          <span class="section-count">— {{ commentList.length }} {{ commentList.length === 1 ? 'comment' : 'comments' }}</span>
         </div>
 
         <!-- 发表评论 -->
@@ -182,7 +175,7 @@
           <textarea
             v-model="commentText"
             class="comment-textarea"
-            placeholder="写评论…"
+            placeholder="Write a comment…"
             rows="3"
             maxlength="2000"
             :disabled="commenting"
@@ -190,13 +183,13 @@
           <div class="comment-form-actions">
             <span class="comment-char-count">{{ commentText.length }}/2000</span>
             <button class="btn btn-primary btn-sm btn-comment-submit" @click="submitComment()" :disabled="commenting || !commentText.trim()">
-              {{ commenting ? '发布中…' : '发表评论' }}
+              {{ commenting ? 'Posting…' : 'Post comment' }}
             </button>
           </div>
           <span v-if="commentError" class="comment-err">{{ commentError }}</span>
         </div>
         <div v-else class="comment-login-hint">
-          <router-link to="/login">登录</router-link> 后即可发表评论
+          <router-link to="/login">Sign in</router-link> to comment
         </div>
 
         <!-- 评论列表 -->
@@ -211,15 +204,15 @@
               <p class="comment-content">{{ c.content }}</p>
               <div class="comment-actions">
                 <button v-if="isLoggedIn" class="btn btn-ghost btn-sm btn-reply" @click="startReply(c.id)">
-                  {{ replyingTo === c.id ? '取消' : '回复' }}
+                  {{ replyingTo === c.id ? 'Cancel' : 'Reply' }}
                 </button>
-                <span v-if="c.replies && c.replies.length" class="reply-count">{{ c.replies.length }} 条回复</span>
+                <span v-if="c.replies && c.replies.length" class="reply-count">{{ c.replies.length }} replies</span>
                 <button
                   v-if="canDeleteComment(c)"
                   class="btn btn-ghost btn-sm btn-comment-delete"
                   @click="deleteComment(c.id)"
                   :disabled="deletingComment === c.id"
-                >{{ deletingComment === c.id ? '…' : '删除' }}</button>
+                >{{ deletingComment === c.id ? '…' : 'Delete' }}</button>
               </div>
 
               <!-- 回复输入 -->
@@ -227,13 +220,13 @@
                 <textarea
                   v-model="replyText"
                   class="comment-textarea"
-                  placeholder="写回复…"
+                  placeholder="Write a reply…"
                   rows="2"
                   :disabled="commenting"
                 ></textarea>
                 <div class="comment-form-actions">
                   <button class="btn btn-primary btn-sm btn-comment-submit" @click="submitComment(c.id)" :disabled="commenting || !replyText.trim()">
-                    {{ commenting ? '发布中…' : '回复' }}
+                    {{ commenting ? 'Posting…' : 'Reply' }}
                   </button>
                 </div>
               </div>
@@ -253,7 +246,7 @@
                       class="btn btn-ghost btn-sm btn-comment-delete"
                       @click="deleteComment(r.id)"
                       :disabled="deletingComment === r.id"
-                    >{{ deletingComment === r.id ? '…' : '删除' }}</button>
+                    >{{ deletingComment === r.id ? '…' : 'Delete' }}</button>
                   </div>
                 </div>
               </div>
@@ -262,7 +255,7 @@
         </div>
 
         <div v-else-if="!commentLoading" class="comment-empty">
-          <span>暂无评论，欢迎留下第一条。</span>
+          <span>No comments yet. Be the first.</span>
         </div>
       </section>
 
@@ -281,14 +274,16 @@
       <span class="deco-end" aria-hidden="true"></span>
     </template>
 
-    <SiteFooter :command="'文章：' + slug" />
+    <SiteFooter :command="'Article: ' + slug" />
 
     <!-- 确认弹窗 -->
     <ConfirmModal
       :visible="showDeleteModal"
-      :title="'删除文章'"
-      :message="'确定永久删除 &quot;' + (post?.title || '') + '&quot;? 此操作无法撤销。'"
-      confirm-text="删除"
+      :title="'Delete post'"
+      :message="'Permanently delete &quot;' + (post?.title || '') + '&quot;? This cannot be undone.'"
+      confirm-text="Delete"
+      cancel-text="Cancel"
+      loading-label="Deleting"
       :danger="true"
       :loading="deleting"
       @confirm="handleDelete"
@@ -322,10 +317,10 @@ const slug = computed(() => route.params.slug)
 // ====== 状态 ======
 const post = ref(null)
 
-// 后端给的是 "9 min read" 这类英文，页面统一成中文
+// 后端给的是 "9 min read" 这类英文，页面沿用同一口径
 const readLabel = computed(() => {
   const m = String(post.value?.read_time || '').match(/(\d+)/)
-  return m ? `${m[1]} 分钟` : '短读'
+  return m ? `${m[1]} min read` : 'Quick read'
 })
 const loading = ref(true)
 const error = ref('')
@@ -360,7 +355,7 @@ async function handleDelete() {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${getToken()}` },
     })
-    if (!res.ok) throw new Error((await res.json()).message || '删除失败')
+    if (!res.ok) throw new Error((await res.json()).message || 'Delete failed')
     router.push('/blog')
   } catch (e) {
     error.value = e.message
@@ -420,7 +415,7 @@ let tocObserver = null
 // ====== 阅读进度 / 字号 / 代码复制 / 图片灯箱 ======
 const lightbox = ref('')
 const FONT_KEY = 'blog-post-font-size'
-const fontSteps = [{ size: 15, label: '小' }, { size: 17, label: '中' }, { size: 19, label: '大' }]
+const fontSteps = [{ size: 15, label: 'S' }, { size: 17, label: 'M' }, { size: 19, label: 'L' }]
 const fontSize = ref(Number(localStorage.getItem(FONT_KEY)) || 17)
 
 function setFontSize(size) {
@@ -512,8 +507,8 @@ async function fetchPost() {
     const data = await res.json()
 
     if (!res.ok) {
-      if (res.status === 404) throw new Error('文章不存在')
-      throw new Error(data.message || '请求失败')
+      if (res.status === 404) throw new Error('Post not found')
+      throw new Error(data.message || 'Request failed')
     }
 
     if (mySeq !== fetchSeq) return // 丢弃过期响应
@@ -522,7 +517,7 @@ async function fetchPost() {
     fetchAdjacent(data.post.slug || slug.value)
   } catch (e) {
     if (mySeq !== fetchSeq) return
-    error.value = e.message || '获取文章失败'
+    error.value = e.message || 'Failed to load post'
   } finally {
     if (mySeq === fetchSeq) loading.value = false
   }
@@ -581,7 +576,7 @@ function setMeta(selector, attr, value) {
 
 function updateSeoMeta(p) {
   if (!p) return
-  const title = `${p.title} — woodwhite 的博客`
+  const title = `${p.title} — woodwhite's blog`
   const desc = stripMarkdown(p.excerpt || p.content || '', 150)
   const url = `${SITE_URL}/post/${p.slug}`
   const image = p.cover_image ? `${SITE_URL}${p.cover_image}` : `${SITE_URL}/og-default.jpg`
@@ -600,14 +595,14 @@ function updateSeoMeta(p) {
 
 // ====== 离开文章页时恢复默认 SEO（防标题/OG 残留） ======
 function resetSeoMeta() {
-  document.title = 'woodwhite 的博客'
-  setMeta('meta[name="description"]', 'content', '一个人的技术博客：做系统、训模型、把 AI 落到具体业务里。')
-  setMeta('meta[property="og:title"]', 'content', 'woodwhite 的博客')
-  setMeta('meta[property="og:description"]', 'content', '做系统、训模型、把 AI 落到具体业务里。')
+  document.title = "woodwhite's blog"
+  setMeta('meta[name="description"]', 'content', 'A personal engineering log: systems, models, and AI put to work.')
+  setMeta('meta[property="og:title"]', 'content', "woodwhite's blog")
+  setMeta('meta[property="og:description"]', 'content', 'Systems, models, and AI put to work.')
   setMeta('meta[property="og:url"]', 'content', SITE_URL)
   setMeta('meta[property="og:type"]', 'content', 'website')
-  setMeta('meta[name="twitter:title"]', 'content', 'woodwhite 的博客')
-  setMeta('meta[name="twitter:description"]', 'content', '做系统、训模型、把 AI 落到具体业务里。')
+  setMeta('meta[name="twitter:title"]', 'content', "woodwhite's blog")
+  setMeta('meta[name="twitter:description"]', 'content', 'Systems, models, and AI put to work.')
   setMeta('link[rel="canonical"]', 'href', SITE_URL)
 }
 
@@ -796,7 +791,19 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
 .post-author-link { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
 .author-name { color: var(--text-secondary); }
 .author-name:hover { color: var(--ink); }
-.meta-sep { width: 1px; height: 10px; background: var(--line); }
+.post-meta-line > :not(:first-child)::before {
+  content: "";
+  display: inline-block;
+  width: 1px; height: 10px;
+  margin-right: 10px;
+  background: var(--line);
+  vertical-align: -1px;
+}
+/* 窄屏换行时发丝分隔会落在行首/行尾变成孤线：改成纯间距 */
+@media (max-width: 720px) {
+  .post-meta-line { column-gap: 14px; }
+  .post-meta-line > :not(:first-child)::before { content: none; }
+}
 .post-meta-top { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
 .post-tag {
   font-family: var(--bk-mono);

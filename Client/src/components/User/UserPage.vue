@@ -1,7 +1,7 @@
 <template>
   <div class="user-page">
 
-    <span class="edge-label" aria-hidden="true">用户 · woodwhite@blog</span>
+    <span class="edge-label" aria-hidden="true">User · woodwhite's blog</span>
 
     <!-- ====== 导航栏 ====== -->
     <SiteNav />
@@ -9,8 +9,8 @@
     <!-- ====== 用户不存在 ====== -->
     <div v-if="notFound" class="user-notfound">
       <div class="notfound-icon">?</div>
-      <p class="notfound-text">用户 @{{ username }} 不存在</p>
-      <router-link to="/blog" class="notfound-link">返回首页</router-link>
+      <p class="notfound-text">User @{{ username }} does not exist</p>
+      <router-link to="/blog" class="notfound-link">Back home</router-link>
     </div>
 
     <!-- ====== 用户资料头 ====== -->
@@ -21,7 +21,7 @@
           class="avatar-wrap"
           :class="{ 'avatar-editable': isOwnPage }"
           :disabled="!isOwnPage"
-          :aria-label="isOwnPage ? '更换头像' : undefined"
+          :aria-label="isOwnPage ? 'Change avatar' : undefined"
           :tabindex="isOwnPage ? 0 : -1"
           @click="isOwnPage && triggerAvatarUpload()"
         >
@@ -47,15 +47,15 @@
           <div class="user-stats">
             <div class="stat">
               <span class="stat-value">{{ totalPosts }}</span>
-              <span class="stat-label">文章</span>
+              <span class="stat-label">Posts</span>
             </div>
             <div class="stat">
-              <span class="stat-value">{{ profile?.role || '作者' }}</span>
-              <span class="stat-label">角色</span>
+              <span class="stat-value">{{ profile?.role || 'Author' }}</span>
+              <span class="stat-label">Role</span>
             </div>
             <div class="stat">
               <span class="stat-value">{{ formatDate(profile?.created_at) }}</span>
-              <span class="stat-label">加入</span>
+              <span class="stat-label">Joined</span>
             </div>
           </div>
         </div>
@@ -66,11 +66,12 @@
     <div class="main-layout">
       <PostList
         :posts="posts"
+        :start-no="totalPosts"
         :loading="loading"
         :loading-more="loadingMore"
         :error="error"
         :has-more="hasMore"
-        :empty-text="`@${username} 还没有发布文章。`"
+        :empty-text="`@${username} has not published any posts yet.`"
         @load-more="loadMore"
         @refresh="fetchPosts"
       />
@@ -78,7 +79,7 @@
       <aside class="sidebar">
         <div class="sidebar-panel">
           <div class="panel-bar">
-            <span class="panel-title deco-rule">概况</span>
+            <span class="panel-title deco-rule">Overview</span>
           </div>
           <div class="panel-body">
             <div class="info-line">
@@ -91,7 +92,7 @@
             </div>
             <div class="info-line">
               <span class="info-key">status</span>
-              <span class="info-val">正常</span>
+              <span class="info-val">Active</span>
             </div>
           </div>
         </div>
@@ -99,12 +100,12 @@
         <!-- 编辑资料 + 草稿（仅本人可见） -->
         <div v-if="isOwnPage" class="sidebar-panel">
           <div class="panel-bar">
-            <span class="panel-title deco-rule">账户</span>
+            <span class="panel-title deco-rule">Account</span>
           </div>
           <div class="panel-body">
-            <button class="btn btn-secondary btn-block btn-change-pwd" @click="openProfileModal">编辑资料</button>
+            <button class="btn btn-secondary btn-block btn-change-pwd" @click="openProfileModal">Edit profile</button>
             <button class="btn btn-secondary btn-block btn-change-pwd" @click="toggleDrafts">
-              我的草稿
+              My drafts
               <span v-if="draftCount > 0" class="draft-count">{{ draftCount }}</span>
             </button>
           </div>
@@ -113,13 +114,13 @@
         <!-- 草稿列表 -->
         <div v-if="isOwnPage && showDrafts" class="sidebar-panel">
           <div class="panel-bar">
-            <span class="panel-title deco-rule">草稿（{{ draftCount }})</span>
+            <span class="panel-title deco-rule">Drafts ({{ draftCount }})</span>
           </div>
           <div class="panel-body">
-            <div v-if="drafts.length === 0" class="no-drafts">— 暂无草稿</div>
+            <div v-if="drafts.length === 0" class="no-drafts">— No drafts</div>
             <div v-for="(d, i) in drafts" :key="d.id" class="draft-item">
               <span class="deco-idx">{{ String(i + 1).padStart(2, '0') }}</span>
-              <router-link :to="`/editor/${d.slug}`" class="draft-link deco-link">{{ d.title || '未命名' }}</router-link>
+              <router-link :to="`/editor/${d.slug}`" class="draft-link deco-link">{{ d.title || 'Untitled' }}</router-link>
               <span class="draft-date">{{ formatDate(d.published_at || d.created_at) }}</span>
             </div>
           </div>
@@ -128,16 +129,16 @@
         <!-- 修改密码（仅本人可见） -->
         <div v-if="isOwnPage" class="sidebar-panel">
           <div class="panel-bar">
-            <span class="panel-title deco-rule">修改密码</span>
+            <span class="panel-title deco-rule">Password</span>
           </div>
           <div class="panel-body">
-            <button class="btn btn-secondary btn-block btn-change-pwd" @click="openPwdModal">修改密码</button>
+            <button class="btn btn-secondary btn-block btn-change-pwd" @click="openPwdModal">Change password</button>
           </div>
         </div>
 
         <div class="sidebar-panel">
           <div class="panel-bar">
-            <span class="panel-title deco-rule">使用的标签</span>
+            <span class="panel-title deco-rule">Tags used</span>
           </div>
           <div class="panel-body">
             <div class="tag-cloud">
@@ -149,7 +150,7 @@
               >
                 #{{ tag.name }}
               </router-link>
-              <span v-if="!userTags.length" class="no-tags">— 暂无标签</span>
+              <span v-if="!userTags.length" class="no-tags">— No tags</span>
             </div>
           </div>
         </div>
@@ -161,7 +162,7 @@
     <footer class="footer">
       <div class="footer-line">
         
-        <span class="footer-cmd">用户资料：{{ username }}</span>
+        <span class="footer-cmd">Profile: {{ username }}</span>
       </div>
     </footer>
 
@@ -170,32 +171,32 @@
       <div v-if="showPwdModal" class="modal-overlay" @click.self="showPwdModal = false">
         <div class="pwd-modal">
           <div class="pwd-modal-bar">
-            <span class="panel-title">修改密码</span>
+            <span class="panel-title">Change password</span>
             <button class="pwd-modal-close" @click="showPwdModal = false">×</button>
           </div>
           <div class="pwd-modal-body">
             <template v-if="pwdDone">
               <div class="pwd-done">
                 <span class="pwd-done-icon">✓</span>
-                <span>密码已修改</span>
+                <span>Password changed</span>
               </div>
             </template>
             <template v-else>
               <div class="pwd-field">
-                <label>当前密码</label>
+                <label>Current password</label>
                 <input v-model="pwdForm.oldPassword" name="current-password" type="password" placeholder="••••••••" />
               </div>
               <div class="pwd-field">
-                <label>新密码</label>
-                <input v-model="pwdForm.newPassword" name="new-password" autocomplete="new-password" type="password" placeholder="至少 8 位，需包含字母和数字" />
+                <label>New password</label>
+                <input v-model="pwdForm.newPassword" name="new-password" autocomplete="new-password" type="password" placeholder="At least 8 characters, letters and digits" />
               </div>
               <div class="pwd-field">
-                <label>确认新密码</label>
-                <input v-model="pwdForm.confirm" name="password-confirm" autocomplete="new-password" type="password" placeholder="再次输入" />
+                <label>Confirm new password</label>
+                <input v-model="pwdForm.confirm" name="password-confirm" autocomplete="new-password" type="password" placeholder="Enter it again" />
               </div>
               <span v-if="pwdError" class="pwd-err">{{ pwdError }}</span>
               <button class="btn btn-primary btn-block pwd-submit" @click="handleChangePwd" :disabled="pwdSaving">
-                {{ pwdSaving ? '保存中…' : '更新密码' }}
+                {{ pwdSaving ? 'Saving…' : 'Update password' }}
               </button>
             </template>
           </div>
@@ -208,7 +209,7 @@
       <div v-if="showProfileModal" class="modal-overlay" @click.self="showProfileModal = false">
         <div class="pwd-modal">
           <div class="pwd-modal-bar">
-            <span class="panel-title">编辑资料</span>
+            <span class="panel-title">Edit profile</span>
             <button class="pwd-modal-close" @click="showProfileModal = false">×</button>
           </div>
           <div class="pwd-modal-body">
@@ -220,21 +221,21 @@
             </template>
             <template v-else>
               <div class="pwd-field">
-                <label>昵称</label>
-                <input v-model="profileForm.nickname" name="nickname" type="text" placeholder="显示名称" maxlength="50" />
+                <label>Nickname</label>
+                <input v-model="profileForm.nickname" name="nickname" type="text" placeholder="Display name" maxlength="50" />
               </div>
               <div class="pwd-field">
-                <label>简介</label>
-                <textarea v-model="profileForm.bio" rows="3" placeholder="简短介绍（最多 500 字）" maxlength="500"></textarea>
+                <label>Bio</label>
+                <textarea v-model="profileForm.bio" rows="3" placeholder="Short bio (up to 500 characters)" maxlength="500"></textarea>
               </div>
               <div class="pwd-field">
-                <label>邮箱</label>
+                <label>Email</label>
                 <input v-model="profileForm.email" name="email" autocomplete="email" type="email" placeholder="you@example.com" />
-                <span class="pwd-hint">修改邮箱需要重新验证</span>
+                <span class="pwd-hint">Changing email requires re-verification</span>
               </div>
               <span v-if="profileError" class="pwd-err">{{ profileError }}</span>
               <button class="btn btn-primary btn-block pwd-submit" @click="handleSaveProfile" :disabled="profileSaving">
-                {{ profileSaving ? '保存中…' : '保存资料' }}
+                {{ profileSaving ? 'Saving…' : 'Save profile' }}
               </button>
             </template>
           </div>
@@ -297,7 +298,7 @@ function openProfileModal() {
 async function handleSaveProfile() {
   profileError.value = ''
   if (!profileForm.value.nickname.trim()) {
-    profileError.value = '昵称不能为空'
+    profileError.value = 'Nickname cannot be empty'
     return
   }
   profileSaving.value = true
@@ -315,12 +316,12 @@ async function handleSaveProfile() {
       }),
     })
     const data = await res.json()
-    if (!res.ok) throw new Error(data.message || '更新失败')
+    if (!res.ok) throw new Error(data.message || 'Update failed')
 
     profileDone.value = true
     profileMsg.value = data.emailChanged
-      ? '资料已更新 — 请验证新邮箱'
-      : '资料已更新'
+      ? 'Profile updated — please verify the new email'
+      : 'Profile updated'
     // 刷新用户数据
     await fetchMe()
     await fetchProfile()
@@ -398,19 +399,19 @@ async function handleChangePwd() {
   pwdDone.value = false
 
   if (!pwdForm.value.oldPassword) {
-    pwdError.value = '请输入当前密码'
+    pwdError.value = 'Enter your current password'
     return
   }
   if (pwdForm.value.newPassword.length < 8) {
-    pwdError.value = '新密码至少 8 位'
+    pwdError.value = 'New password must be at least 8 characters'
     return
   }
   if (!/(?=.*[a-zA-Z])(?=.*\d)/.test(pwdForm.value.newPassword)) {
-    pwdError.value = '新密码需包含字母和数字'
+    pwdError.value = 'New password must contain letters and digits'
     return
   }
   if (pwdForm.value.newPassword !== pwdForm.value.confirm) {
-    pwdError.value = '两次输入不一致'
+    pwdError.value = 'Passwords do not match'
     return
   }
 
@@ -428,7 +429,7 @@ async function handleChangePwd() {
       }),
     })
     const data = await res.json()
-    if (!res.ok) throw new Error(data.message || '修改失败')
+    if (!res.ok) throw new Error(data.message || 'Change failed')
     pwdDone.value = true
     setTimeout(() => { showPwdModal.value = false }, 1500)
   } catch (e) {
@@ -499,7 +500,7 @@ async function fetchPosts(page = 1) {
       `${API_BASE}/posts?page=${page}&status=published&author=${username.value}`
     )
     const data = await res.json()
-    if (!res.ok) throw new Error(data.message || '请求失败')
+    if (!res.ok) throw new Error(data.message || 'Request failed')
 
     if (page === 1) {
       posts.value = data.posts
@@ -509,7 +510,7 @@ async function fetchPosts(page = 1) {
     currentPage.value = data.page
     totalPages.value = data.totalPages
   } catch (e) {
-    error.value = e.message || '获取文章失败'
+    error.value = e.message || 'Failed to load posts'
   } finally {
     loading.value = false
     loadingMore.value = false

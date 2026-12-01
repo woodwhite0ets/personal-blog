@@ -5,20 +5,20 @@
         <img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" aria-hidden="true" />
         <span class="brand-text">woodwhite</span>
       </router-link>
-      <!-- 博客顶栏：像素标识 + woodwhite wordmark + 等宽小字「日志」 -->
-      <router-link v-else to="/blog" class="brand brand--log" title="woodwhite 的博客" aria-label="woodwhite 的博客，博客首页">
+      <!-- 博客顶栏：与公司站同一枚 SVG 标识 + WOODWHITE'S BLOG 字标 -->
+      <router-link v-else to="/blog" class="brand brand--log" title="woodwhite's blog" aria-label="woodwhite's blog">
         <span class="brand-mark-wrap" aria-hidden="true">
-          <PixelMark class="brand-mark-img" />
+          <img class="brand-mark" src="/brand/opc-mark-color.svg" alt="" width="955" height="672" />
         </span>
-        <span class="brand-cn">woodwhite</span>
-        <span class="brand-log">日志</span>
+        <span class="brand-cn">woodwhite's blog</span>
       </router-link>
       <nav ref="navLinksRef" class="nav-links" :class="{ open: navOpen }" @click="navOpen = false">
         <router-link v-for="l in navLinks" :key="l.to" :to="l.to"> {{ l.label }}
         </router-link>
         <template v-if="!isCompany">
-          <router-link v-if="!isLoggedIn" to="/login" class="nav-drawer-auth">登录</router-link>
-          <router-link v-else :to="`/user/${currentUser?.username}`" class="nav-drawer-auth">我的页面</router-link>
+          <a href="https://woodwhite.top" class="nav-company-link" aria-label="Company, woodwhite.top (opens in this tab)">Company ↗</a>
+          <router-link v-if="!isLoggedIn" to="/login" class="nav-drawer-auth">Sign in</router-link>
+          <router-link v-else :to="`/user/${currentUser?.username}`" class="nav-drawer-auth">My page</router-link>
         </template>
       </nav>
       <div class="nav-actions">
@@ -26,10 +26,10 @@
         <!-- 公司站：右端只有一个主行动（跟博客「新文章」同一个按钮配方） -->
         <router-link v-if="isCompany" class="btn-write" to="/contact">项目咨询</router-link>
         <template v-else>
-        <router-link v-if="!isLoggedIn" to="/login" class="btn-login">登录</router-link>
+        <router-link v-if="!isLoggedIn" to="/login" class="btn-login">Sign in</router-link>
         <template v-else>
           <router-link to="/editor" class="btn-write">
-            <span class="btn-write-icon">+</span> 新文章
+            <span class="btn-write-icon">+</span> New post
           </router-link>
           <div class="user-menu-wrap" ref="userMenuRef">
             <button class="btn-user" @click="showUserMenu = !showUserMenu">
@@ -40,13 +40,13 @@
             <Transition name="pop">
             <div v-if="showUserMenu" class="user-dropdown">
               <router-link v-if="isAdmin" to="/admin/dashboard" class="dropdown-item admin-link" @click="showUserMenu = false">
-                管理面板
+                Admin
               </router-link>
               <router-link :to="`/user/${currentUser?.username}`" class="dropdown-item" @click="showUserMenu = false">
-                我的页面
+                My page
               </router-link>
               <button class="dropdown-item logout" @click="handleLogout">
-                退出登录
+                Sign out
               </button>
             </div>
             </Transition>
@@ -54,7 +54,7 @@
         </template>
         </template>
       </div>
-      <button ref="navToggleRef" class="nav-toggle" :class="{ open: navOpen }" @click="navOpen = !navOpen" aria-label="菜单" :aria-expanded="navOpen"><span></span><span></span><span></span></button>
+      <button ref="navToggleRef" class="nav-toggle" :class="{ open: navOpen }" @click="navOpen = !navOpen" aria-label="Menu" :aria-expanded="navOpen"><span></span><span></span><span></span></button>
     </div>
   </header>
 </template>
@@ -63,7 +63,6 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import UserAvatar from './UserAvatar.vue'
-import PixelMark from './PixelMark.vue'
 import { useAuth } from '../../stores/auth.js'
 
 const props = defineProps({
@@ -76,14 +75,14 @@ const route = useRoute()
 const { currentUser, isLoggedIn, isAdmin, logout } = useAuth()
 
 const blogLinks = [
-  { to: '/blog', label: '首页' },
-  { to: '/forum', label: '文章' },
-  { to: '/ai-daily', label: 'AI 榜' },
-  { to: '/tools', label: '工具' },
-  { to: '/projects', label: '项目' },
-  { to: '/now', label: '现在' },
-  { to: '/cocktails', label: '调酒' },
-  { to: '/about', label: '关于' },
+  { to: '/blog', label: 'Home' },
+  { to: '/forum', label: 'Posts' },
+  { to: '/ai-daily', label: 'AI Daily' },
+  { to: '/tools', label: 'Tools' },
+  { to: '/projects', label: 'Projects' },
+  { to: '/now', label: 'Now' },
+  { to: '/cocktails', label: 'Cocktails' },
+  { to: '/about', label: 'About' },
 ]
 const companyLinks = [
   { to: '/', label: '首页' },
@@ -162,49 +161,36 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 .navbar--blog .navbar-inner { height: 56px; gap: 32px; max-width: 1120px; padding: 0 32px; }
-.brand--log { align-items: center; gap: 8px; }
+.brand--log { align-items: center; gap: 4px; }
 .brand--log .brand-mark-wrap {
   position: relative;
   display: inline-flex;
-  align-self: center;
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  overflow: hidden;
-  transform: translateY(1px);
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 4px;
+  margin: -4px;
 }
-.brand-mark-img {
+.brand--log .brand-mark {
   display: block;
-  width: 20px;
-  height: 14px;
-}
-.brand--log:hover .brand-mark-img,
-.brand--log:focus-visible .brand-mark-img {
-  filter: drop-shadow(0 0 6px rgba(169, 188, 195, 0.75));
-  transform: none;
+  height: 20px;
+  width: auto;
 }
 .brand-cn {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.1875rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.8125rem;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--text-bright);
   white-space: nowrap;
 }
-.brand-log {
-  margin-left: 10px;
-  padding-left: 10px;
-  border-left: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  color: var(--text-faint);
-  line-height: 1.6;
-  align-self: center;
-  white-space: nowrap;
+@media (max-width: 560px) {
+  .brand--log .brand-mark { height: 17px; }
 }
-.navbar--blog .nav-links { gap: 26px; }
+.nav-company-link { white-space: nowrap; }
+.navbar--blog .nav-links { gap: 22px; }
 .navbar--blog .nav-links a { font-size: 0.8125rem; font-weight: 400; letter-spacing: 0.02em; color: var(--text-secondary); }
 .navbar--blog .nav-links a:hover,
 .navbar--blog .nav-links a.router-link-active { color: var(--text-bright); }

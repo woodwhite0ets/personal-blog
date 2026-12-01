@@ -6,7 +6,7 @@
       </template>
     </SiteNav>
 
-    <LogHeader kicker="主题 · TOPICS" title="主题" :sub="sub" />
+    <LogHeader kicker="TOPICS · INDEX" title="Topics" :sub="sub" />
 
     <main class="bk-wrap bk-tags-main">
       <div v-if="loading" class="bk-index" aria-hidden="true">
@@ -14,10 +14,10 @@
       </div>
 
       <div v-else-if="error" class="bk-state bk-state-error" role="alert">
-        {{ error }}<button type="button" class="bk-retry" @click="load">重试</button>
+        {{ error }}<button type="button" class="bk-retry" @click="load">Retry</button>
       </div>
 
-      <p v-else-if="!tags.length" class="bk-state">还没有带主题的文章。</p>
+      <p v-else-if="!tags.length" class="bk-state">No topics yet.</p>
 
       <div v-else class="bk-topic-grid">
         <router-link
@@ -49,7 +49,7 @@ const total = ref(0)
 const loading = ref(true)
 const error = ref('')
 
-const sub = computed(() => (loading.value ? '按主题浏览全部文章。' : `共 ${tags.value.length} 个主题，${total.value} 篇文章。`))
+const sub = computed(() => (loading.value ? 'Browse every post by topic.' : `${tags.value.length} topics across ${total.value} posts.`))
 
 async function load() {
   loading.value = true
@@ -61,7 +61,7 @@ async function load() {
     const res = await fetchPublishedTags(data.posts)
     tags.value = res.tags
   } catch (e) {
-    error.value = e?.message ? `主题没加载出来：${e.message}` : '主题没加载出来。'
+    error.value = e?.message ? `Couldn't load topics: ${e.message}` : "Couldn't load topics."
   } finally {
     loading.value = false
   }

@@ -18,15 +18,10 @@
   <div v-else class="blog-page bk-page nf-page">
     <SiteNav />
     <main class="bk-wrap nf-main">
-      <router-link class="nf-brand" to="/blog" aria-label="woodwhite 的博客，博客首页">
-        <span class="nf-mark" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
-        <span class="nf-brand-text">woodwhite</span>
-        <span class="nf-brand-sub">的博客</span>
-      </router-link>
       <p class="bk-kicker">404 · NOT FOUND</p>
-      <h1 class="nf-title">这一页不见了</h1>
-      <p class="nf-text">你要找的内容可能已被移动或删除。</p>
-      <router-link to="/blog" class="nf-link">回到首页</router-link>
+      <h1 class="nf-title">Page not found</h1>
+      <p class="nf-text">The page you are looking for may have moved or been deleted.</p>
+      <router-link to="/blog" class="nf-link">Back home</router-link>
     </main>
   </div>
 </template>
@@ -34,7 +29,6 @@
 <script setup>
 import { defineAsyncComponent, onMounted } from 'vue'
 import SiteNav from './common/SiteNav.vue'
-import PixelMark from './common/PixelMark.vue'
 import { isCompanyHost } from '../utils/host.js'
 
 // 公司壳只在公司域 404 才加载；博客域不把公司样式带进页面
@@ -44,11 +38,11 @@ const onCompany = isCompanyHost()
 
 onMounted(() => {
   // 404 不在 meta 表里，标题自己写，别让标签页停在上一个页面的标题
-  const title = onCompany ? '页面不存在 — 木白 woodwhite' : '页面不存在 — woodwhite 的博客'
+  const title = onCompany ? '页面不存在 — 木白 woodwhite' : "Page not found — woodwhite's blog"
   document.title = title
   if (onCompany) return
   // 博客 404：og / twitter 与 <title> 同值，描述也换成这一页的
-  const desc = '你要找的内容可能已被移动或删除。'
+  const desc = 'The page you are looking for may have moved or been deleted.'
   const set = (selector, value) => document.querySelector(selector)?.setAttribute('content', value)
   set('meta[property="og:title"]', title)
   set('meta[name="twitter:title"]', title)
@@ -60,36 +54,6 @@ onMounted(() => {
 
 <style scoped>
 .nf-main { padding-top: 72px; padding-bottom: 120px; }
-.nf-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 44px;
-  color: var(--ink);
-  text-decoration: none;
-}
-.nf-mark {
-  display: inline-flex;
-  width: 28px;
-  height: 28px;
-  align-items: center;
-  justify-content: center;
-}
-.nf-mark .brand-mark-img { width: 28px; height: 20px; }
-.nf-brand-text {
-  font-family: var(--font-display);
-  font-size: 1.1875rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-.nf-brand-sub {
-  font-family: var(--bk-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--faint);
-}
-.nf-brand:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
 .nf-title {
   margin: 12px 0 0;
   font-family: var(--bk-serif);
@@ -120,7 +84,6 @@ onMounted(() => {
 .nf-link:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
 @media (max-width: 860px) {
   .nf-main { padding-top: 52px; padding-bottom: 88px; }
-  .nf-brand { margin-bottom: 36px; }
 }
 
 .co-nf-code {

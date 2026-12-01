@@ -3,38 +3,40 @@
     <SiteNav />
 
     <LogHeader
-      kicker="关于 · ABOUT"
+      kicker="ABOUT"
       title="woodwhite"
-      sub="一个人的技术博客。做系统、训模型、把 AI 接进具体业务，记录工程判断与踩过的坑。"
+      sub="A personal engineering log. Systems, models, and AI in production — notes on judgment calls and mistakes."
     />
 
     <main class="bk-wrap ab-main">
       <section class="bk-sec" aria-labelledby="ab-site">
-        <p id="ab-site" class="bk-kicker">关于本站</p>
+        <p id="ab-site" class="bk-kicker">About this site</p>
         <div class="ab-cols">
           <div class="ab-text">
             <p>
-              这里是 <strong>woodwhite 的博客</strong>：记录做系统、训模型、把 AI 落到具体业务时的工程判断，
-              以及踩过的坑。不写产品软文，也不把没上线的东西说成已经交付。
+              This is <strong>woodwhite's blog</strong>: engineering judgment from building systems,
+              training models, and putting AI into production, plus the mistakes along the way.
+              No product marketing, and nothing unfinished presented as shipped.
             </p>
             <p>
-              文章按时间归档，主题按用途索引；短结论放在笔记里，能独立成篇的才写成文章。
-              站点由自己维护：Vue 3 前端、Express 5 后端、MySQL，本机构建后部署。
+              Posts are archived by date and indexed by topic; short conclusions live in notes,
+              and only ideas that stand on their own become posts. The site is self-maintained:
+              Vue 3 frontend, Express 5 backend, MySQL, built locally and deployed.
             </p>
           </div>
           <dl class="ab-facts">
-            <div><dt>在跑的项目</dt><dd>{{ projectCount }}</dd></div>
-            <div><dt>连续运行</dt><dd>{{ runDays }} 天</dd></div>
-            <div><dt>在线数据</dt><dd>{{ onlineData }}</dd></div>
-            <div><dt>技术栈</dt><dd>Vue 3 · Express 5 · MySQL</dd></div>
+            <div><dt>Running projects</dt><dd>{{ projectCount }}</dd></div>
+            <div><dt>Uptime</dt><dd>{{ runDays }} days</dd></div>
+            <div><dt>Online data</dt><dd>{{ onlineData }}</dd></div>
+            <div><dt>Stack</dt><dd>Vue 3 · Express 5 · MySQL</dd></div>
           </dl>
         </div>
       </section>
 
       <section class="bk-sec" aria-labelledby="ab-work">
         <div class="bk-sec-head">
-          <p id="ab-work" class="bk-kicker">在做的事</p>
-          <a class="bk-more" :href="COMPANY + '/work'">案例库 →</a>
+          <p id="ab-work" class="bk-kicker">Current work</p>
+          <a class="bk-more" :href="COMPANY + '/work'">Case studies →</a>
         </div>
         <ul class="bk-index ab-index">
           <li v-for="(p, i) in projects" :key="p.name" class="bk-index-item">
@@ -56,10 +58,10 @@
       </section>
 
       <section class="bk-sec" aria-labelledby="ab-contact">
-        <p id="ab-contact" class="bk-kicker">联系方式</p>
+        <p id="ab-contact" class="bk-kicker">Contact</p>
         <div class="ab-contact">
           <div class="ab-contact-line">
-            <span class="ab-contact-k">邮箱</span>
+            <span class="ab-contact-k">Email</span>
             <a class="bk-link" href="mailto:1903784785@qq.com">1903784785@qq.com</a>
           </div>
           <div class="ab-contact-line">
@@ -67,7 +69,7 @@
             <a class="bk-link" href="https://github.com/woodwhite0ets" target="_blank" rel="noopener">github.com/woodwhite0ets</a>
           </div>
           <div class="ab-contact-line">
-            <span class="ab-contact-k">微信</span>
+            <span class="ab-contact-k">WeChat</span>
             <span class="ab-contact-v">Woodwhite-0827</span>
           </div>
         </div>
@@ -93,7 +95,7 @@ const COMPANY = SITE.company
 // 数字与公司首页同源，不在页面里另写一份
 const projectCount = companyProjects.length
 const runDays = ref(systemStatus.metrics.find((m) => m.key === '连续运行')?.value ?? 95)
-const onlineData = companyProjects.find((p) => p.slug === 'charging-map')?.result.match(/10\s*万\+/)?.[0] ?? '10 万+'
+const onlineData = '100K+'
 
 onMounted(async () => {
   try {
@@ -108,36 +110,36 @@ const projects = [
   {
     name: 'woodwhite@blog',
     href: '/work/blog',
-    status: '进行中',
-    desc: '本站：Vue 3 + Express + MySQL 的全栈技术日志，含认证、文章、评论、点赞与管理后台。',
+    status: 'In progress',
+    desc: 'This site: a Vue 3 + Express + MySQL full-stack engineering log with auth, posts, comments, likes, and an admin area.',
     tags: ['Vue 3', 'Express', 'MySQL', 'Docker'],
   },
   {
-    name: '个人 AI 工作站',
+    name: 'Personal AI workstation',
     href: '/work/workstation',
-    status: '长期运行',
-    desc: '一台自建 Ubuntu 服务器，systemd 托管本地模型、知识库检索、MCP 网关、Git 与 CI；对外只经出站隧道暴露。',
+    status: 'Always on',
+    desc: 'A self-hosted Ubuntu server running local models, knowledge-base search, an MCP gateway, Git, and CI under systemd; exposed only through outbound tunnels.',
     tags: ['Ubuntu', 'systemd', 'llama.cpp', 'pgvector', 'MCP'],
   },
   {
-    name: '智能电力监控平台',
-    status: '已交付',
-    desc: '面向工业场景的电力监控系统，支持多种协议的数据采集与整合。',
-    tags: ['数据采集', '多协议', '工业物联网'],
+    name: 'Power monitoring platform',
+    status: 'Delivered',
+    desc: 'An industrial power-monitoring system with multi-protocol data collection and integration.',
+    tags: ['Data collection', 'Multi-protocol', 'Industrial IoT'],
   },
   {
-    name: '乐清市充电桩分布图',
+    name: 'Yueqing charging map',
     href: '/work/charging-map',
-    status: '已交付',
-    desc: '充电桩分布与检定监管系统，经历过从单体 SQLite 到 Docker + PostGIS 的架构升级。',
-    tags: ['PostGIS', 'Docker', 'GIS 可视化'],
+    status: 'Delivered',
+    desc: 'A charging-pile distribution and supervision system, upgraded from a single SQLite instance to Docker + PostGIS.',
+    tags: ['PostGIS', 'Docker', 'GIS'],
   },
   {
-    name: 'AI 工具链实践',
+    name: 'AI toolchain practice',
     href: '/work/notes',
-    status: '持续',
-    desc: '围绕 Claude Code / CC Switch / Router / DeepSeek 的使用与排障，把配置方法和结论写成文章。',
-    tags: ['Claude Code', 'AI 工具', '效率'],
+    status: 'Ongoing',
+    desc: 'Using and debugging Claude Code, CC Switch, Router, and DeepSeek, with configuration notes and conclusions written up as posts.',
+    tags: ['Claude Code', 'AI tools', 'Productivity'],
   },
 ]
 </script>

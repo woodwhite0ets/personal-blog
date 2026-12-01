@@ -3,9 +3,9 @@
     <SiteNav />
 
     <LogHeader
-      kicker="案例 · PROJECTS"
-      title="做过什么"
-      sub="五件事，都跑在自己的机器上或在线上跑着。每条写清解决什么问题、怎么做的、结果是什么。"
+      kicker="PROJECTS"
+      title="Selected work"
+      sub="Five things, all running on my own hardware or in production. Each one states the problem, the approach, and the result."
     />
 
     <main class="bk-wrap pj-main">
@@ -19,7 +19,7 @@
             </div>
             <p class="pj-sub">{{ p.subtitle }}</p>
             <p class="pj-summary">{{ p.summary }}</p>
-            <p v-if="p.result" class="pj-result">结果：{{ p.result }}</p>
+            <p v-if="p.result" class="pj-result">Result: {{ p.result }}</p>
             <p class="pj-stack">{{ p.stack.join(' · ') }}</p>
           </a>
         </li>

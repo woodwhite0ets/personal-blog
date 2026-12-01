@@ -123,9 +123,9 @@ function attachCodeCopy() {
     if (!code) return
     const text = code.textContent || ''
     const done = () => {
-      btn.textContent = '已复制'
+      btn.textContent = 'Copied'
       btn.classList.add('copied')
-      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied') }, 1500)
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied') }, 1500)
     }
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done))
     else fallbackCopy(text, done)
