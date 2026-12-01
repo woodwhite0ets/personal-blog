@@ -161,8 +161,9 @@ onMounted(async () => {
 })
 
 // 首页交互星场：透镜 + 涟漪保留；bounded=false 让星点铺满整页。
-// 第三个参数是封面圆盘的锚点，首屏像素标以它为圆心画大号版本。
-useStarField(homeRef, fieldRef, discRef, { bounded: false })
+// 第三个参数是封面圆盘的锚点，首屏像素标以它为圆心画大号版本；
+// heroMarkRatio 让标宽按盘径等比取整（1440 下盘 560 → mark 360）。
+useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 560 })
 </script>
 
 <style scoped>
@@ -218,13 +219,18 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false })
   align-items: flex-start;
 }
 /* 封面像素标锚点：只给 useStarField 圆心与柔光半径，本身不画内容。
-   桌面放在右上柔光区，避开左侧字标和右上 01/02 角标；窄屏缩到右下。 */
+   桌面放在封面右半区、垂直居中；盘径由 --bk-disc 控制，标按 360/560 的比例
+   画在盘心（1440 → 盘 560 / 标 360）。盘比标大，右缘会探出视口：
+   right 用 calc 把「标」的右距钉在 60px，探出的部分由 .bk-page 的
+   overflow-x: clip 收住，不产生横向滚动。窄屏缩到右下，仍避开正文。 */
 .bk-disc {
+  --bk-disc: 560px;
   position: absolute;
-  top: 148px;
-  right: max(var(--bk-pad), calc((100vw - var(--bk-w)) / 2));
-  width: 300px;
-  height: 300px;
+  top: 50%;
+  right: calc(60px - var(--bk-disc) * 0.178571);
+  width: var(--bk-disc);
+  height: var(--bk-disc);
+  transform: translateY(-50%);
   z-index: 0;
   pointer-events: none;
 }
@@ -409,14 +415,18 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false })
 .px-dot:focus-visible .px-dot-txt { opacity: 1; }
 
 @media (max-width: 1200px) {
-  .bk-disc { width: 240px; height: 240px; top: 136px; }
+  .bk-disc { --bk-disc: 480px; }
+}
+
+@media (max-width: 1024px) {
+  .bk-disc { --bk-disc: 380px; }
 }
 
 @media (max-width: 939px) {
   .px-screen { min-height: auto; padding: 88px 0 56px; }
   .px-cover { min-height: 86svh; }
   /* 单栏后没有右侧柔光区，缩到封面右下角，仍避开正文 */
-  .bk-disc { top: auto; bottom: 32px; right: 20px; width: 180px; height: 180px; }
+  .bk-disc { --bk-disc: 360px; top: auto; bottom: 32px; right: 20px; transform: none; }
   .px-screen-no { top: 72px; }
   .px-cover-brand { width: 52px; height: 37px; margin-bottom: 24px; }
   .px-cover .px-cover-brand { width: 52px; height: 37px; }
@@ -430,7 +440,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false })
 @media (max-width: 560px) {
   .px-screen { padding: 80px 0 48px; }
   .px-cover { min-height: 82svh; }
-  .bk-disc { bottom: 20px; right: 18px; width: 150px; height: 150px; }
+  .bk-disc { --bk-disc: 240px; bottom: 20px; right: 18px; }
   .px-cover .px-cover-brand { width: 44px; height: 31px; }
   .px-screen-no { top: 66px; }
   .px-row {
