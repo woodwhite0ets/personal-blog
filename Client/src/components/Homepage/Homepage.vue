@@ -75,7 +75,7 @@
               <li v-for="(p, i) in recent" :key="p.id" class="bk-index-item">
                 <router-link class="bk-row" :to="`/post/${p.slug || p.id}`">
                   <span class="bk-row-no">{{ archiveNo(total - i) }}</span>
-                  <span class="bk-row-title">{{ p.title }}</span>
+                  <span class="bk-row-title">{{ p.title }}<span v-if="p.is_pinned" class="bk-pin">置顶</span></span>
                   <span class="bk-row-topic">{{ topicOf(p) }}</span>
                   <span class="bk-row-meta">{{ metaLine(p) }}</span>
                   <span class="bk-row-sub">{{ metaLine(p) }}</span>
@@ -205,7 +205,8 @@ const total = ref(0)
 const loading = ref(true)
 const error = ref('')
 
-const latest = computed(() => posts.value[0] || null)
+// hero 取第一条非置顶（sort=latest 后端会把置顶排在最前，前端不重排列表）
+const latest = computed(() => posts.value.find((p) => !p.is_pinned) || posts.value[0] || null)
 const recent = computed(() => posts.value.slice(0, 6))
 
 // featured 不足 6 个补空位（占位不点、不报错）
@@ -327,6 +328,7 @@ onMounted(load)
   color: var(--faint);
   font-size: 0.75rem;
 }
+.bk-row-title .bk-pin { margin-left: 10px; vertical-align: 2px; }
 .bk-pin, .bk-latest-tag {
   font-family: var(--bk-mono);
   font-size: 10px;
