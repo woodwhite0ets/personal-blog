@@ -4,6 +4,11 @@
 
     <div class="verify-card">
       <div class="card-body">
+        <router-link class="auth-brand" to="/blog" aria-label="woodwhite 的博客，博客首页">
+          <span class="brand-mark-wrap" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
+          <span class="auth-brand-text">woodwhite</span>
+          <span class="auth-brand-sub">的博客</span>
+        </router-link>
         <!-- 加载中 -->
         <div v-if="loading" class="state deco-hero deco-hero-sm">
           <h1 class="auth-title">验证邮箱</h1>
@@ -41,6 +46,9 @@
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuth } from '../../stores/auth.js'
+import PixelMark from '../common/PixelMark.vue'
+import { applyPageMeta } from '../../utils/seo.js'
+import { SITE } from '../../data/routeMeta.js'
 
 const route = useRoute()
 const { fetchMe } = useAuth()
@@ -53,6 +61,11 @@ const errorMessage = ref('')
 const username = ref('')
 
 onMounted(async () => {
+  applyPageMeta({
+    title: '验证邮箱 — woodwhite 的博客',
+    description: '验证 woodwhite 的博客注册邮箱。',
+    canonical: `${SITE.blog}/login`,
+  })
   try {
     const token = route.params.token
     const res = await fetch(`${API_BASE}/auth/verify-email/${token}`)

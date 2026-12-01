@@ -6,8 +6,13 @@
 
     <div class="login-card">
       <div class="card-body">
+        <router-link class="auth-brand" to="/blog" aria-label="woodwhite 的博客，博客首页">
+          <span class="brand-mark-wrap" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
+          <span class="auth-brand-text">woodwhite</span>
+          <span class="auth-brand-sub">的博客</span>
+        </router-link>
         <div class="header deco-hero deco-hero-sm">
-          <h1 class="login-title">woodwhite@blog</h1>
+          <h1 class="login-title">登录</h1>
           <p class="subtitle">登录以继续</p>
         </div>
  
@@ -109,6 +114,7 @@
 import { reactive, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuth } from '../../stores/auth.js'
+import PixelMark from '../common/PixelMark.vue'
 
 const router = useRouter()
 const route = useRoute()

@@ -1,27 +1,26 @@
 <template>
-  <div class="pl-page">
-    <div class="page-wash" aria-hidden="true"></div>
+  <div class="blog-page bk-page">
     <SiteNav />
 
-    <main class="pl-main">
-      <header class="pl-head">
-        <p class="pl-kicker">案例</p>
-        <h1 class="pl-title">做过什么</h1>
-        <p class="pl-lead">五件事，都跑在自己的机器上或在线上跑着。每条写清解决什么问题、怎么做的、结果是什么。</p>
-      </header>
+    <LogHeader
+      kicker="案例 · PROJECTS"
+      title="做过什么"
+      sub="五件事，都跑在自己的机器上或在线上跑着。每条写清解决什么问题、怎么做的、结果是什么。"
+    />
 
-      <ul class="pl-list">
-        <li v-for="p in projects" :key="p.slug" class="pl-item">
-          <a :href="`${COMPANY}/work/${p.slug}`" class="pl-link">
-            <div class="pl-line">
-              <span class="pl-name">{{ p.name }}</span>
-              <span class="pl-status">{{ p.status }}</span>
-              <time class="pl-period">{{ p.period }}</time>
+    <main class="bk-wrap pj-main">
+      <ul class="pj-list">
+        <li v-for="p in projects" :key="p.slug" class="pj-item">
+          <a :href="`${COMPANY}/work/${p.slug}`" class="pj-link">
+            <div class="pj-line">
+              <span class="pj-name">{{ p.name }}</span>
+              <span class="pj-status">{{ p.status }}</span>
+              <time class="pj-period">{{ p.period }}</time>
             </div>
-            <p class="pl-sub">{{ p.subtitle }}</p>
-            <p class="pl-summary">{{ p.summary }}</p>
-            <p v-if="p.result" class="pl-result">结果：{{ p.result }}</p>
-            <p class="pl-stack">{{ p.stack.join(' · ') }}</p>
+            <p class="pj-sub">{{ p.subtitle }}</p>
+            <p class="pj-summary">{{ p.summary }}</p>
+            <p v-if="p.result" class="pj-result">结果：{{ p.result }}</p>
+            <p class="pj-stack">{{ p.stack.join(' · ') }}</p>
           </a>
         </li>
       </ul>
@@ -34,6 +33,7 @@
 <script setup>
 import SiteNav from '../common/SiteNav.vue'
 import SiteFooter from '../common/SiteFooter.vue'
+import LogHeader from '../common/LogHeader.vue'
 import { projects } from '../../data/projects.js'
 import { SITE } from '../../data/routeMeta.js'
 
@@ -41,38 +41,72 @@ import { SITE } from '../../data/routeMeta.js'
 const COMPANY = SITE.company
 </script>
 
-
-
 <style scoped>
-.pl-page { min-height: 100dvh; background-color: var(--bg); color: var(--text); }
-.pl-main { max-width: var(--page-w); margin: 0 auto; padding: 64px var(--page-pad) 104px; }
-.pl-head { padding-bottom: 24px; border-bottom: 1px solid var(--border); }
-.pl-kicker { margin: 0 0 8px; font-size: 0.75rem; letter-spacing: .08em; color: var(--text-dim); }
-.pl-title {
-  margin: 0;
-  letter-spacing: -0.025em; color: var(--text-bright);
+.pj-main { padding-top: 34px; padding-bottom: 76px; }
+.pj-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.pj-item { border-bottom: 1px solid var(--line); }
+.pj-link {
+  display: block;
+  padding: 24px 0;
+  text-decoration: none;
+  border-radius: 0;
 }
-.pl-lead { margin: 12px 0 0; max-width: 64ch; font-size: 0.875rem; line-height: 1.75; color: var(--text-secondary); }
-
-.pl-list { list-style: none; margin: 0; padding: 0; }
-.pl-item { border-bottom: 1px solid var(--border); }
-.pl-link { display: block; padding: 22px 2px; text-decoration: none; }
-.pl-link:hover .pl-name { color: var(--accent); }
-.pl-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-.pl-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.pl-name { font-size: 1.0625rem; font-weight: 650; color: var(--text-bright); }
-.pl-status {
-  font-size: 0.6875rem; color: var(--text-dim); padding: 1px 8px;
-  border: 1px solid var(--border); border-radius: 999px;
+.pj-link:hover .pj-name { color: var(--signal-hover); }
+.pj-link:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+.pj-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pj-name {
+  font-family: var(--bk-serif);
+  font-weight: 300;
+  font-size: 21px;
+  line-height: 1.45;
+  letter-spacing: 0.015em;
+  color: var(--ink);
+  transition: color var(--dur-hover) var(--ease-out);
 }
-.pl-period { margin-left: auto; font-size: 0.75rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
-.pl-sub { margin: 6px 0 0; font-size: 0.875rem; color: var(--text-secondary); }
-.pl-result { margin: 6px 0 0; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.6; color: var(--text-secondary); }
-.pl-summary { margin: 8px 0 0; font-size: 0.875rem; line-height: 1.7; color: var(--text-secondary); max-width: 80ch; }
-.pl-stack { margin: 8px 0 0; font-size: 0.6875rem; color: var(--text-faint); font-family: ui-monospace, monospace; }
+.pj-status {
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font-family: var(--bk-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+}
+.pj-period {
+  margin-left: auto;
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+}
+.pj-sub { margin: 7px 0 0; font-size: 0.875rem; color: var(--text-secondary); }
+.pj-summary {
+  margin: 8px 0 0;
+  max-width: 80ch;
+  font-size: 0.875rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+.pj-result {
+  margin: 7px 0 0;
+  font-family: var(--bk-mono);
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+.pj-stack {
+  margin: 8px 0 0;
+  font-family: var(--bk-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
 
 @media (max-width: 720px) {
-  .pl-main { padding: 40px 20px 72px; }
-  .pl-period { margin-left: 0; }
+  .pj-main { padding-top: 22px; padding-bottom: 56px; }
+  .pj-link { padding: 20px 0; }
+  .pj-period { margin-left: 0; }
+  .pj-name { font-size: 19px; }
 }
 </style>

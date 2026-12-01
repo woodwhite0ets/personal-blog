@@ -1,6 +1,5 @@
 <template>
-  <header ref="rootRef" class="bk-head-field" data-pattern="halo">
-    <canvas ref="fieldRef" class="bk-field" aria-hidden="true"></canvas>
+  <header class="bk-head-field" data-pattern="halo">
     <div class="bk-wrap bk-head-inner">
       <div class="bk-head-text">
         <p class="bk-kicker">{{ kicker }}</p>
@@ -14,7 +13,6 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useStarField } from '../../composables/useStarField.js'
 
 defineProps({
   kicker: { type: String, default: '' },
@@ -22,9 +20,7 @@ defineProps({
   sub: { type: String, default: '' },
 })
 
-// 列表页：星场只画在页头这一段，不挂指针透镜/涟漪（interactive: false）
-const rootRef = ref(null)
-const fieldRef = ref(null)
+// 星场由 App 里的 BlogBackdrop 统一画；这里只留 [data-pattern] 与圆盘位置，
+// 让全局背景在页头合成同一枚像素标识。
 const discRef = ref(null)
-useStarField(rootRef, fieldRef, discRef, { interactive: false, bounded: true })
 </script>

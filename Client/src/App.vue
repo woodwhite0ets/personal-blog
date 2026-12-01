@@ -1,8 +1,15 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { useAuth } from './stores/auth.js'
+import BlogBackdrop from './components/common/BlogBackdrop.vue'
+import { isBlogDarkPath } from './utils/theme.js'
 
 const { fetchMe } = useAuth()
+const route = useRoute()
+
+// /blog 首页自己挂交互星场；其余博客路由共用这一层固定背景。
+const showBlogField = computed(() => isBlogDarkPath(route.path) && route.path !== '/blog')
 
 // 滚动进度线由 CSS scroll-driven 动画驱动（见 style.css .scroll-progress）；
 // 「回到顶部」按钮的显隐用 IntersectionObserver 观察顶部哨兵，不再监听 scroll。
@@ -28,6 +35,7 @@ onUnmounted(() => { if (topObserver) topObserver.disconnect() })
   <div id="app">
     <a href="#main-content" class="skip-link">跳到主内容</a>
     <div class="scroll-progress" aria-hidden="true"></div>
+    <BlogBackdrop v-if="showBlogField" />
     <div id="scroll-sentinel" aria-hidden="true"></div>
     <main id="main-content" tabindex="-1">
       <router-view v-slot="{ Component }">

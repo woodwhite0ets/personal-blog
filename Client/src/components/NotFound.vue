@@ -14,21 +14,27 @@
     </div>
   </CompanyShell>
 
-  <!-- 博客域：保持原来的排版语言 -->
-  <div v-else class="nf-page">
-    <span class="edge-label" aria-hidden="true">404 · woodwhite 的博客</span>
-    <div class="nf-inner deco-hero">
-      <p class="nf-code">404</p>
+  <!-- 博客域：深色档案壳 + 顶栏 + 星点底 + 像素标识 -->
+  <div v-else class="blog-page bk-page nf-page">
+    <SiteNav />
+    <main class="bk-wrap nf-main">
+      <router-link class="nf-brand" to="/blog" aria-label="woodwhite 的博客，博客首页">
+        <span class="nf-mark" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
+        <span class="nf-brand-text">woodwhite</span>
+        <span class="nf-brand-sub">的博客</span>
+      </router-link>
+      <p class="bk-kicker">404 · NOT FOUND</p>
       <h1 class="nf-title">这一页不见了</h1>
       <p class="nf-text">你要找的内容可能已被移动或删除。</p>
       <router-link to="/blog" class="nf-link">回到首页</router-link>
-      <span class="deco-end" aria-hidden="true"></span>
-    </div>
+    </main>
   </div>
 </template>
 
 <script setup>
 import { defineAsyncComponent, onMounted } from 'vue'
+import SiteNav from './common/SiteNav.vue'
+import PixelMark from './common/PixelMark.vue'
 import { isCompanyHost } from '../utils/host.js'
 
 // 公司壳只在公司域 404 才加载；博客域不把公司样式带进页面
@@ -53,44 +59,68 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.nf-page {
-  min-height: 72vh;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 96px 24px;
-  display: flex;
+.nf-main { padding-top: 72px; padding-bottom: 120px; }
+.nf-brand {
+  display: inline-flex;
   align-items: center;
-}
-.nf-inner { width: 100%; text-align: left; }
-.nf-code {
-  margin: 0 0 12px;
-  color: var(--accent);
-  font-family: var(--font-hand);
-  font-size: clamp(4rem, 12vw, 7.5rem);
-  line-height: .9;
-}
-.nf-title {
-  margin: 0;
-  padding: 0 0 18px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-bright);
-  font-family: var(--font-hand);
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  font-weight: 400;
-  line-height: 1.15;
-}
-.nf-text { margin: 20px 0 28px; color: var(--text-dim); font-size: 1rem; }
-.nf-link {
-  color: var(--accent);
+  gap: 8px;
+  margin-bottom: 44px;
+  color: var(--ink);
   text-decoration: none;
-  font-size: 1rem;
-
-  border-bottom: 1px solid var(--accent);
-  padding-bottom: 3px;
 }
-.nf-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.nf-mark {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+}
+.nf-mark .brand-mark-img { width: 28px; height: 20px; }
+.nf-brand-text {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.nf-brand-sub {
+  font-family: var(--bk-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--faint);
+}
+.nf-brand:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
+.nf-title {
+  margin: 12px 0 0;
+  font-family: var(--bk-serif);
+  font-weight: 300;
+  font-size: clamp(44px, 7vw, 84px);
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.nf-text {
+  margin: 18px 0 30px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+.nf-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--bk-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.nf-link:hover { color: var(--ink); border-color: var(--ink); }
+.nf-link:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
 @media (max-width: 860px) {
-  .nf-page { padding: 64px 24px; }
+  .nf-main { padding-top: 52px; padding-bottom: 88px; }
+  .nf-brand { margin-bottom: 36px; }
 }
 
 .co-nf-code {

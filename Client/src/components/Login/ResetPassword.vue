@@ -4,6 +4,11 @@
 
     <div class="card">
       <div class="card-body">
+        <router-link class="auth-brand" to="/blog" aria-label="woodwhite 的博客，博客首页">
+          <span class="brand-mark-wrap" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
+          <span class="auth-brand-text">woodwhite</span>
+          <span class="auth-brand-sub">的博客</span>
+        </router-link>
         <div class="header deco-hero deco-hero-sm">
           <h1 class="auth-title">重置密码</h1>
           <p class="subtitle">
@@ -71,10 +76,21 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import PixelMark from '../common/PixelMark.vue'
+import { applyPageMeta } from '../../utils/seo.js'
+import { SITE } from '../../data/routeMeta.js'
 
 const route = useRoute()
+
+onMounted(() => {
+  applyPageMeta({
+    title: '重置密码 — woodwhite 的博客',
+    description: '重置 woodwhite 的博客账号密码。',
+    canonical: `${SITE.blog}/login`,
+  })
+})
 
 const form = reactive({ password: '', confirm: '' })
 const errors = reactive({ password: '', confirm: '' })

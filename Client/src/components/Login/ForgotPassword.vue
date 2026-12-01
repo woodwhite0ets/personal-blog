@@ -4,6 +4,11 @@
 
     <div class="card">
       <div class="card-body">
+        <router-link class="auth-brand" to="/blog" aria-label="woodwhite 的博客，博客首页">
+          <span class="brand-mark-wrap" aria-hidden="true"><PixelMark class="brand-mark-img" /></span>
+          <span class="auth-brand-text">woodwhite</span>
+          <span class="auth-brand-sub">的博客</span>
+        </router-link>
         <div class="header deco-hero deco-hero-sm">
           <h1 class="auth-title">找回密码</h1>
           <p class="subtitle">
@@ -56,6 +61,7 @@
 
 <script setup>
 import { reactive, ref } from 'vue'
+import PixelMark from '../common/PixelMark.vue'
 
 const form = reactive({ email: '' })
 const errors = reactive({ email: '' })

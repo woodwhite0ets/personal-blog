@@ -627,10 +627,10 @@ onBeforeUnmount(() => { resetSeoMeta() })
 <style scoped>
 .post-detail-page {
   min-height: 100dvh;
-  background: var(--ground);
+  background: transparent;
   color: var(--text);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* 顶栏下一条 1px 阅读进度线（滚动驱动，无 JS）；不支持时直接不显示 */
@@ -744,6 +744,7 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
   max-width: 68ch;
   margin: 0 auto;
   padding: 52px 24px 0;
+  background: var(--ground);
 }
 .post-head { margin-bottom: 34px; }
 .post-kicker {
@@ -962,6 +963,7 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
   max-width: 68ch;
   margin: 0 auto;
   padding: 0 24px 56px;
+  background: var(--ground);
 }
 .comment-head {
   display: flex;
