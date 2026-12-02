@@ -23,7 +23,7 @@
             <BrandMark class="px-cover-brand" />
             <p class="bk-kicker px-cover-kicker">WOODWHITE · JOURNAL</p>
             <h1 id="px-h-cover" class="px-cover-title">woodwhite's blog<span class="px-caret" aria-hidden="true"></span></h1>
-            <p class="px-cover-lead">做系统、训模型，把 AI 落到具体业务里。</p>
+            <p class="px-cover-lead">做系统、接模型，把 AI 落到具体业务里。</p>
           </div>
           <!-- 封面像素标的锚点：只给星场圆心与柔光半径，本身不画内容。
                1200 起它占右栏自己的列（不再绝对定位），840–1199 在右半区按比例缩，
