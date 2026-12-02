@@ -255,7 +255,8 @@ watchEffect(() => {
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 .ct-page { min-height: 100dvh; background-color: var(--bg); color: var(--text); overflow-x: clip; }
-.ct-main { max-width: none; margin: 0 auto; padding: var(--sp-6) var(--page-gutter) var(--sp-7); }
+/* .bk-wrap 已经在版心轴内（tokens.css §3 --page-edge），横 padding 再加 gutter 会二次内缩 */
+.ct-main { max-width: none; margin: 0 auto; padding: var(--sp-6) 0 var(--sp-7); }
 
 .ct-head { padding-bottom: 28px; border-bottom: 1px solid var(--border); }
 .ct-kicker { margin: 0 0 10px; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: .08em; color: var(--text-faint); }
@@ -386,7 +387,7 @@ watchEffect(() => {
 .ct-next-link:hover { color: var(--accent); }
 
 @media (max-width: 720px) {
-  .ct-main { padding: 40px 20px 80px; }
+  .ct-main { padding: 40px 0 80px; }
   .ct-facts > div { padding-right: 18px; margin-right: 18px; }
   .ct-item { padding: 14px 0; margin: 0; }
   .ct-item-meta { margin-left: 0; width: 100%; gap: 12px; }
@@ -400,7 +401,7 @@ watchEffect(() => {
 
 /* 详情页：材料在左、做法在右。原来两段都缩在 545px 的窄栏里，
    旁边 800px 空着，页头却横贯整页，看起来像没排完。 */
-.ct-main--detail { max-width: 1060px; }
+.ct-main--detail { max-width: 1060px; margin-inline: 0 auto; }
 .ct-cols { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 56px; align-items: start; }
 .ct-cols .ct-sec { margin-top: 34px; }
 @media (max-width: 900px) {

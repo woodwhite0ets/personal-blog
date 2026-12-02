@@ -552,7 +552,8 @@ onMounted(async () => {
 
 <style scoped>
 .ad-page { min-height: 100dvh; background-color: var(--bg); color: var(--text); }
-.ad-main { max-width: none; margin: 0 auto; padding: var(--sp-6) var(--page-gutter) var(--sp-7); }
+/* .bk-wrap 已经在版心轴内（tokens.css §3 --page-edge），横 padding 再加 gutter 会二次内缩 */
+.ad-main { max-width: none; margin: 0 auto; padding: var(--sp-6) 0 var(--sp-7); }
 
 /* 页头 */
 .ad-head { padding-bottom: 20px; border-bottom: 1px solid var(--border); }
@@ -719,7 +720,7 @@ onMounted(async () => {
 }
 
 @media (max-width: 560px) {
-  .ad-main { padding: 48px 16px 80px; }
+  .ad-main { padding: 48px 0 80px; }
   .ad-overview { gap: 18px 28px; }
   .ad-stats { margin-left: 0; width: 100%; }
   .ad-bar-row { grid-template-columns: 1fr auto; }
@@ -731,7 +732,7 @@ onMounted(async () => {
 }
 
 /* ---------- 深色档案体系的覆盖：页头由 LogHeader 承担，这里只保留内容 ---------- */
-.ad-main { max-width: none; margin: 0 auto; padding: var(--sp-4) var(--page-gutter) var(--sp-6); }
+.ad-main { max-width: none; margin: 0 auto; padding: var(--sp-4) 0 var(--sp-6); }
 .ad-overview {
   gap: 18px 44px; margin: 0 0 22px; padding: 14px 0;
   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);

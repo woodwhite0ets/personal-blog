@@ -733,14 +733,24 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
   border-bottom: 1px solid var(--line);
 }
 
-/* ---------- 文章 ---------- */
-.cover-wrap { max-width: 68ch; margin: 40px auto 0; padding: 0 24px; }
+/* ---------- 文章 ----------
+   版心：与首页/列表同一条轴（tokens.css §3）——左缘恒等于站点版心左缘
+   （--page-edge，无滚动条实测 1440→80 / 1920→320 / 2560→640），不再按视口居中；
+
+   列宽取 min(--measure, --page-inner)：在 16px 下 68ch ≈ 721px，正文（17px 衬线）
+   落在 64ch，仍在 68ch 上限内；标题块与正文同宽，不会「标题比正文宽一截」。 */
+.cover-wrap,
+.post-article {
+  width: min(var(--measure), var(--page-inner));
+  margin-left: var(--page-edge);
+  margin-right: auto;
+  padding-inline: 0;
+}
+.cover-wrap { margin-block: 40px 0; }
 .cover-img { width: 100%; border: 1px solid var(--line); background: var(--deeper); }
 
 .post-article {
-  max-width: 68ch;
-  margin: 0 auto;
-  padding: 52px 24px 0;
+  padding-block: 52px 0;
   /* 页头让星场透上来（像素标在正文之上可见），阅读面单独保底 */
   background: transparent;
 }
@@ -1092,10 +1102,12 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
 }
 @media (max-width: 720px) {
   .read-progress { top: 56px; }
-  .post-article { padding: 34px 20px 0; }
+  /* 窄屏只留纵向内距：横内距由版心轴（--page-edge = gutter 20px）给，
+     再叠 20px 会让正文比列表页多缩一档（40 vs 20）。 */
+  .post-article { padding: 34px 0 0; }
   .post-head { padding-right: 100px; }
   .post-head-disc { top: auto; bottom: 0; right: 0; width: 96px; height: 80px; }
-  .cover-wrap { padding: 0 20px; margin-top: 28px; }
+  .cover-wrap { margin-top: 28px; }
   .post-title { font-size: 32px; }
   .post-nav { gap: 0 16px; }
   .post-nav-title { font-size: 15px; }
