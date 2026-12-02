@@ -13,8 +13,9 @@
 //   translateY(0) / clip inset(0) 上，见 styles/motion.css）。
 //
 // 文字不长挂 opacity:0：每个入场动画都从「第 0 帧即隐藏」的 backwards
-//   填充起步，且起跑偏移 ≤200ms（mv2 最大 160ms），h1 的 clip 揭示用
-//   ease-out 前段快速露出；另加 1.6s 死手开关，到点仍未落终态的一律 finish()。
+//   填充起步，且起跑偏移 ≤210ms（mv2 最大 160ms）；mv1/2 的 h1 是整块
+//   clip 揭示（ease-out 前段快速露出），mv3 的 h1 改为逐字打字（见下）；
+//   另加 3.2s 死手开关，到点仍未落终态的一律 finish()。
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { reducedMotion } from '../utils/motion.js'
 
@@ -24,8 +25,9 @@ const EASE_OUT = 'cubic-bezier(.22,.61,.36,1)'
 const EASE_CLIP = 'cubic-bezier(.16,.84,.24,1)'
 // 屏间过渡的时长（deck 翻页一次的时间感）
 const FLIP_MS = 480
-// 死手开关：入场开跑 1.6s 后还挂着的动画一律 finish（落终态，不跳变）
-const SAFETY_MS = 1600
+// 死手开关：入场开跑 3.2s 后还挂着的动画一律 finish（落终态，不跳变）
+// （mv3 的 h1 是逐字打字：16 字符 × 110ms ≈ 1.8s，窗口跟着放宽）
+const SAFETY_MS = 3200
 
 // ------------------------------------------------------------
 // 三档参数表（设计稿逐条对照）
@@ -33,6 +35,7 @@ const SAFETY_MS = 1600
 //   rise  位移起点(px)    h1/title clip 揭示时长    head 目录屏小标
 //   flip  ahead 新屏提前 / retract 旧屏标题收回 / parallax 视差位移上限
 //   caret / countUp / dots / typing：叙事件（0 = 本档不做）
+//   typing 同时是 mv3 的 h1 打字节奏（每字符 ms）与目录编号逐位的步长
 // ------------------------------------------------------------
 const PLAN = {
   1: {
@@ -58,15 +61,15 @@ const PLAN = {
     caret: 0, countUp: 0, dots: 0, typing: 0,
   },
   3: {
-    kicker: { dur: 240, off: 0, stg: 18, rise: 6 },
-    h1: { dur: 520, off: 80 },
-    lead: { dur: 260, off: 160, stg: 60, rise: 8 },
-    disc: { dur: 500, off: 120 },
-    head: { dur: 240, off: 0, rise: 6 },
-    title: { dur: 520, off: 40 },
-    row: { dur: 300, stg: 40, rise: 12 },
-    flip: { ahead: 120, retract: 240, parallax: 24 },
-    caret: 600, countUp: 800, dots: 60, typing: 120,
+    kicker: { dur: 320, off: 0, stg: 26, rise: 6 },
+    h1: { dur: 700, off: 110 },
+    lead: { dur: 340, off: 210, stg: 80, rise: 8 },
+    disc: { dur: 680, off: 160 },
+    head: { dur: 320, off: 0, rise: 6 },
+    title: { dur: 700, off: 50 },
+    row: { dur: 400, stg: 60, rise: 12 },
+    flip: { ahead: 160, retract: 340, parallax: 24 },
+    countUp: 1100, dots: 85, typing: 110,
   },
 }
 
@@ -169,46 +172,217 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
   }
 
   // ----------------------------------------------------------
-  // mv=3 · 编辑器光标：贴在 h1 末行行尾，左→右扫两次后收掉（终态 opacity 0）
-  // 位置只用 Range 量一次（读），光标本身绝对定位 → 不动 h1 的行盒与折行。
+  // mv=3 · h1 逐字打字 + 编辑器光标
+  // 精准口径：只用 Range 逐字符取 getBoundingClientRect，一处都不估算。
+  //   1) 逐字 rect.top 分组成「视觉行」（行数不写死），行内字符原样搬进
+  //      <span class="mv-line">，不增删字符 → h1.textContent 与改前逐字相同；
+  //   2) 每行一条 clip-path: inset(0 X% 0 0)，X = 该字符实测右缘到行盒右缘的
+  //      剩余空白 / 行盒宽；step-end 让字符一个个“跳”出来，不做整行擦除；
+  //   3) 光标跟「已出现字符」的 rect.right 走，高度取该行 rect.height（scaleY）；
+  //      打字期间常亮，整段打完停 300ms 再淡出。
+  // 行是按当前宽度量的，所以 resize 时还原成整段（可见终态），下次出场重新量。
   // ----------------------------------------------------------
-  function caretAt(h1, delay, dur) {
-    const el = q('.px-caret')
-    if (!el || !h1 || !dur) return
-    if (!document.fonts || document.fonts.status === 'loaded') { paintCaret(el, h1, delay, dur); return }
-    // 字体未就绪时量到的是回退字体的行尾（光标会停在半路）：等 fonts.ready 再量，
-    // delay 按已经过的时间回收，整体仍然落在「h1 揭完 → 600ms 扫两次」的窗口里。
-    const deadline = performance.now() + delay
-    document.fonts.ready.then(() => {
-      if (!enabled) return
-      paintCaret(el, h1, Math.max(0, deadline - performance.now()), dur)
-    })
+  const CARET_HOLD_MS = 300
+  const CARET_FADE_MS = 200
+  const FONT_WAIT_MS = 800 // 等字体就绪的上限；超了就量不准，干脆不打字
+  const CARET_BASE_H = 24 // motion.css 里 .px-caret 的静态高度，scaleY 归一到行高
+  const CLIP_HIDDEN = 'inset(0 100% 0 0)'
+  const CLIP_SHOWN = 'inset(0 0 0 0)'
+
+  let titlePlain = '' // h1 原始文本（拆行前读一次）
+  let titleCache = null // { h1, box, lines, flat, pos, start }
+  let titleRO = null
+
+  // h1 的原始文本：只在第一次拆行前读；拆行后 textContent 仍与它逐字相同
+  function titleText(h1) {
+    if (!titlePlain) {
+      let s = ''
+      h1.childNodes.forEach((n) => { if (n.nodeType === 3) s += n.data })
+      titlePlain = s
+    }
+    return titlePlain
   }
 
-  function paintCaret(el, h1, delay, dur) {
-    const box = h1.getBoundingClientRect()
-    if (!box.width) return
-    let rect = null
-    const node = h1.firstChild
-    if (node && node.nodeType === 3 && node.length) {
-      const range = document.createRange()
-      range.setStart(node, node.length - 1)
-      range.setEnd(node, node.length)
-      rect = range.getBoundingClientRect()
+  // Range 逐字符量一个文本节点，几何一律相对 box（这里是 h1 盒）
+  function charBoxes(node, box) {
+    const out = []
+    for (let i = 0; i < node.length; i++) {
+      const r = document.createRange()
+      r.setStart(node, i)
+      r.setEnd(node, i + 1)
+      const b = r.getBoundingClientRect()
+      out.push({
+        left: b.left - box.left,
+        right: b.right - box.left,
+        top: b.top - box.top,
+        h: b.height,
+      })
     }
-    const lineH = rect && rect.height ? rect.height : box.height
-    const baseTop = rect ? rect.top : box.top
-    // 行尾 x 夹在盒内，绝不让光标把首页撑出横向滚动
-    const endX = Math.max(8, Math.min(box.width - 6, (rect ? rect.right : box.right) - box.left + 5))
-    const y = Math.max(0, baseTop - box.top + (lineH - 24) / 2)
+    return out
+  }
+
+  // 把 h1 按视觉行拆成 .mv-line，并量出每个字符的实测几何（结果缓存到 resize）
+  function splitTitle(h1) {
+    if (titleCache && titleCache.h1 === h1) return titleCache
+    const text = titleText(h1)
+    if (!text.trim()) return null
+    const caret = h1.querySelector('.px-caret')
+    // 先还原成整段，量的是浏览器真实的折行（text-wrap: balance 也一样）
+    h1.textContent = text
+    const node = h1.firstChild
+    if (!node || node.nodeType !== 3) return null
+    const hb = h1.getBoundingClientRect()
+    const boxes = charBoxes(node, hb)
+    // 视觉行分组：以 rect.top 为准。折行处的空格 0 宽、rect 仍落在上一行，
+    // 所以它会跟着上一行走（字符顺序不变，textContent 一字不差）。
+    const groups = []
+    boxes.forEach((b, i) => {
+      const last = groups[groups.length - 1]
+      if (!last || (b.h > 0 && Math.abs(b.top - last.top) >= 1)) {
+        groups.push({ top: b.top, text: text[i] })
+      } else {
+        last.text += text[i]
+      }
+    })
+    if (!groups.length) return null
+    const frag = document.createDocumentFragment()
+    const spans = groups.map((g) => {
+      const s = document.createElement('span')
+      s.className = 'mv-line'
+      s.textContent = g.text
+      frag.appendChild(s)
+      return s
+    })
+    h1.textContent = ''
+    h1.appendChild(frag)
+    if (caret) h1.appendChild(caret) // 光标留在 h1 末尾（absolute，不进文案流）
+    // 拆行后 h1 的 max-content 只剩「最长那一行」（原本的折行信息在盒子宽度上），
+    // 拿拆前实测宽度钉回去：h1 盒子几何一分不动，行盒宽也才是关键帧百分比的基准
+    h1.style.width = `${hb.width}px`
+    // 拆完再量一遍：关键帧数值一律来自「现在 DOM 里真实的这一行」
+    const lines = spans.map((s) => {
+      const box = s.getBoundingClientRect()
+      return { el: s, w: box.width, left: box.left - hb.left, chars: charBoxes(s.firstChild, hb) }
+    })
+    const flat = []
+    lines.forEach((line, li) => line.chars.forEach((c) => flat.push({ ...c, li })))
+    if (!flat.length) return null
+    const pos = flat.map((c, j) => {
+      const next = flat[j + 1]
+      // 换行那一刻光标先跳到下一行行首（像真编辑器），否则停在已出现字符右缘
+      return next && next.li !== c.li
+        ? { x: next.left, y: next.top, h: next.h }
+        : { x: c.right, y: c.top, h: c.h }
+    })
+    titleCache = {
+      h1,
+      box: h1.getBoundingClientRect(), // 拆行后的盒子（= 拆前），ResizeObserver 拿它比对
+      lines,
+      flat,
+      pos,
+      start: { x: flat[0].left, y: flat[0].top, h: flat[0].h },
+    }
+    return titleCache
+  }
+
+  // 字体未就绪前先按住整块（只在这几毫秒里），量完立刻换成逐行打字。
+  // 量出来的 delay 按已经过的时间回收，打字仍在原定的那一刻起跑。
+  // 字体迟迟不来（>FONT_WAIT_MS）就不赌了：还原成整段可见，不做可能量错的行拆分。
+  function typeTitle(h1, delay) {
+    clear(h1)
+    watchTitle(h1)
+    const hold = anim(h1, [{ clipPath: CLIP_HIDDEN }, { clipPath: CLIP_HIDDEN }], { duration: 1, fill: 'forwards' })
+    const deadline = performance.now() + delay
+    let settled = false
+    const go = () => {
+      if (settled) return
+      settled = true
+      if (!enabled) { hold?.cancel(); return }
+      const state = splitTitle(h1)
+      clear(h1) // 收掉“按住”那条（含 anims 记账）
+      if (!state) return // 量不出来 → 落终态：整段直接可见
+      paintTyping(state, Math.max(0, deadline - performance.now()))
+    }
+    if (document.fonts && document.fonts.status !== 'loaded') {
+      document.fonts.ready.then(go, go)
+      window.setTimeout(() => {
+        if (settled) return
+        settled = true
+        clear(h1) // 字体还没好：落终态（整段可见），下次出场再量再打
+      }, FONT_WAIT_MS)
+    } else {
+      go()
+    }
+  }
+
+  function paintTyping(state, delay) {
+    const typing = plan.typing
+    if (!typing) return
+    // 1) 逐行 clip：每行从「一个字都没出现」推到 inset(0 0 0 0)，行间不重叠
+    let at = delay
+    state.lines.forEach((line) => {
+      const n = line.chars.length
+      const keys = [{ offset: 0, clipPath: CLIP_HIDDEN, easing: 'step-end' }]
+      // 第 i 个字符（0 起）在 (i+1)/n 处跳出；末字符由 offset 1 的终帧一起给出
+      for (let i = 0; i < n - 1; i++) {
+        const rest = Math.max(0, line.w - (line.chars[i].right - line.left))
+        keys.push({
+          offset: (i + 1) / n,
+          clipPath: `inset(0 ${((rest / line.w) * 100).toFixed(3)}% 0 0)`,
+          easing: 'step-end',
+        })
+      }
+      keys.push({ offset: 1, clipPath: CLIP_SHOWN })
+      clear(line.el)
+      // fill backwards：第 2 行在第 1 行打字期间必须一直是「没出现」的样子
+      anim(line.el, keys, { duration: n * typing, delay: at, easing: 'linear', fill: 'backwards' })
+      at += n * typing
+    })
+    // 2) 光标：跟已出现字符的 rect.right 走，scaleY 对齐该行 rect.height
+    const el = q('.px-caret')
+    if (!el) return
+    const total = state.flat.length * typing
+    const dur = total + CARET_HOLD_MS + CARET_FADE_MS
+    const tf = (p) => `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) scaleY(${(p.h / CARET_BASE_H).toFixed(4)})`
+    const keys = [{ offset: 0, opacity: 1, transform: tf(state.start), easing: 'step-end' }]
+    state.pos.forEach((p, j) => {
+      keys.push({ offset: ((j + 1) * typing) / dur, opacity: 1, transform: tf(p), easing: 'step-end' })
+    })
+    const last = state.pos[state.pos.length - 1]
+    keys.push({ offset: (total + CARET_HOLD_MS) / dur, opacity: 1, transform: tf(last), easing: EASE_OUT })
+    keys.push({ offset: 1, opacity: 0, transform: tf(last) })
     clear(el)
-    // 0→末行行尾、瞬回行首、再扫一次（2 次扫过，600ms）
-    const keys = [[0, 0], [0.42, endX], [0.5, 0], [0.92, endX], [1, endX]]
-    anim(el, keys.map(([offset, x]) => ({
-      offset,
-      opacity: 1,
-      transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`,
-    })), { duration: dur, delay, easing: 'linear', fill: 'none' })
+    anim(el, keys, { duration: dur, delay, easing: 'linear', fill: 'none' })
+    // 打字比其他入场长：安全网按这条自己的窗口重算，不能把打到一半的 h1 提前 finish
+    armSafety(delay + dur + 200)
+  }
+
+  // 行是按旧宽度量的：盒子真的变了才还原成整段（可见终态），下次出场重新量。
+  // 不用 window resize：首帧的 resize 事件会误伤刚拆好的行。
+  function watchTitle(h1) {
+    if (!window.ResizeObserver || titleRO || !h1) return
+    titleRO = new ResizeObserver(resetTitleIfResized)
+    titleRO.observe(h1)
+  }
+
+  function resetTitleIfResized() {
+    const cache = titleCache
+    if (!cache) return
+    const r = cache.h1.getBoundingClientRect()
+    if (Math.abs(r.width - cache.box.width) < 1 && Math.abs(r.height - cache.box.height) < 1) return
+    restoreTitle(cache.h1)
+    titleCache = null
+  }
+
+  // 还原成整段纯文本（可见终态）+ 收掉光标动画（CSS 默认 opacity 0）
+  function restoreTitle(h1) {
+    if (!h1 || !titlePlain) return
+    const caret = h1.querySelector('.px-caret')
+    h1.getAnimations().forEach((a) => { a.cancel(); anims.delete(a) })
+    h1.textContent = titlePlain
+    h1.style.removeProperty('width')
+    if (caret) h1.appendChild(caret)
+    clear(caret)
   }
 
   // ----------------------------------------------------------
@@ -230,12 +404,16 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
     })
 
     if (h1) {
-      clear(h1)
-      anim(h1, [
-        { clipPath: 'inset(0 100% 0 0)' },
-        { clipPath: 'inset(0 0 0 0)' },
-      ], { duration: plan.h1.dur, delay: off('h1'), easing: EASE_CLIP })
-      caretAt(h1, off('h1') + plan.h1.dur, plan.caret)
+      if (plan.typing) {
+        // mv3：逐字打字（含光标）；h1.dur 在本档不参与（整块揭示已被逐字取代）
+        typeTitle(h1, off('h1'))
+      } else {
+        clear(h1)
+        anim(h1, [
+          { clipPath: CLIP_HIDDEN },
+          { clipPath: CLIP_SHOWN },
+        ], { duration: plan.h1.dur, delay: off('h1'), easing: EASE_CLIP })
+      }
     }
 
     if (lead) {
@@ -412,9 +590,9 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
   }
 
   // 死手开关：每次入场重新起算，到点仍未落终态的一律 finish()（落终态，不跳变）
-  function armSafety() {
+  function armSafety(ms = SAFETY_MS) {
     clearTimeout(safetyTimer)
-    safetyTimer = window.setTimeout(finishAll, SAFETY_MS)
+    safetyTimer = window.setTimeout(finishAll, ms)
   }
 
   function observeIndex() {
@@ -496,6 +674,8 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
     clearTimeout(safetyTimer)
     clearTimeout(flipTimer)
     clearTimeout(countTimer)
+    titleRO?.disconnect()
+    titleRO = null
     if (countRaf) cancelAnimationFrame(countRaf)
     mq?.removeEventListener?.('change', onCalmChange)
     q('.px-field')?.style.removeProperty('transform-origin')
