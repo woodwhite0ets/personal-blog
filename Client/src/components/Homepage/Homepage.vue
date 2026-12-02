@@ -44,40 +44,32 @@
           <nav class="px-rows" aria-label="站点分区" :aria-busy="loading ? 'true' : 'false'">
             <router-link class="px-row px-cut" to="/forum">
               <span class="px-row-no px-meta" aria-hidden="true">01</span>
-              <span class="px-row-body">
-                <span class="px-row-title">Articles</span>
-                <span class="px-row-sub">全部已发布文章</span>
-              </span>
+              <span class="px-row-title">Articles</span>
+              <span class="px-row-sub">全部已发布文章</span>
               <span class="px-row-count px-count">{{ count(articles, '篇文章') }}</span>
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
             <router-link class="px-row px-cut" to="/series">
               <span class="px-row-no px-meta" aria-hidden="true">02</span>
-              <span class="px-row-body">
-                <span class="px-row-title">Series</span>
-                <span class="px-row-sub">按系列连续阅读</span>
-              </span>
+              <span class="px-row-title">Series</span>
+              <span class="px-row-sub">按系列连续阅读</span>
               <span class="px-row-count px-count">{{ count(seriesCount, '个系列') }}</span>
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
             <router-link class="px-row px-cut" to="/tags">
               <span class="px-row-no px-meta" aria-hidden="true">03</span>
-              <span class="px-row-body">
-                <span class="px-row-title">Topics</span>
-                <span class="px-row-sub">按主题浏览</span>
-              </span>
+              <span class="px-row-title">Topics</span>
+              <span class="px-row-sub">按主题浏览</span>
               <span class="px-row-count px-count">{{ count(topicCount, '个标签') }}</span>
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
             <router-link class="px-row px-cut" to="/ai">
               <span class="px-row-no px-meta" aria-hidden="true">04</span>
-              <span class="px-row-body">
-                <span class="px-row-title">AI <em>Models / Projects · Tools</em></span>
-                <span class="px-row-sub">模型与项目·工具，两组入口</span>
-              </span>
+              <span class="px-row-title">AI <em>Models / Projects · Tools</em></span>
+              <span class="px-row-sub">模型与项目·工具，两组入口</span>
               <span class="px-row-count px-count px-row-count--ai">
                 <span>{{ loading || modelCount == null ? '—' : modelCount }} 个模型</span>
                 <span>{{ loading || toolsCount == null ? '—' : toolsCount }} 个工具</span>
@@ -87,10 +79,8 @@
 
             <router-link class="px-row px-cut" to="/about">
               <span class="px-row-no px-meta" aria-hidden="true">05</span>
-              <span class="px-row-body">
-                <span class="px-row-title">About</span>
-                <span class="px-row-sub">关于本站与作者</span>
-              </span>
+              <span class="px-row-title">About</span>
+              <span class="px-row-sub">关于本站与作者</span>
               <span class="px-row-count px-count" aria-hidden="true">—</span>
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
@@ -129,7 +119,8 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import SiteNav from '../common/SiteNav.vue'
 import LogSearch from '../common/LogSearch.vue'
 import BrandMark from '../common/BrandMark.vue'
@@ -141,6 +132,27 @@ import { useHomeData } from '../../composables/useHomeData.js'
 const homeRef = ref(null)
 const fieldRef = ref(null)
 const discRef = ref(null)
+
+// ---------- 版式三方案（?layout=a|b|c，默认 b）----------
+// 只在根元素写一个 html[data-layout]，几何全在 styles/tokens.css 的 --lx-* 里，
+// 模板三案共用一份，不复制。守卫 typeof document：构建期没有 window。
+const LAYOUTS = ['a', 'b', 'c']
+
+function applyLayout() {
+  let next = 'b'
+  try {
+    const q = new URLSearchParams(window.location.search).get('layout')
+    const v = (q || '').toLowerCase()
+    if (LAYOUTS.includes(v)) next = v
+  } catch { /* 无 window / 老浏览器 */ }
+  if (typeof document !== 'undefined') document.documentElement.setAttribute('data-layout', next)
+}
+
+// setup 里同步打标：首屏绘制前就生效，不闪一帧默认版
+applyLayout()
+
+const route = useRoute()
+watch(() => route.query.layout, applyLayout)
 
 const {
   articles, seriesCount, topicCount, modelCount, toolsCount, loading, error, load,
@@ -163,6 +175,12 @@ async function retry() {
 onMounted(async () => {
   await load()
   await settleDeck()
+})
+
+// 离开首页就把标摘掉：data-layout 会广播到整棵文档，其他页面不消费 --lx-*，
+// 但留着会让「当前生效方案」变得不可判定（调试/截图时容易误读）。
+onUnmounted(() => {
+  if (typeof document !== 'undefined') document.documentElement.removeAttribute('data-layout')
 })
 
 // 首页交互星场：透镜 + 涟漪保留；bounded=false 让星点铺满整页。
@@ -210,35 +228,36 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 }
 .px-home:is(.is-deck, .is-measuring) #cover { border-top: 0; }
 
+/* ---------- 版心（A/B/C 同一条轴）----------
+   .bk-wrap 全局口径是「铺满 + 随屏 gutter」（内容页，tokens.css §3）；
+   首页是唯一有版心的例外：宽度 = 100% - 2×--lx-edge，左右边距恒等（差 0）。
+   --lx-edge / --lx-page-content 都在 tokens.css §9，这里是唯一消费点。 */
+.bk-wrap.px-cover-grid,
+.bk-wrap.px-index-inner {
+  width: var(--lx-page-content);
+  margin-inline: auto;
+}
+
 .px-screen-no {
   position: absolute;
   top: var(--sp-6);
-  right: var(--page-gutter);
+  right: var(--lx-edge);
   z-index: 2;
   font-size: 10px;
   letter-spacing: 0.14em;
   color: var(--faint);
 }
 
-/* ---------- 封面：真双栏（§7）----------
-   <840：单栏，盘缩到右下角不参与文案流；
-   840–1199：盘在右栏内按 clamp 比例缩，仍在右半区；
-   ≥1200：左文案 / 右盘真双栏，盘占自己的一列（不再绝对定位）。 */
+/* ---------- 封面 ----------
+   <840：单栏，盘在文案下方右对齐（进流，不绝对定位 → 压不到文字）；
+   ≥840：进 --lx-cover-cols 的栏（A 5:3 约等于 600+360 / B 7:5 / C 不分栏），
+   宽 = min(本栏, --lx-disc)，永远贴版心右缘。 */
 .px-cover-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  row-gap: var(--sp-4);
-}
-/* §3 补充：首屏内容块自己也有上限（--cover-max），宽度 = min(容器, 1400)。
-   左缘仍是 gutter，**不居中**：.bk-wrap 原来靠 margin:auto 把 gutter 分到两边，
-   这里把左 margin 写成 --page-gutter（= auto 时的那个值），右 margin 归 0。
-   盘是这块里的 justify-self:end，所以「贴右缘」贴的是内容块右缘，不是视口右缘。
-   复合选择器是为了盖过全局 .bk-wrap 的 width / margin。 */
-.bk-wrap.px-cover-grid {
-  width: min(var(--page-content), var(--cover-max));
-  margin-left: var(--page-gutter);
-  margin-right: 0;
+  row-gap: var(--lx-cover-gap);
+  column-gap: var(--lx-cover-gap);
 }
 .px-cover-copy {
   display: flex;
@@ -246,14 +265,11 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   align-items: flex-start;
   min-width: 0;
 }
-/* 封面像素标锚点：只给 useStarField 圆心与柔光半径，本身不画内容。
-   标按 360/560 的比例画在盘心；盘比标大，超大尺寸时右缘可能探出视口，
-   由 .bk-page 的 overflow-x: clip 收住，不产生横向滚动。 */
 .bk-disc {
-  position: absolute;
-  right: var(--page-gutter);
-  bottom: var(--sp-4);
-  width: clamp(180px, 46vw, 300px);
+  position: static;
+  justify-self: end;
+  /* <840 只有一栏：盘按视口缩，不占满一屏高 */
+  width: min(60vw, var(--lx-disc));
   aspect-ratio: 1;
   z-index: 0;
   pointer-events: none;
@@ -267,7 +283,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   margin: 0;
   font-family: var(--bk-serif);
   font-weight: 300;
-  font-size: var(--fs-h1);
+  font-size: var(--lx-h1);
   line-height: 0.98;
   letter-spacing: 0.005em;
   color: var(--ink);
@@ -275,21 +291,21 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 }
 .px-cover-lead {
   margin: var(--sp-3) 0 0;
-  max-width: var(--measure);
+  max-width: min(var(--lx-lead-max), 100%);
   font-size: var(--fs-body);
   line-height: 1.8;
   color: var(--text-secondary);
   text-wrap: pretty;
 }
 
-/* ---------- 目录：<600 单列堆叠；600–1199 一行四栏；≥1200 两列（§4）---------- */
+/* ---------- 目录（一行一条，三案都是一列）----------
+   --lx-index-cols 恒为 minmax(0,1fr)：宽了不加列、不并排（这是博士那条
+   「第二页能做一排的做了两排」的直接修复点）。列宽/行高/横线/字号按方案切。 */
 .px-index { border-top: 1px solid var(--line); }
 .px-index-inner {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  /* 不写 width:100%：那会把 .bk-wrap 的 --page-content 顶掉，目录行铺到视口边缘
-     （左缘变 0，等于把上一轮修好的 gutter 又丢了）。*/
 }
 .px-index-head {
   display: flex;
@@ -308,29 +324,24 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   color: var(--ink);
 }
 .px-rows {
-  /* §3/§4：单块上限 --col-max；宽度多出来就**加列**，不拉长单块。左对齐不居中。 */
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, var(--col-max)));
-  justify-content: start;
-  column-gap: var(--sp-4);
+  grid-template-columns: var(--lx-index-cols);
+  row-gap: var(--lx-row-gap);
 }
 .px-row {
   display: grid;
-  /* 窄屏：编号在左，标题与计数堆在两行里，箭头托底 */
-  grid-template-columns: 26px minmax(0, 1fr) 16px;
-  grid-template-areas: 'no body arrow' 'no count arrow';
+  grid-template-columns: var(--lx-row-cols);
+  grid-template-areas: var(--lx-row-areas);
   align-items: center;
   column-gap: var(--sp-2);
-  row-gap: 2px;
-  min-height: 72px;
+  min-height: var(--lx-row-h);
   padding: var(--sp-2) 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--lx-row-rule) solid var(--line);
   color: var(--text);
   text-decoration: none;
   transition: background-color var(--dur-hover) var(--ease-out),
     color var(--dur-hover) var(--ease-out);
 }
-.px-row:first-child { border-top: 0; }
 .px-row:hover,
 .px-row:focus-visible {
   background: rgba(255, 255, 255, 0.035);
@@ -338,12 +349,13 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 }
 .px-row:focus-visible { outline: 2px solid var(--signal); outline-offset: -3px; }
 .px-row-no { grid-area: no; color: var(--faint); }
-.px-row-body { grid-area: body; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .px-row-title {
+  grid-area: title;
+  min-width: 0;
   font-family: var(--bk-serif);
   font-weight: 300;
-  font-size: var(--fs-title);
-  line-height: 1.2;
+  font-size: var(--lx-row-title);
+  line-height: 1.15;
   color: var(--ink);
 }
 .px-row-title em {
@@ -357,17 +369,52 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   color: var(--faint);
 }
 .px-row-sub {
+  grid-area: sub;
+  min-width: 0;
   font-family: var(--bk-mono);
   font-size: 11px;
   line-height: 1.5;
   letter-spacing: 0.03em;
   color: var(--faint);
 }
-.px-row-count { grid-area: count; justify-self: start; color: var(--text); font-size: var(--fs-label); }
-.px-row-count--ai { display: flex; flex-direction: row; gap: var(--sp-1); justify-self: start; }
+.px-row-count {
+  grid-area: count;
+  justify-self: end;
+  color: var(--text);
+  font-size: var(--lx-row-fs-meta);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.px-row-count--ai {
+  /* 两个计数（模型 / 工具）竖排右对齐：横排会在窄列里往左长，压到标题上 */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  justify-self: end;
+  max-width: 100%;
+}
 .px-row-arrow { grid-area: arrow; justify-self: end; color: var(--faint); transition: transform 160ms var(--ease-out), color 160ms var(--ease-out); }
 .px-row:hover .px-row-arrow,
 .px-row:focus-visible .px-row-arrow { color: var(--signal); transform: translateX(2px); }
+
+/* C · 卷：第二行是等宽元信息，条目间不加横线，靠 32 间距分条 */
+html[data-layout='c'] .px-row-count {
+  font-family: var(--bk-mono);
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+html[data-layout='c'] .px-row-count::before {
+  content: '·';
+  margin-right: var(--sp-1);
+  color: var(--faint);
+}
+html[data-layout='c'] .px-row-count--ai {
+  /* C 的第二行是「等宽元信息」整行，两个计数并排 */
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--sp-1);
+}
 
 .px-index-error {
   display: flex;
@@ -443,39 +490,24 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 .px-dot:hover .px-dot-txt,
 .px-dot:focus-visible .px-dot-txt { opacity: 1; }
 
-/* ---- 600–1199：目录一行四栏（编号 / 标题 / 计数 / 箭头） ---- */
+/* ---- ≥600：目录条目换成方案的四栏（序｜标题｜计数｜箭头），列宽读 token ---- */
 @media (min-width: 600px) {
   .px-row {
-    grid-template-columns: 40px minmax(0, 1fr) minmax(15ch, auto) 20px;
-    grid-template-areas: 'no body count arrow';
     column-gap: var(--sp-3);
-    row-gap: 0;
-    min-height: clamp(64px, 9.2svh, 82px);
-    padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-1);
+    padding: var(--sp-2) 0;
   }
-  .px-row-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .px-row-title em { display: inline; margin-left: var(--sp-1); }
-  .px-row-body { gap: 3px; }
-  .px-row-count { justify-self: end; font-size: var(--fs-label); }
-  .px-row-count--ai { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .px-row-title em { display: inline; margin: 0 0 0 var(--sp-1); }
 }
 
-/* ---- 840–1199：盘回到右栏，按比例缩（§7 第二档） ---- */
+/* ---- ≥840：封面双栏（C 的 token 只有一栏，等于不分栏）---- */
 @media (min-width: 840px) {
-  .px-cover-grid { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-5); }
-  .bk-disc { position: static; justify-self: end; width: clamp(240px, 34vw, 560px); }
+  .px-cover-grid { grid-template-columns: var(--lx-cover-cols); }
+  .bk-disc { width: min(100%, var(--lx-disc)); }
   .px-cover-brand { margin-bottom: var(--sp-4); }
   .px-cover .px-cover-brand { width: 64px; height: 46px; }
   .px-cover-lead { margin-top: var(--sp-4); }
-}
-
-/* ---- ≥1200：封面真双栏（盘占自己一列，不再绝对定位） ---- */
-@media (min-width: 1200px) {
-  .px-cover-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr); }
-  .bk-disc { width: min(100%, 560px); }
-  /* 目录列数由 .px-rows 的 auto-fill 自己算（§4），不再在这里写死两列。 */
-  /* 多列时行内右缩进统一：每块自己的内距即可 */
-  .px-row { padding: var(--sp-2) var(--sp-2) var(--sp-2) 0; }
+  /* 单行一条：宽度够时标题绝不换行（换行会让行高失控、把目录屏撑出 deck） */
+  .px-row-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 @media (prefers-reduced-motion: reduce) {

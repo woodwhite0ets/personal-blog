@@ -836,3 +836,16 @@ html.bk-deck-on .navbar.navbar--blog {
   html.bk-deck-on .bk-screen-no { display: none !important; }
   html.bk-deck-on .navbar.navbar--blog { position: static; }
 }
+
+/* ============================================================
+   首页版式三方案（?layout=a|b|c）：顶栏与版心同轴
+   ------------------------------------------------------------
+   .navbar--blog .navbar-inner 原本铺满、只留 --page-gutter，
+   首页版心居中后两者左缘会差几十像素（1440 上 58 vs 80）。
+   首页存在 .px-home 时顶栏改用同一条版心轴（tokens.css §9 的 --lx-edge），
+   其他页面照旧。 */
+html[data-layout] .px-home .navbar--blog .navbar-inner {
+  width: var(--lx-page-content);
+  margin-inline: auto;
+  padding-inline: 0;
+}
