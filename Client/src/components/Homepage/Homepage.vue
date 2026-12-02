@@ -22,13 +22,16 @@
           <div class="px-cover-copy">
             <BrandMark class="px-cover-brand" />
             <p class="bk-kicker px-cover-kicker">WOODWHITE · JOURNAL</p>
-            <h1 id="px-h-cover" class="px-cover-title">woodwhite's blog</h1>
+            <h1 id="px-h-cover" class="px-cover-title">woodwhite's blog<span class="px-caret" aria-hidden="true"></span></h1>
             <p class="px-cover-lead">做系统、训模型，把 AI 落到具体业务里。</p>
           </div>
           <!-- 封面像素标的锚点：只给星场圆心与柔光半径，本身不画内容。
                1200 起它占右栏自己的列（不再绝对定位），840–1199 在右半区按比例缩，
                <840 沉到右下角不参与文案流。 -->
-          <div ref="discRef" class="bk-disc" aria-hidden="true"></div>
+          <div ref="discRef" class="bk-disc" aria-hidden="true">
+            <!-- mv=3 的点亮序列：12 个点叠在盘心（像素标本体仍由 starfield 画） -->
+            <span class="px-disc-dots"><i v-for="n in 12" :key="n"></i></span>
+          </div>
         </div>
       </section>
 
@@ -127,6 +130,9 @@ import PixelIcon from '../common/PixelIcon.vue'
 import { useStarField } from '../../composables/useStarField.js'
 import { useHomeDeck } from '../../composables/useHomeDeck.js'
 import { useHomeData } from '../../composables/useHomeData.js'
+import { useHomeMotion } from '../../composables/useHomeMotion.js'
+// 首页动效三案的静态一侧（?mv=1|2|3）：只有首页这条路由加载它
+import '../../styles/motion.css'
 
 const homeRef = ref(null)
 const fieldRef = ref(null)
@@ -141,6 +147,10 @@ const {
 } = useHomeData()
 
 const { deckOn, activeScreen, goScreen, settleDeck } = useHomeDeck(homeRef, { loading, error })
+
+// 动效三案：一条时间线 + 三档参数（src/composables/useHomeMotion.js）。
+// 档位写 html[data-mv]，与版式开关无关；减动效 / ?motion=off 下一条都不建。
+useHomeMotion(homeRef, { deckOn, activeScreen, loading })
 
 const dotLabels = ['封面', '目录']
 
