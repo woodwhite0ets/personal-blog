@@ -204,20 +204,14 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 }
 .px-home:is(.is-deck, .is-measuring) #cover { border-top: 0; }
 
-/* ---------- 版心（首页唯一一条轴）----------
-   .bk-wrap 全局口径是「铺满 + 随屏 gutter」（内容页，tokens.css §3）；
-   首页是唯一有版心的例外：宽度 = 100% - 2×--home-edge，左右边距恒等（差 0）。
-   --home-edge / --home-inner 都在 tokens.css §9，这里是唯一消费点。 */
-.bk-wrap.px-cover-grid,
-.bk-wrap.px-index-inner {
-  width: var(--home-inner);
-  margin-inline: auto;
-}
+/* ---------- 版心（首页也是全站同一条轴）----------
+   .bk-wrap 全局口径就是 tokens.css §3 的 --page-inner（版心 1280 居中）；
+   首页的封面块与目录块不再另外算一套宽度，也不再写 .px-home 例外。 */
 
 .px-screen-no {
   position: absolute;
   top: var(--sp-6);
-  right: var(--home-edge);
+  right: var(--page-edge);
   z-index: 2;
   font-size: 10px;
   letter-spacing: 0.14em;
@@ -370,7 +364,18 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   justify-self: end;
   max-width: 100%;
 }
-.px-row-arrow { grid-area: arrow; justify-self: end; color: var(--faint); transition: transform 160ms var(--ease-out), color 160ms var(--ease-out); }
+/* <600：目录行拆两行（序｜标题 / 副标题｜计数），末栏没有箭头位——整行就是链接，
+   箭头在窄屏只会把标题再挤窄 20px。列宽/区域见 tokens.css §9。 */
+.px-row-arrow {
+  grid-area: arrow;
+  justify-self: end;
+  display: none;
+  color: var(--faint);
+  transition: transform 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+@media (min-width: 600px) {
+  .px-row-arrow { display: block; }
+}
 .px-row:hover .px-row-arrow,
 .px-row:focus-visible .px-row-arrow { color: var(--signal); transform: translateX(2px); }
 

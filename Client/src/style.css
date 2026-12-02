@@ -2019,9 +2019,8 @@ a:hover { text-decoration-color: var(--accent); }
    衬线大标题 + 等宽注释、赤陶色只在指路时出现。
    这一层负责把其余页面接上同一套。
    ============================================================ */
-/* 版心宽度变量已移到 styles/tokens.css：新系统 --page-w/--page-gutter/
-   --page-content；旧值（1200 / 24）暂以 --legacy-page-w/--legacy-page-pad
-   留在那里的 legacy bridge 区块，P2 拆桥时一并删除。 */
+/* 版心宽度变量在 styles/tokens.css：全站一条轴 --page-w / --page-gutter /
+   --page-edge / --page-inner（旧值 1200 / 24 在 legacy bridge 区块）。 */
 .archive-sub, .tags-sub {
   font-family: var(--font-mono);
   font-size: 0.75rem;

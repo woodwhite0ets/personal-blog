@@ -166,7 +166,11 @@ watch(() => route.fullPath, () => { navOpen.value = false; showUserMenu.value = 
   background: rgba(13, 15, 17, 0.72);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
-.navbar--blog .navbar-inner { height: 56px; gap: 32px; max-width: none; padding: 0 var(--page-gutter); }
+/* 顶栏与版心同轴：盒子宽度吃 tokens.css §3 的 --page-inner（首页与内容页共用同一条轴），
+   品牌字落在「版心左缘 + gutter」（1440 → 137.6），与首页现状逐像素一致。
+   要让品牌字正好贴版心左缘（80/320/640）得把这里的横 padding 归零——那会改动首页顶栏，
+   属于另一次独立决策，本规则先按现状对齐。 */
+.navbar--blog .navbar-inner { height: 56px; gap: 32px; max-width: none; width: var(--page-inner); margin-inline: auto; padding: 0 var(--page-gutter); }
 .brand--log { align-items: center; gap: 4px; }
 .brand--log .brand-mark--log {
   flex: 0 0 auto;
