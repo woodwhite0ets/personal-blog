@@ -213,7 +213,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 .px-screen-no {
   position: absolute;
   top: var(--sp-6);
-  right: var(--page-gutter);
+  right: var(--page-pad);
   z-index: 2;
   font-size: 10px;
   letter-spacing: 0.14em;
@@ -230,16 +230,10 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   align-items: center;
   row-gap: var(--sp-4);
 }
-/* §3 补充：首屏内容块自己也有上限（--cover-max），宽度 = min(容器, 1400)。
-   左缘仍是 gutter，**不居中**：.bk-wrap 原来靠 margin:auto 把 gutter 分到两边，
-   这里把左 margin 写成 --page-gutter（= auto 时的那个值），右 margin 归 0。
-   盘是这块里的 justify-self:end，所以「贴右缘」贴的是内容块右缘，不是视口右缘。
-   复合选择器是为了盖过全局 .bk-wrap 的 width / margin。 */
-.bk-wrap.px-cover-grid {
-  width: min(var(--page-content), var(--cover-max));
-  margin-left: var(--page-gutter);
-  margin-right: 0;
-}
+/* 首屏块就是版心：宽 = min(--page-w, 视口 - 2×gutter)，居中（与 .bk-wrap 一致）。
+   PR #29 的「宽 = min(page-content, 1400) + 左 margin 全给 gutter」是左贴边方案，已删；
+   --cover-max 随之作废。盘是这块里的 justify-self:end，所以「贴右缘」贴的是**版心**右缘，
+   不是视口右缘。这里不再覆盖 width / margin，直接用全局 .bk-wrap。 */
 .px-cover-copy {
   display: flex;
   flex-direction: column;
@@ -308,11 +302,10 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   color: var(--ink);
 }
 .px-rows {
-  /* §3/§4：单块上限 --col-max；宽度多出来就**加列**，不拉长单块。左对齐不居中。 */
+  /* 一屏目录就是**一列**：一行一条，行宽 = 版心宽。
+     PR #29 的 auto-fill + --col-max 会把能排一排的拆成两排，博士不要，删。 */
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, var(--col-max)));
-  justify-content: start;
-  column-gap: var(--sp-4);
+  grid-template-columns: 1fr;
 }
 .px-row {
   display: grid;
@@ -443,10 +436,10 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 .px-dot:hover .px-dot-txt,
 .px-dot:focus-visible .px-dot-txt { opacity: 1; }
 
-/* ---- 600–1199：目录一行四栏（编号 / 标题 / 计数 / 箭头） ---- */
+/* ---- 600+：目录一行四栏（编号 / 标题 / 计数 / 箭头），行宽 = 版心宽 ---- */
 @media (min-width: 600px) {
   .px-row {
-    grid-template-columns: 40px minmax(0, 1fr) minmax(15ch, auto) 20px;
+    grid-template-columns: 40px minmax(0, 1fr) auto 20px;
     grid-template-areas: 'no body count arrow';
     column-gap: var(--sp-3);
     row-gap: 0;
@@ -473,8 +466,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 @media (min-width: 1200px) {
   .px-cover-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr); }
   .bk-disc { width: min(100%, 560px); }
-  /* 目录列数由 .px-rows 的 auto-fill 自己算（§4），不再在这里写死两列。 */
-  /* 多列时行内右缩进统一：每块自己的内距即可 */
+  /* 目录单列，行宽由 .bk-wrap 的版心决定（§4 不再给目录加列）。 */
   .px-row { padding: var(--sp-2) var(--sp-2) var(--sp-2) 0; }
 }
 

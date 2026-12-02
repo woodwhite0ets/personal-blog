@@ -162,10 +162,11 @@ html.blog-dark #main-content { position: relative; z-index: 1; }
    所以页面主体必须自成一个更高的层。页脚/顶栏组件本身已带 z-index。 */
 .bk-page > main { position: relative; z-index: 1; }
 .bk-wrap {
-  /* 规格 §3：容器铺满，不设版心上限；内容宽 = 100% - 2×gutter（即 --page-content）。
-     1024 宽与 2560 宽上是同一列，加宽靠加列（§4），不靠把这一列拉长。 */
+  /* 规格 §3：版心居中。宽度 = min(--page-w 1320, 视口 - 2×gutter)，
+     两侧外边距自动均分——1440/1920/2560 上内容都是 1320 且左右对称。
+     加宽靠加列（§4），不靠把这一列拉长，也不贴边。 */
   width: var(--page-content);
-  margin: 0 auto;
+  margin-inline: auto;
 }
 .bk-mono {
   font-family: var(--bk-mono);
@@ -249,7 +250,7 @@ html.blog-dark #main-content { position: relative; z-index: 1; }
   margin: 0;
   padding: 0;
   border-top: 1px solid var(--line);
-  /* §3/§4：列表单块上限 --col-max；宽了就加列，不拉长一行。左对齐不居中。 */
+  /* §4：列表单块上限 --col-max；宽了就加列，不拉长一行。容器居中（.bk-wrap）。 */
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, var(--col-max)));
   justify-content: start;
