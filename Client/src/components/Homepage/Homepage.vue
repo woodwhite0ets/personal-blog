@@ -119,8 +119,7 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { onMounted, ref } from 'vue'
 import SiteNav from '../common/SiteNav.vue'
 import LogSearch from '../common/LogSearch.vue'
 import BrandMark from '../common/BrandMark.vue'
@@ -133,26 +132,9 @@ const homeRef = ref(null)
 const fieldRef = ref(null)
 const discRef = ref(null)
 
-// ---------- 版式三方案（?layout=a|b|c，默认 b）----------
-// 只在根元素写一个 html[data-layout]，几何全在 styles/tokens.css 的 --lx-* 里，
-// 模板三案共用一份，不复制。守卫 typeof document：构建期没有 window。
-const LAYOUTS = ['a', 'b', 'c']
-
-function applyLayout() {
-  let next = 'b'
-  try {
-    const q = new URLSearchParams(window.location.search).get('layout')
-    const v = (q || '').toLowerCase()
-    if (LAYOUTS.includes(v)) next = v
-  } catch { /* 无 window / 老浏览器 */ }
-  if (typeof document !== 'undefined') document.documentElement.setAttribute('data-layout', next)
-}
-
-// setup 里同步打标：首屏绘制前就生效，不闪一帧默认版
-applyLayout()
-
-const route = useRoute()
-watch(() => route.query.layout, applyLayout)
+// ---------- 注意：首页版式不再有开关 ----------
+// 2026-12 三案（A 静 / B 满 / C 卷）定稿为 B：读 URL 参数选方案、在根元素打
+// 属性的那套机制已整块删除；几何只剩 styles/tokens.css §9 的一套 --home-*。
 
 const {
   articles, seriesCount, topicCount, modelCount, toolsCount, loading, error, load,
@@ -175,12 +157,6 @@ async function retry() {
 onMounted(async () => {
   await load()
   await settleDeck()
-})
-
-// 离开首页就把标摘掉：data-layout 会广播到整棵文档，其他页面不消费 --lx-*，
-// 但留着会让「当前生效方案」变得不可判定（调试/截图时容易误读）。
-onUnmounted(() => {
-  if (typeof document !== 'undefined') document.documentElement.removeAttribute('data-layout')
 })
 
 // 首页交互星场：透镜 + 涟漪保留；bounded=false 让星点铺满整页。
@@ -228,20 +204,20 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 }
 .px-home:is(.is-deck, .is-measuring) #cover { border-top: 0; }
 
-/* ---------- 版心（A/B/C 同一条轴）----------
+/* ---------- 版心（首页唯一一条轴）----------
    .bk-wrap 全局口径是「铺满 + 随屏 gutter」（内容页，tokens.css §3）；
-   首页是唯一有版心的例外：宽度 = 100% - 2×--lx-edge，左右边距恒等（差 0）。
-   --lx-edge / --lx-page-content 都在 tokens.css §9，这里是唯一消费点。 */
+   首页是唯一有版心的例外：宽度 = 100% - 2×--home-edge，左右边距恒等（差 0）。
+   --home-edge / --home-inner 都在 tokens.css §9，这里是唯一消费点。 */
 .bk-wrap.px-cover-grid,
 .bk-wrap.px-index-inner {
-  width: var(--lx-page-content);
+  width: var(--home-inner);
   margin-inline: auto;
 }
 
 .px-screen-no {
   position: absolute;
   top: var(--sp-6);
-  right: var(--lx-edge);
+  right: var(--home-edge);
   z-index: 2;
   font-size: 10px;
   letter-spacing: 0.14em;
@@ -250,14 +226,14 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 
 /* ---------- 封面 ----------
    <840：单栏，盘在文案下方右对齐（进流，不绝对定位 → 压不到文字）；
-   ≥840：进 --lx-cover-cols 的栏（A 5:3 约等于 600+360 / B 7:5 / C 不分栏），
-   宽 = min(本栏, --lx-disc)，永远贴版心右缘。 */
+   ≥840：进 --home-cover-cols 的栏（文字 7 / 盘 5，即 12 栏），
+   宽 = min(本栏, --home-disc)，永远贴版心右缘。 */
 .px-cover-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  row-gap: var(--lx-cover-gap);
-  column-gap: var(--lx-cover-gap);
+  row-gap: var(--home-cover-gap);
+  column-gap: var(--home-cover-gap);
 }
 .px-cover-copy {
   display: flex;
@@ -269,7 +245,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   position: static;
   justify-self: end;
   /* <840 只有一栏：盘按视口缩，不占满一屏高 */
-  width: min(60vw, var(--lx-disc));
+  width: min(60vw, var(--home-disc));
   aspect-ratio: 1;
   z-index: 0;
   pointer-events: none;
@@ -283,7 +259,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   margin: 0;
   font-family: var(--bk-serif);
   font-weight: 300;
-  font-size: var(--lx-h1);
+  font-size: var(--home-h1);
   line-height: 0.98;
   letter-spacing: 0.005em;
   color: var(--ink);
@@ -291,16 +267,16 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 }
 .px-cover-lead {
   margin: var(--sp-3) 0 0;
-  max-width: min(var(--lx-lead-max), 100%);
+  max-width: min(var(--measure), 100%);
   font-size: var(--fs-body);
   line-height: 1.8;
   color: var(--text-secondary);
   text-wrap: pretty;
 }
 
-/* ---------- 目录（一行一条，三案都是一列）----------
-   --lx-index-cols 恒为 minmax(0,1fr)：宽了不加列、不并排（这是博士那条
-   「第二页能做一排的做了两排」的直接修复点）。列宽/行高/横线/字号按方案切。 */
+/* ---------- 目录（一行一条，永远一列）----------
+   --home-index-cols 恒为 minmax(0,1fr)：宽了不加列、不并排（这是博士那条
+   「第二页能做一排的做了两排」的直接修复点）。列宽/行高/横线/字号见 tokens §9。 */
 .px-index { border-top: 1px solid var(--line); }
 .px-index-inner {
   display: flex;
@@ -325,18 +301,18 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 }
 .px-rows {
   display: grid;
-  grid-template-columns: var(--lx-index-cols);
-  row-gap: var(--lx-row-gap);
+  grid-template-columns: var(--home-index-cols);
+  row-gap: var(--home-row-gap);
 }
 .px-row {
   display: grid;
-  grid-template-columns: var(--lx-row-cols);
-  grid-template-areas: var(--lx-row-areas);
+  grid-template-columns: var(--home-row-cols);
+  grid-template-areas: var(--home-row-areas);
   align-items: center;
   column-gap: var(--sp-2);
-  min-height: var(--lx-row-h);
+  min-height: var(--home-row-h);
   padding: var(--sp-2) 0;
-  border-bottom: var(--lx-row-rule) solid var(--line);
+  border-bottom: var(--home-row-rule) solid var(--line);
   color: var(--text);
   text-decoration: none;
   transition: background-color var(--dur-hover) var(--ease-out),
@@ -354,7 +330,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   min-width: 0;
   font-family: var(--bk-serif);
   font-weight: 300;
-  font-size: var(--lx-row-title);
+  font-size: var(--home-row-title);
   line-height: 1.15;
   color: var(--ink);
 }
@@ -381,7 +357,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   grid-area: count;
   justify-self: end;
   color: var(--text);
-  font-size: var(--lx-row-fs-meta);
+  font-size: var(--home-row-meta);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
@@ -397,24 +373,6 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 .px-row-arrow { grid-area: arrow; justify-self: end; color: var(--faint); transition: transform 160ms var(--ease-out), color 160ms var(--ease-out); }
 .px-row:hover .px-row-arrow,
 .px-row:focus-visible .px-row-arrow { color: var(--signal); transform: translateX(2px); }
-
-/* C · 卷：第二行是等宽元信息，条目间不加横线，靠 32 间距分条 */
-html[data-layout='c'] .px-row-count {
-  font-family: var(--bk-mono);
-  letter-spacing: 0.04em;
-  color: var(--faint);
-}
-html[data-layout='c'] .px-row-count::before {
-  content: '·';
-  margin-right: var(--sp-1);
-  color: var(--faint);
-}
-html[data-layout='c'] .px-row-count--ai {
-  /* C 的第二行是「等宽元信息」整行，两个计数并排 */
-  flex-direction: row;
-  align-items: baseline;
-  gap: var(--sp-1);
-}
 
 .px-index-error {
   display: flex;
@@ -490,7 +448,7 @@ html[data-layout='c'] .px-row-count--ai {
 .px-dot:hover .px-dot-txt,
 .px-dot:focus-visible .px-dot-txt { opacity: 1; }
 
-/* ---- ≥600：目录条目换成方案的四栏（序｜标题｜计数｜箭头），列宽读 token ---- */
+/* ---- ≥600：目录条目换成四栏（序｜标题｜计数｜箭头），列宽读 token ---- */
 @media (min-width: 600px) {
   .px-row {
     column-gap: var(--sp-3);
@@ -499,10 +457,10 @@ html[data-layout='c'] .px-row-count--ai {
   .px-row-title em { display: inline; margin: 0 0 0 var(--sp-1); }
 }
 
-/* ---- ≥840：封面双栏（C 的 token 只有一栏，等于不分栏）---- */
+/* ---- ≥840：封面双栏（文字 7 / 盘 5）---- */
 @media (min-width: 840px) {
-  .px-cover-grid { grid-template-columns: var(--lx-cover-cols); }
-  .bk-disc { width: min(100%, var(--lx-disc)); }
+  .px-cover-grid { grid-template-columns: var(--home-cover-cols); }
+  .bk-disc { width: min(100%, var(--home-disc)); }
   .px-cover-brand { margin-bottom: var(--sp-4); }
   .px-cover .px-cover-brand { width: 64px; height: 46px; }
   .px-cover-lead { margin-top: var(--sp-4); }

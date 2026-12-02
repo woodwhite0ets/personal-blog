@@ -24,9 +24,9 @@
      旧方案 `--page-w: 1440px` 居中（以及 §6 的 a/b 两案、?wide=left 对照开关）已作废。
 
    ⚠️ 首页版式（文件末尾 §9）：首页是本文件唯一的**有版心**例外。
-     2026-12 设计师三案（A 静 / B 满 / C 卷）要求「内容别贴边」，
-     版心居中 + 随屏 gutter；三案共用一套 --lx-* token，由 html[data-layout] 切换。
-     内容页仍走上面的铺满口径，两者互不影响（--lx-* 只有首页 .px-home 消费）。
+     2026-12 设计师三案里博士选定 B · 满：版心 1280 居中 + 随屏 gutter。
+     定稿后只留这一套（A/C 与 ?layout= 切换已删除），token 前缀 --home-* /
+     --page-w，只有首页 .px-home 消费；内容页仍走上面的铺满口径。
    ============================================================ */
 
 :root {
@@ -96,80 +96,46 @@
 }
 
 /* ============================================================
-   §9 首页版式三方案（?layout=a|b|c → html[data-layout]，默认 b）
+   §9 首页版心（唯一一套 · 博士定稿 B · 满）
    ------------------------------------------------------------
-   三套共用同一份模板，只切这里的 token + 少量选择器。
+   2026-12 设计师三案里博士选定 B · 满（编辑密度）：版心 1280 居中。
+   A 静 / C 卷与读 URL 参数选方案的切换机制已按定稿整块删除，不留分支。
 
-   三条几何全部由 --lx-page-w / --lx-gutter 派生，组件里不再写裸版心：
-     --lx-edge          版心左右边距 = max(gutter, (100% - 版心宽) / 2)
-     --lx-page-content  版心宽 = 100% - 2 × --lx-edge
+   三条几何全部由 --page-w / --home-gutter 派生，组件里不写裸版心：
+     --home-edge   版心左右边距 = max(gutter, (100% - 版心宽) / 2)
+     --home-inner  版心宽      = 100% - 2 × --home-edge
    两个都含百分比，交给使用它的元素自己解析（顶栏、封面块、目录块各自算）。
+   版心宽 <1280 的视口上 --home-edge 就是 gutter，即退化成铺满。
 
-   A · 静：1080 书目页，一行一条 + 行间 1px 线
-   B · 满：1280 编辑密度（默认）
-   C · 卷：1160 年鉴目录，两行一条、无横线、盘作签名
-
-   与设计稿的两处偏差（都由「840×620 deck 必须成立」这条硬约束逼出来的）：
-     1) C 的盘径下限 320 → 180：620 高的屏幕装不下 320 的盘 + 一百多像素的大标题。
-     2) C 的条目间距 32 → 24：目录屏在 620 高里净高只有 492，5 条两行目录装不下。
+   消费方只有首页 .px-home（Homepage.vue）；内容页仍走 §3 的铺满口径。
    ============================================================ */
 :root {
-  /* --- B · 满（默认）--- */
-  --lx-page-w: 1280px;
-  --lx-gutter: clamp(20px, 4vw, 72px);
-  --lx-edge: max(var(--lx-gutter), (100% - var(--lx-page-w)) / 2);
-  --lx-page-content: calc(100% - var(--lx-edge) * 2);
+  /* ---------- 版心：1280 居中（首页专用） ---------- */
+  --page-w: 1280px;
+  --home-gutter: clamp(20px, 4vw, 72px);
+  --home-edge: max(var(--home-gutter), (100% - var(--page-w)) / 2);
+  --home-inner: calc(100% - var(--home-edge) * 2);
 
-  --lx-h1: clamp(44px, 6vw, 96px);
-  --lx-lead-max: var(--measure);
-  --lx-disc: clamp(300px, 26vw, 440px);
+  /* ---------- 封面 ----------
+     大标题、定位句行宽、像素盘径；盘径上限 440，贴版心右缘。
+     封面 12 栏 = 文字 7 栏 / 盘 5 栏（7:5 即 12 栏的切分）。 */
+  --home-h1: clamp(44px, 6vw, 96px);
+  --home-disc: clamp(300px, 26vw, 440px);
+  --home-cover-cols: minmax(0, 7fr) minmax(0, 5fr);
+  --home-cover-gap: var(--sp-5);
 
-  /* 封面：B 走 12 栏（文字 7 / 盘 5），A 走 600 + 盘 360，C 不分栏 */
-  --lx-cover-cols: minmax(0, 7fr) minmax(0, 5fr);
-  --lx-cover-gap: var(--sp-5);
-
-  /* 目录：永远一列（每条独占一行），列宽与行高按方案不同 */
-  --lx-index-cols: minmax(0, 1fr);
-  /* 四栏：序｜标题｜计数｜箭头。末尾 20px 是箭头位（设计稿里那栏是日期）。 */
-  --lx-row-cols: 88px minmax(0, 1fr) clamp(84px, 20vw, 220px) 20px;
-  --lx-row-areas: 'no title count arrow' 'no sub count arrow';
-  --lx-row-h: 84px;
-  --lx-row-gap: 0px;
-  --lx-row-rule: 1px;
-  --lx-row-title: 1.375rem;
-  --lx-row-fs-meta: var(--fs-label);
-}
-
-:root[data-layout='a'] {
-  --lx-page-w: 1080px;
-  --lx-gutter: clamp(20px, 4vw, 72px);
-  --lx-h1: clamp(40px, 5.6vw, 88px);
-  /* 盘定宽 360；窄于 ~1060 视口自动缩，避免 840 双栏挤掉文案 */
-  --lx-disc: min(360px, 34vw);
-  /* 600 : 360（设计稿文字/盘宽）按 5:3 比例走，版心窄时同步缩，不挤爆栏宽 */
-  --lx-cover-cols: minmax(0, 5fr) minmax(0, 3fr);
-  --lx-cover-gap: var(--sp-5);
-  --lx-row-cols: 64px minmax(0, 1fr) clamp(76px, 17vw, 200px) 20px;
-  --lx-row-h: 72px;
-  --lx-row-title: var(--fs-title);
-}
-
-:root[data-layout='c'] {
-  --lx-page-w: 1160px;
-  --lx-gutter: clamp(20px, 4vw, 88px);
-  --lx-h1: clamp(48px, 7vw, 104px);
-  /* 盘是签名：1200+ 才到 300+；840×620 的 deck 高度只够 ~190，故下限 180 */
-  --lx-disc: clamp(180px, 22vw, 460px);
-  --lx-cover-cols: minmax(0, 1fr);
-  --lx-cover-gap: var(--sp-4);
-  --lx-row-cols: 56px minmax(0, 1fr) auto 20px;
-  --lx-row-areas: 'no title . arrow' 'no sub count arrow';
-  --lx-row-h: 0px;
-  /* 设计稿「条目间距 32」= 条与条之间的净空。行内 scoped 样式里每条自带
-     sp-2 上下内距，所以这里写 sp-2，净空正好 16+16+16 = 32。
-     （顺带解决 840×620 的 deck：目录屏净高只有 492，照 32 写会溢出 1px。） */
-  --lx-row-gap: var(--sp-2);
-  --lx-row-rule: 0px;
-  --lx-row-title: clamp(24px, 2.6vw, 40px);
-  --lx-row-fs-meta: var(--fs-mono);
+  /* ---------- 目录 ----------
+     永远一列：每条独占一行（--home-index-cols 恒 minmax(0,1fr)），宽了不加列、
+     不并排——这是博士那条「第二页能做一排的做了两排」的直接修复点。
+     单行四栏：序 88｜标题 1fr｜计数 ≤220｜箭头 20，行高 84、行间 1px 线。
+     （设计稿末栏 120px 是「日期」栏；首页目录行没有日期，那 120px 让给标题，
+       末栏只留箭头位，右缘对齐不变。） */
+  --home-index-cols: minmax(0, 1fr);
+  --home-row-cols: 88px minmax(0, 1fr) clamp(84px, 20vw, 220px) 20px;
+  --home-row-areas: 'no title count arrow' 'no sub count arrow';
+  --home-row-h: 84px;
+  --home-row-gap: 0px;
+  --home-row-rule: 1px;
+  --home-row-title: 1.375rem;
+  --home-row-meta: var(--fs-label);
 }
