@@ -1,4 +1,4 @@
-// 首页动效三案（?mv=1|2|3 → html[data-mv]，默认 2）
+// 首页动效三案（?mv=1|2|3 → html[data-mv]，默认 3）
 // ------------------------------------------------------------
 // 一条时间线，三档只调参数：时长 / 起跑偏移（屏级编排）/ stagger /
 // 屏间过渡三件套（ahead / retract / parallax）/ 叙事件开关（caret /
@@ -23,7 +23,7 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { reducedMotion } from '../utils/motion.js'
 
-const MV_DEFAULT = 2
+const MV_DEFAULT = 3
 const EASE_OUT = 'cubic-bezier(.22,.61,.36,1)'
 // clip 揭示用前段更快的曲线：h1 在 300ms 内已经露出大半（“300ms 内可读”）
 const EASE_CLIP = 'cubic-bezier(.16,.84,.24,1)'
@@ -77,7 +77,7 @@ const PLAN = {
   },
 }
 
-/** 读 ?mv=1|2|3（越界/非数字一律回默认 2） */
+/** 读 ?mv=1|2|3（越界/非数字/不带参数一律回默认 3） */
 export function mvLevel() {
   try {
     const raw = new URLSearchParams(window.location.search).get('mv')

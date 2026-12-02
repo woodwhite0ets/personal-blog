@@ -1,5 +1,5 @@
 /* ============================================================
-   首页动效三案 · 静态一侧（?mv=1|2|3 → html[data-mv]，默认 2）
+   首页动效三案 · 静态一侧（?mv=1|2|3 → html[data-mv]，默认 3）
    ------------------------------------------------------------
    时间线全在 composables/useHomeMotion.js（Web Animations API），
    这个文件只放动画管不到的四件事：
@@ -37,6 +37,9 @@
   display: none;
 }
 html[data-mv="3"] .px-caret { display: block; }
+/* 降级（?motion=off 或系统减动效）：光标整个不参与渲染，
+   而不是留一个 opacity 0 的空盒子在 h1 里。 */
+html[data-motion="off"] .px-caret { display: none; }
 
 /* h1 的视觉行（mv=3）：JS 按实测 rect.top 分行，每行一个 block span。
    拆行不增删字符，行间不插空格，h1.textContent 与拆前逐字相同；
