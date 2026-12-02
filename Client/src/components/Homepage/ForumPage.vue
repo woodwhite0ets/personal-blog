@@ -96,7 +96,7 @@ const startNo = computed(() => totalPosts.value)
 const headSub = computed(() => {
   if (activeTag.value) return `主题「${activeTag.value}」下的全部文章。`
   if (activeSearch.value) return `「${activeSearch.value}」的搜索结果，按相关度排序。`
-  return '做系统、训模型，把 AI 落到具体业务里——按时间排的全部文章。'
+  return '做系统、接模型，把 AI 落到具体业务里——按时间排的全部文章。'
 })
 
 const emptyText = computed(() => {

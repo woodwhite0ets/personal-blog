@@ -71,7 +71,7 @@ router.get('/feed.xml', async (req, res) => {
   <channel>
     <title>${siteTitle}</title>
     <link>${SITE_URL}</link>
-    <description>一个人的技术博客：做系统、训模型、把 AI 落到具体业务里。</description>
+    <description>一个人的技术博客：做系统、接模型、把 AI 落到具体业务里。</description>
     <language>zh-CN</language>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />
 ${items}

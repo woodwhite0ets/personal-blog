@@ -3,7 +3,7 @@
     <div class="footer-cols">
       <div class="footer-brand-col">
         <span class="footer-wordmark">woodwhite's blog</span>
-        <p class="footer-tagline">做系统、训模型，把 AI 落到具体业务里。这里记录过程中的工程判断与踩过的坑。</p>
+        <p class="footer-tagline">做系统、接模型，把 AI 落到具体业务里。这里记录过程中的工程判断与踩过的坑。</p>
         <span class="footer-status-line">
           <span class="footer-dot" aria-hidden="true"></span>
           <span>站点持续更新</span>
