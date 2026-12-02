@@ -1,0 +1,91 @@
+/* ============================================================
+   首页动效三案 · 静态一侧（?mv=1|2|3 → html[data-mv]，默认 2）
+   ------------------------------------------------------------
+   时间线全在 composables/useHomeMotion.js（Web Animations API），
+   这个文件只放动画管不到的四件事：
+     1. 动效件的静态形态：逐字 span、编辑器光标、像素盘点阵
+     2. 目录行 hover 的「编号↔箭头」crossfade（CSS 过渡，160ms）
+     3. 减动效 / ?motion=off 的硬降级：无过渡、无 CSS 动画
+     4. 打印隐藏
+   降级与终态同构：所有入场动画的结束帧都落在 CSS 默认值上
+   （opacity 1 / translateY 0 / clip-path none），所以「什么都不做」
+   就是结束帧；本文件不给任何元素写 opacity:0 的常驻初值。
+   只消费 transform / opacity / clip-path；断点只用能力查询，
+   不出现 max-width 数字（CI 断点闸门）。
+   ============================================================ */
+
+/* ---------- 1. 动效件的静态形态 ---------- */
+
+/* 逐字：动效开启时才切分（JS 加 .px-ch）；inline-block 才吃 transform */
+.px-home .px-ch { display: inline-block; }
+
+/* 编辑器光标（mv=3）：绝对定位，不进文案流、不改 h1 折行；
+   默认 opacity 0 = 动效结束帧 = “结束即移除”，减动效下自然不出现 */
+.px-cover-title { position: relative; }
+.px-caret {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 24px;
+  background: var(--signal);
+  opacity: 0;
+  pointer-events: none;
+  display: none;
+}
+html[data-mv="3"] .px-caret { display: block; }
+
+/* 像素盘点阵（mv=3）：12 个 2px 点贴在盘心，自下而上点亮后常亮。
+   canvas 上的像素标本体由 useStarField 画，这一层只是叠在上面的一层
+   点亮序列（不改 canvas 的一次绘制）。 */
+.bk-disc { position: relative; }
+.px-disc-dots {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 2px);
+  grid-auto-rows: 2px;
+  gap: 7px;
+  place-content: center;
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-mv="3"] .px-disc-dots { opacity: 0.5; }
+.px-disc-dots i { background: var(--signal); opacity: 1; }
+
+/* count-up 期间文本变窄也不让右缘抖：格子按终值定宽（JS 设 min-width），
+   数字一律等宽右对齐 */
+.px-home .px-count { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* ---------- 2. 目录行 hover：编号淡出 / 箭头淡入（160ms crossfade）---------- */
+.px-home .px-row .px-row-no {
+  opacity: 1;
+  transition: opacity 160ms var(--ease-out);
+}
+.px-home .px-row .px-row-arrow {
+  opacity: 0.55;
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+.px-home .px-row:hover .px-row-no,
+.px-home .px-row:focus-visible .px-row-no { opacity: 0.3; }
+.px-home .px-row:hover .px-row-arrow,
+.px-home .px-row:focus-visible .px-row-arrow { opacity: 1; }
+
+/* ---------- 3. 降级：减动效 / ?motion=off ----------
+   “无过渡、无入场”，状态仍可切换（crossfade 瞬时到位，不做渐变）。 */
+@media (prefers-reduced-motion: reduce) {
+  .px-home .px-row .px-row-no,
+  .px-home .px-row .px-row-arrow { transition: none !important; }
+  .px-home .px-ch { display: inline; }
+}
+html[data-motion="off"] .px-home .px-row .px-row-no,
+html[data-motion="off"] .px-home .px-row .px-row-arrow { transition: none !important; }
+
+/* ---------- 4. 打印 ---------- */
+@media print {
+  .px-caret,
+  .px-disc-dots { display: none !important; }
+}
