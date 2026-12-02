@@ -16,6 +16,10 @@
 //   填充起步，且起跑偏移 ≤210ms（mv2 最大 160ms）；mv1/2 的 h1 是整块
 //   clip 揭示（ease-out 前段快速露出），mv3 的 h1 改为逐字打字（见下）；
 //   另加 3.2s 死手开关，到点仍未落终态的一律 finish()。
+//
+// mv=3 的 h1 逐字打字只演一次（sessionStorage 标记 ww-mv3-hero-typed）：
+//   本会话打过一遍后，再回到首页（含 deck 翻回封面屏）直接落终态——
+//   整段文本、无 clip、无光标、一条动画不建。目录/数据/其它屏的入场不受影响。
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { reducedMotion } from '../utils/motion.js'
 
@@ -189,6 +193,21 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
   const CLIP_HIDDEN = 'inset(0 100% 0 0)'
   const CLIP_SHOWN = 'inset(0 0 0 0)'
 
+  // 「打字只演一次」：会话内标记（同一标签页）。博士口径「打字打一次就够了，
+  // 切页回来不用重新打」——只管 h1 逐字打字 + 光标这一段，目录/数据/其它屏的
+  // 入场照常每次演。隐私模式 / 被策略禁用的 sessionStorage 会抛错，一律当
+  // 「没标记」（照常演一次），绝不因为存不了标记就让 h1 不出现。
+  const TYPED_KEY = 'ww-mv3-hero-typed'
+  let typeTimer = 0
+
+  function heroTyped() {
+    try { return sessionStorage.getItem(TYPED_KEY) === '1' } catch { return false }
+  }
+
+  function markHeroTyped() {
+    try { sessionStorage.setItem(TYPED_KEY, '1') } catch { /* 存不了就当没标记 */ }
+  }
+
   let titlePlain = '' // h1 原始文本（拆行前读一次）
   let titleCache = null // { h1, box, lines, flat, pos, start }
   let titleRO = null
@@ -318,6 +337,7 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
   function paintTyping(state, delay) {
     const typing = plan.typing
     if (!typing) return
+    clearTimeout(typeTimer)
     // 1) 逐行 clip：每行从「一个字都没出现」推到 inset(0 0 0 0)，行间不重叠
     let at = delay
     state.lines.forEach((line) => {
@@ -355,6 +375,8 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
     anim(el, keys, { duration: dur, delay, easing: 'linear', fill: 'none' })
     // 打字比其他入场长：安全网按这条自己的窗口重算，不能把打到一半的 h1 提前 finish
     armSafety(delay + dur + 200)
+    // 3) 整段打完 → 落标记：本会话再回到首页直接落终态，不再重打一遍
+    typeTimer = window.setTimeout(markHeroTyped, delay + total + 60)
   }
 
   // 行是按旧宽度量的：盒子真的变了才还原成整段（可见终态），下次出场重新量。
@@ -376,13 +398,24 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
 
   // 还原成整段纯文本（可见终态）+ 收掉光标动画（CSS 默认 opacity 0）
   function restoreTitle(h1) {
-    if (!h1 || !titlePlain) return
+    if (!h1) return
     const caret = h1.querySelector('.px-caret')
     h1.getAnimations().forEach((a) => { a.cancel(); anims.delete(a) })
-    h1.textContent = titlePlain
-    h1.style.removeProperty('width')
-    if (caret) h1.appendChild(caret)
+    // titlePlain 为空 = 这次进来还没拆过行，h1 本来就是整段纯文本，不用动
+    if (titlePlain) {
+      h1.textContent = titlePlain
+      h1.style.removeProperty('width')
+      if (caret) h1.appendChild(caret)
+    }
     clear(caret)
+  }
+
+  // 本会话已打过字 → 落终态：整段文本、无 clip、无光标，一条动画都不建
+  function settleTitle(h1) {
+    clearTimeout(typeTimer)
+    clear(h1)
+    restoreTitle(h1)
+    titleCache = null // 上一次拆行的几何作废（盒子可能已变）
   }
 
   // ----------------------------------------------------------
@@ -406,7 +439,9 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
     if (h1) {
       if (plan.typing) {
         // mv3：逐字打字（含光标）；h1.dur 在本档不参与（整块揭示已被逐字取代）
-        typeTitle(h1, off('h1'))
+        // 本会话已经打过一次 → 直接落终态（完整文本、无 clip、无光标），一条动画不建
+        if (heroTyped()) settleTitle(h1)
+        else typeTitle(h1, off('h1'))
       } else {
         clear(h1)
         anim(h1, [
@@ -674,6 +709,7 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
     clearTimeout(safetyTimer)
     clearTimeout(flipTimer)
     clearTimeout(countTimer)
+    clearTimeout(typeTimer)
     titleRO?.disconnect()
     titleRO = null
     if (countRaf) cancelAnimationFrame(countRaf)
