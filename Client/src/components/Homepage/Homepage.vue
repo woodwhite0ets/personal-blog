@@ -230,6 +230,16 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   align-items: center;
   row-gap: var(--sp-4);
 }
+/* §3 补充：首屏内容块自己也有上限（--cover-max），宽度 = min(容器, 1400)。
+   左缘仍是 gutter，**不居中**：.bk-wrap 原来靠 margin:auto 把 gutter 分到两边，
+   这里把左 margin 写成 --page-gutter（= auto 时的那个值），右 margin 归 0。
+   盘是这块里的 justify-self:end，所以「贴右缘」贴的是内容块右缘，不是视口右缘。
+   复合选择器是为了盖过全局 .bk-wrap 的 width / margin。 */
+.bk-wrap.px-cover-grid {
+  width: min(var(--page-content), var(--cover-max));
+  margin-left: var(--page-gutter);
+  margin-right: 0;
+}
 .px-cover-copy {
   display: flex;
   flex-direction: column;
@@ -278,7 +288,8 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   display: flex;
   flex-direction: column;
   justify-content: center;
-  width: 100%;
+  /* 不写 width:100%：那会把 .bk-wrap 的 --page-content 顶掉，目录行铺到视口边缘
+     （左缘变 0，等于把上一轮修好的 gutter 又丢了）。*/
 }
 .px-index-head {
   display: flex;
@@ -297,8 +308,11 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   color: var(--ink);
 }
 .px-rows {
+  /* §3/§4：单块上限 --col-max；宽度多出来就**加列**，不拉长单块。左对齐不居中。 */
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(320px, var(--col-max)));
+  justify-content: start;
+  column-gap: var(--sp-4);
 }
 .px-row {
   display: grid;
@@ -455,12 +469,12 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   .px-cover-lead { margin-top: var(--sp-4); }
 }
 
-/* ---- ≥1200：封面真双栏（盘占自己一列，不再绝对定位）+ 目录两列 ---- */
+/* ---- ≥1200：封面真双栏（盘占自己一列，不再绝对定位） ---- */
 @media (min-width: 1200px) {
   .px-cover-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr); }
   .bk-disc { width: min(100%, 560px); }
-  .px-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-4); }
-  /* 两列时第二列的顶行不该再有「首行」的右缩进：统一内距即可 */
+  /* 目录列数由 .px-rows 的 auto-fill 自己算（§4），不再在这里写死两列。 */
+  /* 多列时行内右缩进统一：每块自己的内距即可 */
   .px-row { padding: var(--sp-2) var(--sp-2) var(--sp-2) 0; }
 }
 
