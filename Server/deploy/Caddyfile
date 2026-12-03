@@ -200,3 +200,33 @@ git.woodwhite.top {
 		reverse_proxy 127.0.0.1:8080
 	}
 }
+
+jinglan.woodwhite.top {
+	import access_log /var/log/caddy/jinglan-access.log
+	import security
+
+	import env_probe
+	route @env_probe {
+		header Server "Apache/2.4.41 (Ubuntu)"
+		header Content-Type "text/plain; charset=utf-8"
+		rewrite * /.env
+		root * /var/www/honeypot
+		file_server
+	}
+
+	import wp_probe
+	route @wp_probe {
+		header Server "Apache/2.4.41 (Ubuntu)"
+		header Content-Type "application/json"
+		rewrite * /troll.json
+		root * /var/www/honeypot
+		file_server
+	}
+
+	root * /var/www/jinglan
+	@html path / /index.html
+	header @html Cache-Control "no-cache"
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	file_server
+}
