@@ -1,7 +1,23 @@
 <template>
   <figure class="case-fig" :class="`case-fig--${size}`" aria-hidden="true">
+    <!-- 静蓝官网：一屏一页活页结构 + 右侧页码刻度 -->
+    <svg v-if="slug === 'jinglan'" viewBox="0 0 320 200" fill="none">
+      <rect x="34" y="24" width="232" height="152" stroke="currentColor" stroke-width="1" opacity=".48" />
+      <path d="M34 48h232" stroke="currentColor" stroke-width="1" opacity=".32" />
+      <rect x="52" y="70" width="96" height="10" fill="var(--accent)" opacity=".85" />
+      <rect x="52" y="92" width="136" height="7" fill="currentColor" opacity=".32" />
+      <rect x="52" y="108" width="110" height="7" fill="currentColor" opacity=".22" />
+      <rect x="52" y="132" width="54" height="18" stroke="var(--accent)" stroke-width="1" fill="var(--accent)" fill-opacity=".14" />
+      <g fill="currentColor" opacity=".35">
+        <rect x="280" y="72" width="8" height="2" />
+        <rect x="274" y="88" width="14" height="2" fill="var(--accent)" opacity="1" />
+        <rect x="280" y="104" width="8" height="2" />
+        <rect x="280" y="120" width="8" height="2" />
+      </g>
+    </svg>
+
     <!-- 充电桩分布：乡镇网格 + 一个高亮区域 + 选中的点 -->
-    <svg v-if="slug === 'charging-map'" viewBox="0 0 320 200" fill="none">
+    <svg v-else-if="slug === 'charging-map'" viewBox="0 0 320 200" fill="none">
       <g stroke="currentColor" stroke-width="1" opacity=".22">
         <path d="M0 50h320M0 100h320M0 150h320M80 0v200M160 0v200M240 0v200" />
       </g>

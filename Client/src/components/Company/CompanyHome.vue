@@ -10,17 +10,30 @@
             <div class="wb-body">
               <p class="wb-org">厦门 · 翔安 · 一人公司</p>
               <h1 class="wb-h1 wb-split">木白智能<span class="wb-h1sub">官网 · 系统 · AI 落地</span></h1>
-              <p class="wb-lead">把 AI 接进已经在跑的业务——知识库检索、模型接入、本地推理、自动化。</p>
-              <p class="wb-lead">从需求做到上线后的巡检，交付一个能打开的地址。</p>
+              <p class="wb-lead">把 AI 接进现有业务——检索、模型接入、本地推理，做到上线巡检。</p>
               <div class="wb-actions">
                 <router-link class="wb-btn" to="/contact">发需求单</router-link>
                 <a class="wb-btn wb-btn-ghost" href="#services" @click.prevent="goToId('services')">看业务</a>
               </div>
               <ul class="wb-facts">
                 <li>{{ projectCount }} 个项目</li>
-                <li>{{ runDays }} 天连续运行</li>
+                <li class="is-live"><span class="wb-pulse" aria-hidden="true"></span>{{ runDays }} 天连续运行</li>
                 <li>{{ onlineData }} 条在线数据</li>
               </ul>
+              <div class="wb-telemetry wb-crop" aria-label="生产运行实况">
+                <span class="wb-tel-status">
+                  <span class="wb-pulse" aria-hidden="true"></span>
+                  <span>ONLINE</span>
+                </span>
+                <div class="wb-tel-items">
+                  <span><b>{{ runDays }}D</b> 运行</span>
+                  <span><b>{{ checkCount }}</b> 项日检</span>
+                  <span><b>{{ inboundPorts }}</b> 入站</span>
+                </div>
+                <span class="wb-tel-wave" aria-hidden="true">
+                  <i v-for="(h, idx) in waveBars" :key="idx" :style="{ height: h + 'px' }"></i>
+                </span>
+              </div>
             </div>
             <div ref="discRef" class="wb-disc" aria-hidden="true"></div>
           </div>
@@ -34,10 +47,17 @@
           <div class="wb-wrap wb-sec-grid">
             <div class="wb-body">
               <p class="wb-org">业务</p>
-              <h2 class="wb-split">三条业务线，<br>价格写在页面上</h2>
-              <p class="wb-sec-lead">不做暗线价：做什么、多久、多少钱都写在下面；定制按范围报价。</p>
+              <h2 class="wb-split">三条业务线，<br>明码标价</h2>
               <ol class="wb-services">
-                <li v-for="(s, i) in services" :key="s.title">
+                <li
+                  v-for="(s, i) in services"
+                  :key="s.key"
+                  :class="{ 'is-selected': activeSvcIdx === i }"
+                  tabindex="0"
+                  @mouseenter="activeSvcIdx = i"
+                  @focus="activeSvcIdx = i"
+                  @click="activeSvcIdx = i"
+                >
                   <span class="wb-n">{{ String(i + 1).padStart(2, '0') }}</span>
                   <div>
                     <h3>{{ s.title }}</h3>
@@ -54,6 +74,22 @@
                 <router-link class="wb-more" to="/business/startup">初创版官网 →</router-link>
               </div>
             </div>
+
+            <aside class="wb-schematic wb-crop" aria-live="polite">
+              <header class="wb-sch-head">
+                <span class="wb-sch-code">{{ activeSvc.code }}</span>
+                <span class="wb-sch-badge">{{ activeSvc.badge }}</span>
+              </header>
+              <div class="wb-sch-tags">
+                <span v-for="t in activeSvc.tags" :key="t">{{ t }}</span>
+              </div>
+              <dl class="wb-sch-kv">
+                <div v-for="row in activeSvc.kv" :key="row.k">
+                  <dt>{{ row.k }}</dt>
+                  <dd>{{ row.v }}</dd>
+                </div>
+              </dl>
+            </aside>
           </div>
         </section>
 
@@ -62,23 +98,65 @@
           <div class="wb-wrap wb-sec-grid">
             <div class="wb-body">
               <p class="wb-org">案例</p>
-              <h2 class="wb-split">做过的，<br>写清做法和结果</h2>
-              <p class="wb-sec-lead">写清做了什么、怎么做的；更多项目在案例库里。</p>
-              <article class="wb-case">
-                <div class="wb-case-head">
-                  <span class="wb-case-no">01</span>
-                  <h3>静蓝科技官网</h3>
-                  <span class="wb-case-tag">客户官网 · 厦门</span>
-                </div>
-                <p>一屏一页的活页官网：滚轮一翻一屏，每屏重新入场；单文件、零外部依赖，手机端同一套版。</p>
-              </article>
+              <h2 class="wb-split">在跑的项目，<br>看结果</h2>
+              <div class="wb-case-list" role="tablist" aria-label="代表案例">
+                <button
+                  v-for="(c, i) in featuredCases"
+                  :key="c.slug"
+                  type="button"
+                  role="tab"
+                  class="wb-case-btn"
+                  :class="{ 'is-selected': activeCaseIdx === i }"
+                  :aria-selected="activeCaseIdx === i"
+                  @mouseenter="activeCaseIdx = i"
+                  @click="activeCaseIdx = i"
+                >
+                  <div class="wb-case-head">
+                    <span class="wb-case-no">{{ String(i + 1).padStart(2, '0') }}</span>
+                    <h3>{{ c.name }}</h3>
+                    <span class="wb-case-tag">{{ c.kind }} · {{ c.period }}</span>
+                  </div>
+                  <p>{{ c.result }}</p>
+                </button>
+              </div>
               <router-link class="wb-more" to="/work">全部案例 →</router-link>
               <div class="wb-stats">
-                <div><b :data-count="projectCount">{{ projectCount }}</b><span>在跑的项目</span></div>
+                <div><b :data-count="projectCount">{{ projectCount }}</b><span>在跑项目</span></div>
                 <div><b :data-count="runDays" data-suffix=" 天">{{ runDays }} 天</b><span>未重启</span></div>
-                <div><b :data-count="onlineDataNum" :data-suffix="onlineDataSuffix">{{ onlineData }}</b><span>在线数据条数</span></div>
+                <div><b :data-count="onlineDataNum" :data-suffix="onlineDataSuffix">{{ onlineData }}</b><span>在线数据</span></div>
               </div>
             </div>
+
+            <aside class="wb-schematic wb-crop" aria-live="polite">
+              <header class="wb-sch-head">
+                <span class="wb-sch-code">0{{ activeCaseIdx + 1 }} · {{ activeCase.kind }}</span>
+                <span class="wb-sch-badge">{{ activeCase.status }}</span>
+              </header>
+              <div class="wb-sch-meters">
+                <div v-for="m in activeCase.meters" :key="m.label" class="wb-meter">
+                  <div class="wb-meter-top">
+                    <span>{{ m.label }}</span>
+                    <strong :class="{ 'is-ok': m.ok }">{{ m.val }}</strong>
+                  </div>
+                  <div class="wb-meter-track">
+                    <i :class="{ 'is-ok': m.ok, 'is-old': m.old }" :style="{ width: m.pct + '%' }"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="wb-sch-stack">
+                <span v-for="tech in activeCase.stack" :key="tech">{{ tech }}</span>
+              </div>
+              <div class="wb-sch-actions">
+                <a
+                  v-if="activeCase.url"
+                  class="wb-sch-link"
+                  :href="activeCase.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >访问线上 ↗</a>
+                <router-link class="wb-sch-link wb-sch-link--sub" :to="`/work/${activeCase.slug}`">档案详情 →</router-link>
+              </div>
+            </aside>
           </div>
         </section>
 
@@ -88,12 +166,12 @@
           <span id="scope" aria-hidden="true" class="wb-anchor"></span>
           <div class="wb-wrap wb-sec-grid">
             <div class="wb-body">
-              <h2 class="wb-split">交付的不是演示，<br>是一个能用的东西</h2>
+              <h2 class="wb-split">交付能用的，<br>不做演示稿</h2>
               <ul class="wb-deliver">
-                <li><h3>一个能打开的地址</h3><p>域名或内网都行，上线当天给你，不用自己部署。</p></li>
-                <li><h3>后台与权限</h3><p>谁能看什么在后台配，改规则不用改代码。</p></li>
-                <li><h3>运行巡检</h3><p>服务挂了先收到告警，每月一份运行记录。</p></li>
-                <li><h3>文档与交接</h3><p>代码放在你自己的仓库，文档跟着一起给。</p></li>
+                <li><h3>可用地址</h3><p>域名或内网，上线即用。</p></li>
+                <li><h3>后台权限</h3><p>规则后台配，不用改代码。</p></li>
+                <li><h3>运行巡检</h3><p>故障先告警，按月出记录。</p></li>
+                <li><h3>源码文档</h3><p>进你自己的仓库，随时交接。</p></li>
               </ul>
             </div>
           </div>
@@ -103,14 +181,47 @@
         <section id="process" class="wb-sec" data-pattern="steps">
           <div class="wb-wrap wb-sec-grid">
             <div class="wb-body">
-              <h2 class="wb-split">四步，两周内看到第一版</h2>
+              <h2 class="wb-split">四步，两周看第一版</h2>
               <ol class="wb-steps">
-                <li><span class="wb-step-n">01</span><h3>需求单</h3><p>一段话说明要解决的问题、现在的做法、期望的时间。</p></li>
-                <li><span class="wb-step-n">02</span><h3>方案与报价</h3><p>两天内回一页纸：做什么、不做什么、多少钱、多久。</p></li>
-                <li><span class="wb-step-n">03</span><h3>开发与试用</h3><p>每周一次进展，两周内给你能点的第一版。</p></li>
-                <li><span class="wb-step-n">04</span><h3>上线与巡检</h3><p>交付地址和文档，之后按月巡检，出问题先收到告警。</p></li>
+                <li
+                  v-for="(st, i) in processSteps"
+                  :key="st.no"
+                  :class="{ 'is-selected': activeStepIdx === i }"
+                  tabindex="0"
+                  @mouseenter="activeStepIdx = i"
+                  @focus="activeStepIdx = i"
+                  @click="activeStepIdx = i"
+                >
+                  <span class="wb-step-n">{{ st.no }}</span>
+                  <h3>{{ st.title }}</h3>
+                  <p>{{ st.desc }}</p>
+                </li>
               </ol>
             </div>
+
+            <aside class="wb-schematic wb-crop" aria-live="polite">
+              <header class="wb-sch-head">
+                <span class="wb-sch-code">14D TIMELINE</span>
+                <span class="wb-sch-badge">{{ activeStep.phase }}</span>
+              </header>
+              <div class="wb-gantt">
+                <div class="wb-gantt-axis" aria-hidden="true">
+                  <span v-for="d in 14" :key="d">D{{ d }}</span>
+                </div>
+                <div
+                  v-for="(st, i) in processSteps"
+                  :key="st.no"
+                  class="wb-gantt-row"
+                  :class="{ 'is-active': activeStepIdx === i }"
+                >
+                  <span class="wb-gantt-lbl">{{ st.no }} {{ st.short }}</span>
+                  <div class="wb-gantt-track">
+                    <span class="wb-gantt-bar" :style="{ gridColumn: st.span }"></span>
+                  </div>
+                </div>
+              </div>
+              <p class="wb-sch-foot">{{ activeStep.summary }}</p>
+            </aside>
           </div>
         </section>
 
@@ -118,10 +229,10 @@
         <section id="about" class="wb-sec" data-pattern="rings">
           <div class="wb-wrap wb-sec-grid">
             <div class="wb-body">
-              <h2 class="wb-split">一个人，一间公司，<br>一套自建推理</h2>
-              <p class="wb-about-text">木白（厦门）智能软件科技有限公司是一家一人公司：需求、开发、上线后的巡检都是同一个人做，不转手、不外包。模型跑在自己的机器上，客户数据不出网。</p>
+              <h2 class="wb-split">一人公司，<br>自建本地推理</h2>
+              <p class="wb-about-text">需求、开发、巡检同一个人做，不转手、不外包。模型跑在本地机器，数据不出网。</p>
               <ul class="wb-ab-facts">
-                <li>可开增值税专用发票</li>
+                <li>可开专票</li>
                 <li>数据不出网</li>
                 <li>按月巡检</li>
                 <li>厦门 · 翔安</li>
@@ -134,8 +245,8 @@
         <section id="contact" class="wb-sec wb-contact" data-pattern="hatch">
           <div class="wb-wrap wb-sec-grid">
             <div class="wb-body">
-              <h2 class="wb-split">把要做的事<br>写在需求单里</h2>
-              <p class="wb-lead">一段话就够：要解决的问题、现在的做法、期望的时间。工作日 24&nbsp;小时内回信，方案和报价一起给。</p>
+              <h2 class="wb-split">发一段话，<br>24 小时内回复</h2>
+              <p class="wb-lead">写清要解决的问题与期望时间，方案和报价一起给。</p>
               <div class="wb-actions">
                 <router-link class="wb-btn" to="/contact">发需求单</router-link>
                 <router-link class="wb-btn wb-btn-ghost" to="/business">看业务</router-link>
@@ -145,19 +256,44 @@
                   <dt>邮箱</dt>
                   <dd>
                     <a href="mailto:1903784785@qq.com">1903784785@qq.com</a>
-                    <button class="wb-copy" type="button" aria-label="复制邮箱 1903784785@qq.com" @click="copy('1903784785@qq.com')">复制</button>
+                    <button
+                      class="wb-copy"
+                      :class="{ 'is-copied': copiedKey === 'email' }"
+                      type="button"
+                      aria-label="复制邮箱 1903784785@qq.com"
+                      @click="copy('1903784785@qq.com', 'email')"
+                    >{{ copiedKey === 'email' ? '✓ 已复制' : '复制' }}</button>
                   </dd>
                 </div>
                 <div>
                   <dt>微信</dt>
                   <dd>
                     <span>Woodwhite-0827</span>
-                    <button class="wb-copy" type="button" aria-label="复制微信号 Woodwhite-0827" @click="copy('Woodwhite-0827')">复制</button>
+                    <button
+                      class="wb-copy"
+                      :class="{ 'is-copied': copiedKey === 'wechat' }"
+                      type="button"
+                      aria-label="复制微信号 Woodwhite-0827"
+                      @click="copy('Woodwhite-0827', 'wechat')"
+                    >{{ copiedKey === 'wechat' ? '✓ 已复制' : '复制' }}</button>
                   </dd>
                 </div>
               </dl>
               <p class="wb-note" aria-live="polite">{{ note }}</p>
             </div>
+
+            <aside class="wb-schematic wb-crop">
+              <header class="wb-sch-head">
+                <span class="wb-sch-code">BRIEF · 4 ITEMS</span>
+                <span class="wb-sch-badge">24H</span>
+              </header>
+              <dl class="wb-sch-kv">
+                <div><dt>01 现状</dt><dd>现在怎么跑</dd></div>
+                <div><dt>02 目标</dt><dd>想解决什么</dd></div>
+                <div><dt>03 边界</dt><dd>公网或内网</dd></div>
+                <div><dt>04 节奏</dt><dd>期望上线日</dd></div>
+              </dl>
+            </aside>
           </div>
         </section>
 
@@ -169,7 +305,10 @@
             :aria-label="s.label"
             :aria-current="active === i ? 'true' : undefined"
             @click.prevent="goTo(i)"
-          ></a>
+          >
+            <span class="wb-dot-lbl" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }} {{ s.label }}</span>
+            <span class="wb-dot-tick" aria-hidden="true"></span>
+          </a>
         </nav>
       </div>
     </div>
@@ -196,6 +335,9 @@ useStarField(homeRef, fieldRef, discRef)
 // ---------- 站内口径的数字 ----------
 const projectCount = projects.length
 const runDays = systemStatus.metrics.find((m) => m.key === '连续运行')?.value ?? 95
+const checkCount = systemStatus.metrics.find((m) => m.key === '定时巡检')?.value ?? 6
+const inboundPorts = systemStatus.metrics.find((m) => m.key === '入站端口')?.value ?? 0
+const waveBars = [5, 8, 6, 12, 9, 6, 14, 10, 7, 6, 11, 8]
 // 10 万+ 出自乐清充电桩项目的档案；不在模板里另写一个出处不明的数
 const onlineData = projects.find((p) => p.slug === 'charging-map')?.result.match(/10\s*万\+/)?.[0] ?? '10 万+'
 // 计数动画要拆成「数字 + 单位」，单位直接取同一份字符串，别再维护第二处
@@ -211,41 +353,133 @@ const careIncludes = computed(
   () => (carePlan.includes.match(/一年\s*\d+\s*次内容修改/) || [''])[0]
 )
 
+const activeSvcIdx = ref(0)
 const services = computed(() => [
   {
+    key: 'custom',
     title: '定制开发',
-    desc: 'SaaS、内部系统、知识库检索、模型接入、本地推理——按你的流程做，接进已经在跑的业务。',
+    desc: 'SaaS、内部系统、检索与模型接入。',
     amount: `¥${customDev.value.from}`,
     notes: ['按范围报价', customDev.value.typical].filter(Boolean),
-  },
-  {
-    title: '初创版官网',
-    desc: '给刚注册的公司做产品展示站，版式从我们几套里选，固定价、固定工期。',
-    amount: `¥${tierSingle.value.from}`,
-    notes: [
-      `${tierSingle.value.name} · ${tierSingle.value.lead}`,
-      `完整 ¥${tierFull.value.from} · ${tierFull.value.lead}`,
-      `在校 ¥${tierSingle.value.student} / ¥${tierFull.value.student}`,
+    code: '01 · CUSTOM AI',
+    badge: `¥${customDev.value.from}`,
+    tags: ['知识库检索', '模型接入', '本地推理', '源码归你'],
+    kv: [
+      { k: '周期', v: '两周看 V1，分阶段验收' },
+      { k: '边界', v: '可内网部署，数据不出网' },
     ],
   },
   {
+    key: 'startup',
+    title: '初创版官网',
+    desc: '产品展示站，固定价、固定工期。',
+    amount: `¥${tierSingle.value.from}`,
+    notes: [
+      `${tierSingle.value.name} ${tierSingle.value.lead}`,
+      `完整 ¥${tierFull.value.from}`,
+    ],
+    code: '02 · STARTUP SITE',
+    badge: `${tierSingle.value.lead || '5 工作日'}`,
+    tags: ['固定档位', '桌面移动同构', 'HTTPS 上线', '30 天保修'],
+    kv: [
+      { k: '在校价', v: `¥${tierSingle.value.student} / ¥${tierFull.value.student}` },
+      { k: '加页', v: `¥${addPage.value.price} / 页` },
+    ],
+  },
+  {
+    key: 'care',
     title: '运维与托管',
-    desc: '上线后按月巡检、改内容、加页面；服务挂了先收到告警。',
+    desc: '按月巡检、改内容、故障先告警。',
     amount: `¥${carePlan.price} / 年`,
     notes: [
-      `在校 ¥${carePlan.studentPrice} · ${careIncludes.value}`,
-      `加页 ¥${addPage.value.price}`,
-      carePlan.over,
+      `在校 ¥${carePlan.studentPrice}`,
+      careIncludes.value,
+    ].filter(Boolean),
+    code: '03 · CARE PLAN',
+    badge: '7×24 ALERT',
+    tags: ['自动探活', '月度记录', '备份校验', '内容小改'],
+    kv: [
+      { k: '超额', v: carePlan.over || '按次结算' },
+      { k: '归属', v: '账号域名全归客户' },
     ],
   },
 ])
+const activeSvc = computed(() => services.value[activeSvcIdx.value] || services.value[0])
+
+// ---------- 案例屏：取 projects.js 真实生产项目 ----------
+const CASE_METERS = {
+  jinglan: [
+    { label: '外部依赖 / 第三方 CDN', val: '0 个', pct: 100, ok: true },
+    { label: '桌面与移动端复用', val: '100% 同一套版', pct: 100, ok: true },
+  ],
+  'charging-map': [
+    { label: 'V1 · sql.js 全量过滤', val: '~2,000 ms', pct: 96, old: true },
+    { label: 'V2 · PostGIS 空间索引', val: '毫秒级 · 10 万+ 条', pct: 10, ok: true },
+  ],
+  workstation: [
+    { label: '本地推理三实例', val: `${runDays} 天未重启`, pct: 92, ok: true },
+    { label: '公网入站端口', val: `${inboundPorts} 个`, pct: 100, ok: true },
+  ],
+}
+const featuredCases = computed(() =>
+  ['jinglan', 'charging-map', 'workstation']
+    .map((slug) => projects.find((p) => p.slug === slug))
+    .filter(Boolean)
+    .map((p) => ({ ...p, meters: CASE_METERS[p.slug] || [] }))
+)
+const activeCaseIdx = ref(0)
+const activeCase = computed(() => featuredCases.value[activeCaseIdx.value] || featuredCases.value[0])
+
+// ---------- 流程屏：四步联动 14 天甘特标尺 ----------
+const processSteps = [
+  {
+    no: '01',
+    short: '需求单',
+    title: '需求单',
+    desc: '说清问题、现状与时间。',
+    phase: 'DAY 01',
+    span: '1 / 2',
+    summary: '→ 24 小时内直复，初步判断免费。',
+  },
+  {
+    no: '02',
+    short: '确认单',
+    title: '方案报价',
+    desc: '两天内回一页纸确认单。',
+    phase: 'DAY 02–03',
+    span: '2 / 4',
+    summary: '→ 写清做什么、不做什么与分期报价。',
+  },
+  {
+    no: '03',
+    short: '迭代 V1',
+    title: '开发试用',
+    desc: '每周进展，两周看第一版。',
+    phase: 'DAY 04–12',
+    span: '4 / 13',
+    summary: '→ 独立测试地址，手机电脑随时实测。',
+  },
+  {
+    no: '04',
+    short: '交付巡检',
+    title: '上线巡检',
+    desc: '交地址文档，故障先告警。',
+    phase: 'DAY 13–14+',
+    span: '13 / 15',
+    summary: '→ 30 天保修 + 源码入库 + 可开专票。',
+  },
+]
+const activeStepIdx = ref(0)
+const activeStep = computed(() => processSteps[activeStepIdx.value] || processSteps[0])
 
 // ---------- 联系方式复制 ----------
 const DEFAULT_NOTE = '邮件或微信都行，工作日 24 小时内回信。'
 const note = ref(DEFAULT_NOTE)
+const copiedKey = ref('')
 let noteTimer = 0
+let copiedTimer = 0
 
-async function copy(text) {
+async function copy(text, key = '') {
   let ok = false
   try {
     await navigator.clipboard.writeText(text)
@@ -263,6 +497,11 @@ async function copy(text) {
     document.body.removeChild(ta)
   }
   note.value = ok ? '已复制到剪贴板。' : `复制失败，长按「${text}」手动复制。`
+  if (ok && key) {
+    copiedKey.value = key
+    clearTimeout(copiedTimer)
+    copiedTimer = window.setTimeout(() => { copiedKey.value = '' }, 2200)
+  }
   clearTimeout(noteTimer)
   noteTimer = window.setTimeout(() => { note.value = DEFAULT_NOTE }, 2800)
 }
@@ -468,6 +707,7 @@ function setDelays(root) {
     ['.wb-about-text', 300, 0],
     ['.wb-actions', 420, 0],
     ['.wb-facts', 470, 0],
+    ['.wb-telemetry', 540, 0],
     ['.wb-note', 550, 0],
     ['.wb-services li', 280, 58],
     ['.wb-deliver li', 280, 96],
@@ -475,6 +715,8 @@ function setDelays(root) {
     ['.wb-ab-facts li', 400, 80],
     ['.wb-stats > div', 700, 96],
     ['.wb-case', 300, 0],
+    ['.wb-case-btn', 280, 72],
+    ['.wb-schematic', 360, 0],
     ['.wb-more', 560, 0],
   ]
   sections.forEach((sec) => {
@@ -578,6 +820,7 @@ onUnmounted(() => {
   reducedMq?.removeEventListener?.('change', syncPaging)
   clearTimeout(lockTimer)
   clearTimeout(noteTimer)
+  clearTimeout(copiedTimer)
   activeIo?.disconnect()
   footerIo?.disconnect()
   enterIo?.disconnect()

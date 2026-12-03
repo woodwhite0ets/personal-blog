@@ -283,7 +283,7 @@ html.blog-dark #main-content { position: relative; z-index: 1; }
   top: 50%;
   width: 24px;
   height: 1px;
-  background: var(--signal);
+  background: var(--ok);
   transform: scaleX(0);
   transform-origin: right;
   transition: transform var(--dur-hover) var(--ease-out);
@@ -624,6 +624,7 @@ html.blog-dark .code-head {
   gap: 12px;
   padding: 8px 14px;
   border-bottom: 1px solid var(--line);
+  background: var(--panel);
   font-family: var(--bk-mono);
   font-size: 10.5px;
   letter-spacing: 0.08em;
@@ -640,6 +641,7 @@ html.blog-dark .code-copy {
   cursor: pointer;
 }
 html.blog-dark .code-copy:hover { color: var(--ink); }
+html.blog-dark .code-copy.copied { color: var(--ok); }
 
 /* 站级滚动进度（App.vue）：文章页用信号色一条细线 */
 html.blog-dark .scroll-progress { background: var(--signal); height: 1px; }

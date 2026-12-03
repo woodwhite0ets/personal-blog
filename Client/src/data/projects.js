@@ -5,6 +5,35 @@
  */
 export const projects = [
   {
+    slug: 'jinglan',
+    kind: '客户官网',
+    result: '零构建、零外部依赖，滚轮一翻一屏，桌面与手机同一套版',
+    name: '静蓝科技官网',
+    subtitle: '一屏一页的静态活页官网，Caddy 自动 HTTPS 托管',
+    status: '线上运行',
+    period: '2026.11',
+    url: 'https://jinglan.woodwhite.top',
+    stack: ['HTML / CSS / JS', 'Scroll-Snap 活页', 'Caddy', 'Let\'s Encrypt'],
+    summary: '静蓝（厦门）智能软件科技有限公司官网：一屏一页活页结构，每屏重演入场，纯静态托管，零第三方依赖。',
+    links: [
+      { label: '访问线上站点 ↗', to: 'https://jinglan.woodwhite.top', external: true },
+    ],
+    sections: [
+      {
+        title: '一屏一页的活页节奏',
+        body: '采用原生 scroll-snap 与节流滚轮翻页，滚轮一格切一屏，每屏进入时按序重演入场；移动端自动退化为自然滚动，桌面与手机共用同一套版式。',
+      },
+      {
+        title: '零构建与零外部依赖',
+        body: '不引前端框架和外部 CDN，只有 index.html 与本地静态资源。改文案分钟级完成，不背长期依赖升级负担。',
+      },
+      {
+        title: 'Caddy 托管与一键发布',
+        body: '由 Caddy 直接提供静态服务并自动签发 Let\'s Encrypt 证书，配安全响应头与常规探测拦截；发布用 deploy.sh 一键同步并做线上 200 校验。',
+      },
+    ],
+  },
+  {
     slug: 'charging-map',
     kind: '数据平台',
     result: '区域筛选从切一次卡两秒降到毫秒级；10 万+ 条数据在线',

@@ -58,9 +58,10 @@ defineProps({ command: { type: String, required: false, default: '' } })
   position: relative; z-index: 1;
   border-top: 1px solid var(--border);
   margin-top: 8px;
-  padding: 40px 24px 26px;
-  max-width: 1080px;
-  margin-left: auto; margin-right: auto;
+  padding: 40px 0 26px;
+  width: var(--page-inner);
+  max-width: none;
+  margin-inline: auto;
 }
 .footer-cols {
   display: grid;
@@ -74,7 +75,7 @@ defineProps({ command: { type: String, required: false, default: '' } })
   display: inline-flex; align-items: center; gap: 7px; margin-top: 4px;
   font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: .04em; color: var(--text-faint);
 }
-.footer-dot { width: 5px; height: 5px; border-radius: 0; background: var(--accent); flex: none; }
+.footer-dot { width: 6px; height: 6px; border-radius: 0; background: var(--ok, var(--accent)); flex: none; }
 
 .footer-col { display: flex; flex-direction: column; gap: 8px; }
 .footer-col h3 {
@@ -101,6 +102,6 @@ defineProps({ command: { type: String, required: false, default: '' } })
 }
 @media (max-width: 560px) {
   .footer-cols { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .footer { padding: 32px 20px 22px; }
+  .footer { padding: 32px 0 22px; }
 }
 </style>

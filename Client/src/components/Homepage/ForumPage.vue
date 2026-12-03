@@ -47,13 +47,59 @@
         </div>
       </div>
 
+      <div v-if="quickTags.length" class="bk-tag-strip" role="group" aria-label="快捷主题筛选">
+        <button
+          type="button"
+          class="bk-tag-chip"
+          :class="{ active: !activeTag }"
+          :aria-pressed="!activeTag"
+          @click="selectTag('')"
+        >全部 <span>{{ loading ? '…' : totalPosts }}</span></button>
+        <button
+          v-for="t in quickTags"
+          :key="t.name"
+          type="button"
+          class="bk-tag-chip"
+          :class="{ active: activeTag === t.name }"
+          :aria-pressed="activeTag === t.name"
+          @click="selectTag(t.name)"
+        >#{{ t.name }} <span>{{ t.post_count }}</span></button>
+      </div>
+
+      <router-link
+        v-if="featuredPost && !loading && !error"
+        class="bk-featured px-cut"
+        :to="`/post/${featuredPost.slug || featuredPost.id}`"
+      >
+        <div class="bk-featured-body">
+          <span class="bk-featured-kicker">
+            <span class="bk-featured-dot" aria-hidden="true"></span>
+            <span>{{ featuredPost.is_pinned ? 'PINNED' : 'LATEST' }}</span>
+          </span>
+          <h2 class="bk-featured-title">{{ featuredPost.title }}</h2>
+          <p v-if="featuredExcerpt" class="bk-featured-excerpt">{{ featuredExcerpt }}</p>
+        </div>
+        <div class="bk-featured-side">
+          <div v-if="featuredTopic">
+            <span class="bk-featured-val">#{{ featuredTopic }}</span>
+          </div>
+          <div>
+            <span class="bk-mono">{{ featuredMeta }}</span>
+            <span class="bk-depth" aria-hidden="true">
+              <i v-for="n in 5" :key="n" :class="{ on: n <= featuredDepth }"></i>
+            </span>
+          </div>
+          <span class="bk-featured-go" aria-hidden="true">→</span>
+        </div>
+      </router-link>
+
       <PostList
-        :posts="posts"
+        :posts="listPosts"
         :loading="loading"
         :loading-more="loadingMore"
         :error="error"
         :has-more="hasMore"
-        :start-no="startNo"
+        :start-no="listStartNo"
         :empty-text="emptyText"
         @load-more="loadMore"
         @refresh="fetchPosts(1)"
@@ -72,12 +118,15 @@ import SiteFooter from '../common/SiteFooter.vue'
 import LogHeader from '../common/LogHeader.vue'
 import LogSearch from '../common/LogSearch.vue'
 import PostList from './PostList.vue'
-import { fetchBlogIndex } from '../../utils/blogApi.js'
+import { fetchAllBlogPosts, fetchBlogIndex, fetchPublishedTags } from '../../utils/blogApi.js'
+import { metaLine, topicOf } from '../../utils/format.js'
+import { stripMarkdown } from '../../utils/excerpt.js'
 
 const route = useRoute()
 const router = useRouter()
 
 const posts = ref([])
+const quickTags = ref([])
 const loading = ref(false)
 const loadingMore = ref(false)
 const error = ref('')
@@ -93,10 +142,47 @@ const hasMore = computed(() => currentPage.value < totalPages.value)
 // 编号按「已发布总篇数」倒序，翻页后仍以第一篇为最大号，不因追加而整体重排
 const startNo = computed(() => totalPosts.value)
 
+const showFeatured = computed(() => !activeTag.value && !activeSearch.value && sortMode.value === 'latest')
+const featuredPost = computed(() => {
+  if (!showFeatured.value || !posts.value.length) return null
+  return posts.value.find((p) => p.is_pinned) || posts.value[0]
+})
+const listPosts = computed(() => {
+  if (!featuredPost.value) return posts.value
+  return posts.value.filter((p) => p.id !== featuredPost.value.id)
+})
+const listStartNo = computed(() => (featuredPost.value ? Math.max(0, startNo.value - 1) : startNo.value))
+const featuredExcerpt = computed(() => {
+  const p = featuredPost.value
+  if (!p) return ''
+  return stripMarkdown(p.excerpt || p.summary || p.content || '', 58)
+})
+const featuredTopic = computed(() => topicOf(featuredPost.value))
+const featuredMeta = computed(() => metaLine(featuredPost.value))
+const featuredDepth = computed(() => {
+  const m = Number(String(featuredPost.value?.read_time || '').match(/\d+/)?.[0] || 4)
+  return Math.max(1, Math.min(5, Math.ceil(m / 2.5)))
+})
+
+function selectTag(name) {
+  const query = { ...route.query }
+  if (!name) delete query.tag
+  else query.tag = name
+  router.replace({ path: '/forum', query })
+}
+
+async function loadQuickTags() {
+  try {
+    const all = await fetchAllBlogPosts()
+    const res = await fetchPublishedTags(all.posts)
+    quickTags.value = (res.tags || []).slice(0, 8)
+  } catch { /* 快捷标签失败不影响主列表 */ }
+}
+
 const headSub = computed(() => {
-  if (activeTag.value) return `主题「${activeTag.value}」下的全部文章。`
-  if (activeSearch.value) return `「${activeSearch.value}」的搜索结果，按相关度排序。`
-  return '做系统、接模型，把 AI 落到具体业务里——按时间排的全部文章。'
+  if (activeTag.value) return `#${activeTag.value}`
+  if (activeSearch.value) return `搜索「${activeSearch.value}」`
+  return '按时间排的全部文章。'
 })
 
 const emptyText = computed(() => {
@@ -171,7 +257,10 @@ async function loadMore() {
 watch(() => route.query.tag, () => fetchPosts(1))
 watch(() => route.query.search, () => fetchPosts(1))
 
-onMounted(() => fetchPosts(1))
+onMounted(() => {
+  fetchPosts(1)
+  loadQuickTags()
+})
 onUnmounted(() => { fetchSeq++ })
 </script>
 
@@ -226,6 +315,147 @@ onUnmounted(() => { fetchSeq++ })
 .bk-sort-btn:hover { color: var(--ink); }
 .bk-sort-btn.active { color: var(--ink); border-bottom: 1px solid var(--accent); padding-bottom: 2px; }
 .bk-sort-sep { width: 1px; height: 12px; background: var(--line); }
+
+.bk-tag-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 0 22px;
+}
+.bk-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-family: var(--bk-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out);
+}
+.bk-tag-chip span { color: var(--faint); font-size: 10px; }
+.bk-tag-chip:hover { border-color: var(--signal); color: var(--ink); }
+.bk-tag-chip.active {
+  border-color: rgba(127, 203, 185, 0.45);
+  background: rgba(127, 203, 185, 0.12);
+  color: var(--ok);
+}
+.bk-tag-chip.active span { color: var(--ok); }
+
+.bk-featured {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-bottom: 28px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  background: rgba(17, 21, 24, 0.72);
+  text-decoration: none;
+  transition: border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out);
+}
+.bk-featured::before,
+.bk-featured::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+.bk-featured::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--signal);
+  border-left: 1px solid var(--signal);
+}
+.bk-featured::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1px solid var(--signal);
+  border-bottom: 1px solid var(--signal);
+}
+.bk-featured:hover {
+  border-color: var(--border-strong);
+  background: rgba(23, 29, 33, 0.86);
+}
+.bk-featured-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-family: var(--bk-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--ok);
+}
+.bk-featured-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--ok);
+  flex: none;
+}
+.bk-featured-title {
+  margin: 0 0 10px;
+  font-family: var(--bk-serif);
+  font-weight: 300;
+  font-size: clamp(22px, 2.2vw, 29px);
+  line-height: 1.32;
+  color: var(--ink);
+}
+.bk-featured-excerpt {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+.bk-featured-side {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-family: var(--bk-mono);
+  font-size: 11px;
+  align-content: center;
+}
+.bk-featured-val {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink);
+}
+.bk-depth {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
+}
+.bk-depth i {
+  width: 14px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.bk-depth i.on { background: var(--ok); }
+.bk-featured-go {
+  color: var(--ok);
+  font-size: 11.5px;
+}
+@media (min-width: 840px) {
+  .bk-featured {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 28px;
+    align-items: center;
+    padding: 26px 28px;
+  }
+  .bk-featured-side {
+    padding-top: 0;
+    padding-left: 24px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
 
 @media (max-width: 720px) {
   .bk-forum-main { padding-top: 22px; }

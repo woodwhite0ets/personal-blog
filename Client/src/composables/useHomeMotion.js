@@ -419,14 +419,24 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
   }
 
   // ----------------------------------------------------------
-  // 封面屏入场：kicker 逐字 → h1 clip → lead → 像素盘（mv2/3 屏级编排偏移）
+  // 封面屏入场：brand → kicker 逐字 → h1 clip → lead → ruler → 像素盘
   // ----------------------------------------------------------
   function enterCover(ahead = 0) {
     const off = (k) => Math.max(0, plan[k].off - ahead)
+    const brand = q('.px-cover-brand')
     const kicker = q('.px-cover-kicker')
     const h1 = q('.px-cover-title')
     const lead = q('.px-cover-lead')
+    const ruler = q('.px-cover-ruler')
     const field = q('.px-field')
+
+    if (brand) {
+      clear(brand)
+      anim(brand, [
+        { opacity: 0, transform: `translateY(${plan.kicker.rise}px)` },
+        { opacity: 1, transform: 'translateY(0)' },
+      ], { duration: plan.kicker.dur, delay: off('kicker') })
+    }
 
     chars(kicker).forEach((s, i) => {
       clear(s)
@@ -462,6 +472,14 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
       ], { duration: plan.lead.dur, delay: off('lead') })
     }
 
+    if (ruler) {
+      clear(ruler)
+      anim(ruler, [
+        { opacity: 0, transform: `translateY(${plan.lead.rise}px)` },
+        { opacity: 1, transform: 'translateY(0)' },
+      ], { duration: plan.lead.dur, delay: off('lead') + 120 })
+    }
+
     if (field) {
       // 像素盘本体是 canvas 上的像素标（useStarField 画），动的是画布本身：
       // 以盘心为原点 scale .96→1 + opacity，等价于「像素盘落定」。
@@ -475,13 +493,14 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
   }
 
   // ----------------------------------------------------------
-  // 目录屏入场：小标 → 标题 clip → 行 stagger（mv3 再加编号逐位）
+  // 目录屏入场：小标 → 标题 clip → 行 stagger（mv3 再加编号逐位与计数上涨）→ 脉搏底栏
   // ----------------------------------------------------------
   function enterIndex(ahead = 0) {
     const off = (k) => Math.max(0, plan[k].off - ahead)
     const head = q('.px-index-head .bk-kicker')
     const title = q('.px-index-title')
     const rows = qa('.px-row')
+    const foot = q('.px-index-foot')
 
     if (head) {
       clear(head)
@@ -509,6 +528,18 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
       ], { duration: plan.row.dur, delay: at })
       if (plan.typing) typingNo(row.querySelector('.px-row-no'), at)
     })
+
+    if (foot) {
+      clear(foot)
+      anim(foot, [
+        { opacity: 0, transform: `translateY(${plan.head.rise}px)` },
+        { opacity: 1, transform: 'translateY(0)' },
+      ], { duration: plan.row.dur, delay: base + rows.length * plan.row.stg })
+    }
+
+    if (loading?.value === false && !counted) {
+      requestAnimationFrame(() => runCountUp())
+    }
   }
 
   // mv=3 · 目录编号逐位出现：clip 从右往左收，steps(n) 让数字一位一位落
@@ -695,9 +726,10 @@ export function useHomeMotion(rootRef, { deckOn, activeScreen, loading } = {}) {
     }, 110)
   })
 
-  // 计数到位后再跳（loading 落定 → 下一帧开跑）
+  // 计数到位后再跳：如果用户已在目录屏才立刻起跑；否则等翻到目录屏时在 enterIndex 里跑，
+  // 避免计数动画在封面屏背后悄悄跑完。
   watch(loading, (v) => {
-    if (v !== false) return
+    if (v !== false || !indexEntered) return
     requestAnimationFrame(() => requestAnimationFrame(runCountUp))
   }, { immediate: true })
 

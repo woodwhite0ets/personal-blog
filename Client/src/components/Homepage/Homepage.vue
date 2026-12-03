@@ -33,6 +33,26 @@
             <span class="px-disc-dots"><i v-for="n in 12" :key="n"></i></span>
           </div>
         </div>
+        <div class="px-cover-ruler">
+          <div class="bk-wrap px-cover-ruler-in">
+            <router-link
+              v-if="latestPost"
+              class="px-cover-latest"
+              :to="`/post/${latestPost.slug || latestPost.id}`"
+            >
+              <span class="px-live-dot" aria-hidden="true"></span>
+              <span class="px-meta">LATEST</span>
+              <span class="px-cover-latest-t">{{ latestPost.title }}</span>
+            </router-link>
+            <span v-else class="px-cover-latest px-meta">
+              <span class="px-live-dot" aria-hidden="true"></span>
+              WOODWHITE'S BLOG · ARCHIVE
+            </span>
+            <button type="button" class="px-cover-scroll px-meta" @click="goScreen(1)">
+              <span>INDEX</span>
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- 02 目录：唯一索引屏，一屏列全 -->
@@ -45,7 +65,7 @@
           </header>
 
           <nav class="px-rows" aria-label="站点分区" :aria-busy="loading ? 'true' : 'false'">
-            <router-link class="px-row px-cut" to="/forum">
+            <router-link class="px-row px-cut" to="/forum" @mouseenter="hoverRow = 'articles'" @focus="hoverRow = 'articles'">
               <span class="px-row-no px-meta" aria-hidden="true">01</span>
               <span class="px-row-title">Articles</span>
               <span class="px-row-sub">全部已发布文章</span>
@@ -53,7 +73,7 @@
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
-            <router-link class="px-row px-cut" to="/series">
+            <router-link class="px-row px-cut" to="/series" @mouseenter="hoverRow = 'series'" @focus="hoverRow = 'series'">
               <span class="px-row-no px-meta" aria-hidden="true">02</span>
               <span class="px-row-title">Series</span>
               <span class="px-row-sub">按系列连续阅读</span>
@@ -61,7 +81,7 @@
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
-            <router-link class="px-row px-cut" to="/tags">
+            <router-link class="px-row px-cut" to="/tags" @mouseenter="hoverRow = 'topics'" @focus="hoverRow = 'topics'">
               <span class="px-row-no px-meta" aria-hidden="true">03</span>
               <span class="px-row-title">Topics</span>
               <span class="px-row-sub">按主题浏览</span>
@@ -69,7 +89,7 @@
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
-            <router-link class="px-row px-cut" to="/ai">
+            <router-link class="px-row px-cut" to="/ai" @mouseenter="hoverRow = 'ai'" @focus="hoverRow = 'ai'">
               <span class="px-row-no px-meta" aria-hidden="true">04</span>
               <span class="px-row-title">AI <em>Models / Projects · Tools</em></span>
               <span class="px-row-sub">模型与项目·工具，两组入口</span>
@@ -80,7 +100,7 @@
               <PixelIcon name="arrow" class="px-row-arrow" />
             </router-link>
 
-            <router-link class="px-row px-cut" to="/about">
+            <router-link class="px-row px-cut" to="/about" @mouseenter="hoverRow = 'about'" @focus="hoverRow = 'about'">
               <span class="px-row-no px-meta" aria-hidden="true">05</span>
               <span class="px-row-title">About</span>
               <span class="px-row-sub">关于本站与作者</span>
@@ -94,9 +114,13 @@
             <button type="button" class="px-btn px-cut px-index-retry" @click="retry">重试</button>
           </p>
 
-          <footer class="px-index-foot px-meta" aria-hidden="true">
-            <span>WOODWHITE'S BLOG</span>
-            <span>02 / 02</span>
+          <footer class="px-index-foot px-meta" aria-live="polite">
+            <span class="px-pulse-k">
+              <span class="px-live-dot" aria-hidden="true"></span>
+              <span>{{ activePreview.k }}</span>
+            </span>
+            <span class="px-pulse-v">{{ activePreview.v }}</span>
+            <span class="px-pulse-m">{{ activePreview.m }}</span>
           </footer>
         </div>
       </section>
@@ -122,7 +146,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import SiteNav from '../common/SiteNav.vue'
 import LogSearch from '../common/LogSearch.vue'
 import BrandMark from '../common/BrandMark.vue'
@@ -131,6 +155,7 @@ import { useStarField } from '../../composables/useStarField.js'
 import { useHomeDeck } from '../../composables/useHomeDeck.js'
 import { useHomeData } from '../../composables/useHomeData.js'
 import { useHomeMotion } from '../../composables/useHomeMotion.js'
+import { metaLine } from '../../utils/format.js'
 // 首页动效三案的静态一侧（?mv=1|2|3）：只有首页这条路由加载它
 import '../../styles/motion.css'
 
@@ -143,8 +168,49 @@ const discRef = ref(null)
 // 属性的那套机制已整块删除；几何只剩 styles/tokens.css §9 的一套 --home-*。
 
 const {
-  articles, seriesCount, topicCount, modelCount, toolsCount, loading, error, load,
+  articles, seriesCount, topicCount, modelCount, toolsCount,
+  latestPost, topSeries, topTopics, loading, error, load,
 } = useHomeData()
+
+const hoverRow = ref('articles')
+const activePreview = computed(() => {
+  if (hoverRow.value === 'series') {
+    const s = topSeries.value
+    return {
+      k: 'SERIES',
+      v: s ? `${s.name}（${s.post_count || s.count || ''} 篇）` : '按专题连续阅读的工程手记',
+      m: `${seriesCount.value || '—'} 个系列`,
+    }
+  }
+  if (hoverRow.value === 'topics') {
+    const names = topTopics.value.map((t) => `#${t.name}`).join(' · ')
+    return {
+      k: 'TOPICS',
+      v: names || '按主题浏览全部已发布文章',
+      m: `${topicCount.value || '—'} 个标签`,
+    }
+  }
+  if (hoverRow.value === 'ai') {
+    return {
+      k: 'AI INDEX',
+      v: '每日更新的 GitHub AI 项目榜与工具目录',
+      m: `${modelCount.value ?? '—'} 模型 · ${toolsCount.value ?? '—'} 工具`,
+    }
+  }
+  if (hoverRow.value === 'about') {
+    return {
+      k: 'ABOUT',
+      v: '木白 · 厦门翔安一人公司，做系统与 AI 落地',
+      m: '02 / 02',
+    }
+  }
+  const p = latestPost.value
+  return {
+    k: 'LATEST',
+    v: p ? p.title : '全部已发布工程文章',
+    m: p ? metaLine(p) : '02 / 02',
+  }
+})
 
 const { deckOn, activeScreen, goScreen, settleDeck } = useHomeDeck(homeRef, { loading, error })
 
@@ -213,6 +279,7 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   scroll-margin-top: 0;
 }
 .px-home:is(.is-deck, .is-measuring) #cover { border-top: 0; }
+.px-home:is(.is-deck, .is-measuring) #index { padding: var(--sp-6) 0 var(--sp-3); }
 
 /* ---------- 版心（首页也是全站同一条轴）----------
    .bk-wrap 全局口径就是 tokens.css §3 的 --page-inner（版心 1280 居中）；
@@ -400,13 +467,110 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
 .px-index-retry { min-height: var(--sp-4); padding: 0 var(--sp-2); font-size: var(--fs-mono); }
 
 .px-index-foot {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  margin-top: var(--sp-2);
+  gap: 8px 14px;
+  margin-top: var(--sp-1);
+  padding-top: 8px;
   font-size: 10px;
   color: var(--faint);
 }
+.px-pulse-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ok);
+  white-space: nowrap;
+}
+.px-pulse-v {
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.px-pulse-m {
+  display: none;
+  white-space: nowrap;
+  color: var(--faint);
+}
+@media (min-width: 600px) {
+  .px-index-foot { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .px-pulse-m { display: inline; }
+}
+
+.px-live-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--ok);
+  flex: none;
+}
+
+.px-cover-ruler {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  z-index: 2;
+}
+@media (min-width: 840px) {
+  .px-cover-ruler { display: block; }
+}
+.px-cover-ruler-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.px-cover-latest {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  text-decoration: none;
+  color: var(--muted);
+}
+.px-cover-latest-t {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 44ch;
+  transition: color var(--dur-hover) var(--ease-out);
+}
+.px-cover-latest:hover .px-cover-latest-t { color: var(--ok); }
+.px-cover-scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--signal);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-hover) var(--ease-out);
+}
+.px-cover-scroll::after {
+  content: '↓';
+  display: inline-block;
+  animation: px-bob 1.9s steps(2, end) infinite;
+}
+@keyframes px-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+.px-cover-scroll:hover { color: var(--ok); }
 
 /* ---------- 右侧分屏点 ---------- */
 .px-dots {
@@ -487,16 +651,19 @@ useStarField(homeRef, fieldRef, discRef, { bounded: false, heroMarkRatio: 360 / 
   .px-row-arrow { transition: none; }
   .px-row:hover .px-row-arrow { transform: none; }
   .px-dot-mark { transition: none; }
+  .px-cover-scroll::after { animation: none; }
 }
 
 html[data-motion='off'] .px-row-arrow { transition: none !important; }
 html[data-motion='off'] .px-row:hover .px-row-arrow { transform: none; }
 html[data-motion='off'] .px-dot-mark { transition: none !important; }
+html[data-motion='off'] .px-cover-scroll::after { animation: none !important; }
 
 @media print {
   .px-field,
   .px-dots,
-  .px-screen-no { display: none !important; }
+  .px-screen-no,
+  .px-cover-ruler { display: none !important; }
   .px-home:is(.is-deck, .is-measuring) .px-screen {
     height: auto !important;
     min-height: 0 !important;

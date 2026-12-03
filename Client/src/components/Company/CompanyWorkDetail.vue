@@ -23,18 +23,22 @@
             </section>
 
             <section v-if="project.links && project.links.length" class="co-proj-sec">
-              <h2 class="co-proj-h">原始记录</h2>
+              <h2 class="co-proj-h">相关链接</h2>
               <ul class="co-link-list">
                 <li v-for="l in project.links" :key="l.to">
-                  <router-link :to="l.to">{{ l.label }}</router-link>
+                  <a v-if="l.external" :href="l.to" target="_blank" rel="noopener noreferrer">{{ l.label }}</a>
+                  <router-link v-else :to="l.to">{{ l.label }}</router-link>
                 </li>
               </ul>
-              <p class="co-proj-note">这些链接指向博客里的实现记录，会换到 blog 域。</p>
             </section>
           </div>
 
           <aside class="co-proj-aside" aria-label="项目事实">
             <dl class="co-proj-facts">
+              <div v-if="project.url">
+                <dt>线上地址</dt>
+                <dd><a :href="project.url" target="_blank" rel="noopener noreferrer">{{ project.url.replace(/^https?:\/\//, '') }} ↗</a></dd>
+              </div>
               <div><dt>结果</dt><dd>{{ project.result }}</dd></div>
               <div><dt>技术栈</dt><dd>{{ project.stack.join(' · ') }}</dd></div>
             </dl>

@@ -14,6 +14,9 @@ export function useHomeData() {
   const topicCount = ref(0)
   const modelCount = ref(null)
   const toolsCount = ref(null)
+  const latestPost = ref(null)
+  const topSeries = ref(null)
+  const topTopics = ref([])
   const loading = ref(true)
   const error = ref('')
 
@@ -25,6 +28,7 @@ export function useHomeData() {
     try {
       const all = await fetchAllBlogPosts({ force: true })
       articles.value = all.total || all.posts.length
+      latestPost.value = all.posts?.[0] || null
 
       const [tagRes, seriesRes, indexRes, toolRes, statRes] = await Promise.all([
         fetchPublishedTags(all.posts).catch(() => ({ tags: [] })),
@@ -35,8 +39,12 @@ export function useHomeData() {
       ])
 
       // Topics 只认 /api/tags?type=owner_blog 的列表长度；stats.tags 是全表计数（含 0 篇文章的标签），不用。
-      topicCount.value = (tagRes.tags || []).length
-      seriesCount.value = seriesRes?.series?.length || 0
+      const tags = tagRes.tags || []
+      topicCount.value = tags.length
+      topTopics.value = tags.slice(0, 3)
+      const seriesList = seriesRes?.series || []
+      seriesCount.value = seriesList.length
+      topSeries.value = seriesList[0] || null
 
       const group = (key) => indexRes.groups.find((g) => g.key === key)
       // /api/ai/index 就绪后以契约 groups 为准；未就绪时模型退回 stats.models（同为 510），
@@ -52,5 +60,8 @@ export function useHomeData() {
     }
   }
 
-  return { articles, seriesCount, topicCount, modelCount, toolsCount, loading, error, ready, load }
+  return {
+    articles, seriesCount, topicCount, modelCount, toolsCount,
+    latestPost, topSeries, topTopics, loading, error, ready, load,
+  }
 }

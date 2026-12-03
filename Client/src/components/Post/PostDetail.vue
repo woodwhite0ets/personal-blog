@@ -19,10 +19,11 @@
       </button>
       <nav class="toc-nav" aria-label="文章目录">
         <div class="toc-head">
-          
           <span class="toc-title">目录</span>
           <span class="toc-count">{{ toc.length }}</span>
+          <span class="toc-pct">{{ readPct }}%</span>
         </div>
+        <div class="toc-bar" aria-hidden="true"><i :style="{ width: readPct + '%' }"></i></div>
         <ul class="toc-list">
           <li
             v-for="item in toc"
@@ -412,7 +413,19 @@ const renderedContent = computed(() => {
 const toc = ref([])
 const tocOpen = ref(false)
 const activeHeading = ref('')
+const readPct = ref(0)
 let tocObserver = null
+let pctRaf = 0
+
+function updateReadPct() {
+  if (pctRaf) return
+  pctRaf = requestAnimationFrame(() => {
+    pctRaf = 0
+    const doc = document.documentElement
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight)
+    readPct.value = Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100)))
+  })
+}
 
 // ====== 阅读进度 / 字号 / 代码复制 / 图片灯箱 ======
 const lightbox = ref('')
@@ -612,11 +625,16 @@ function resetSeoMeta() {
 onMounted(() => {
   fetchPost()
   fetchComments()
+  updateReadPct()
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('scroll', updateReadPct, { passive: true })
 })
 watch(slug, () => { fetchPost(); fetchComments() })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('scroll', updateReadPct)
+  if (pctRaf) cancelAnimationFrame(pctRaf)
+  if (tocObserver) tocObserver.disconnect()
 })
 onBeforeUnmount(() => { resetSeoMeta() })
 </script>
@@ -662,8 +680,8 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
   max-height: calc(100dvh - 128px);
   overflow-y: auto;
   scrollbar-width: none;
-  right: max(24px, calc((100vw - 1120px) / 2));
-  width: 190px;
+  right: var(--page-edge);
+  width: 224px;
   z-index: 60;
   border-left: 1px solid var(--line);
   padding-left: 16px;
@@ -675,7 +693,6 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
   align-items: baseline;
   gap: 8px;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
 }
 .toc-title {
   font-family: var(--bk-mono);
@@ -685,21 +702,44 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
   text-transform: uppercase;
 }
 .toc-count { font-family: var(--bk-mono); font-size: 10px; color: var(--faint); }
-.toc-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.toc-pct {
+  margin-left: auto;
+  font-family: var(--bk-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  color: var(--ok);
+}
+.toc-bar {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  margin-bottom: 12px;
+}
+.toc-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+  transition: width 120ms linear;
+}
+.toc-list { list-style: none; margin: 0; padding: 0; }
 .toc-list li { margin: 0; }
 .toc-list a {
   display: block;
-  padding: 3px 0;
-  font-size: 11.5px;
+  margin-left: -17px;
+  padding: 4px 0 4px 15px;
+  border-left: 2px solid transparent;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--faint);
   text-decoration: none;
-  transition: color var(--dur-hover) var(--ease-out);
+  transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out);
 }
 .toc-list a:hover { color: var(--ink); }
-.toc-list li.active a { color: var(--signal-hover); }
-.toc-list .lv-3 a { padding-left: 12px; }
-.toc-list .lv-4 a { padding-left: 24px; }
+.toc-list li.active a {
+  color: var(--ink);
+  border-left-color: var(--ok);
+}
+.toc-list .lv-3 a { padding-left: 25px; }
+.toc-list .lv-4 a { padding-left: 35px; }
 
 /* ---------- 状态 ---------- */
 .state-box {
@@ -989,9 +1029,10 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
 
 /* ---------- 评论 ---------- */
 .comment-section {
-  max-width: 68ch;
-  margin: 0 auto;
-  padding: 0 24px 56px;
+  width: min(var(--measure), var(--page-inner));
+  margin-left: var(--page-edge);
+  margin-right: auto;
+  padding: 0 0 56px;
   background: var(--ground);
 }
 .comment-head {
@@ -1082,7 +1123,12 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
 .comment-empty { padding: 18px 0 28px; font-size: 13px; color: var(--faint); }
 
 /* ---------- 作者 ---------- */
-.author-card { max-width: 68ch; margin: 0 auto; padding: 0 24px 40px; }
+.author-card {
+  width: min(var(--measure), var(--page-inner));
+  margin-left: var(--page-edge);
+  margin-right: auto;
+  padding: 0 0 40px;
+}
 .author-card-inner {
   display: flex;
   align-items: center;
@@ -1111,7 +1157,7 @@ html.blog-dark:has(.post-detail-page) .scroll-progress { display: none; }
   .post-title { font-size: 32px; }
   .post-nav { gap: 0 16px; }
   .post-nav-title { font-size: 15px; }
-  .comment-section, .author-card { padding-left: 20px; padding-right: 20px; }
+  .comment-section, .author-card { padding-left: 0; padding-right: 0; }
   .related-list li { grid-template-columns: 26px minmax(0, 1fr); }
   .related-date { display: none; }
 }
